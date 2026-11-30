@@ -12,7 +12,7 @@ servers:
   - url: https://sandbox-cdn.pismolabs.io
     description: Sandbox API server for testing
   - url: https://sandbox-cdn.pismolabs.io/inst-pull-pay
-    description: Sandbox API server for testing instant pull pay
+    description: Sandbox API server for testing instant pull pay.
 tags:
   - name: Pix
   - name: Scheduled transfers V2
@@ -435,6 +435,13 @@ components:
     Branch:
       type: string
       description: This could be a bank-assigned branch ID or the branch's ISPB number.
+      maxLength: 4
+      example: '011'
+    BranchRequestPixOut:
+      type: string
+      description: >-
+        This could be a bank-assigned branch ID or the branch's ISPB number.
+        **REQUIRED** when `transaction_type` is not `REFUND`.
       maxLength: 4
       example: '011'
     CityCode:
@@ -910,6 +917,11 @@ components:
       description: Name
       maxLength: 200
       example: Walter Melon
+    NameRequestPixOut:
+      type: string
+      description: Name. **REQUIRED** when `transaction_type` is not `REFUND`.
+      maxLength: 200
+      example: Walter Melon
     NextPage:
       type: boolean
       description: Are tbere more results?
@@ -1198,9 +1210,7 @@ components:
             - account_number
             - account_type
             - bank
-            - branch
             - document_number
-            - name
           properties:
             account_number:
               $ref: '#/components/schemas/AccountNumber'
@@ -1209,11 +1219,11 @@ components:
             bank:
               $ref: '#/components/schemas/Bank'
             branch:
-              $ref: '#/components/schemas/Branch'
+              $ref: '#/components/schemas/BranchRequestPixOut'
             document_number:
               $ref: '#/components/schemas/DocumentNumber'
             name:
-              $ref: '#/components/schemas/Name'
+              $ref: '#/components/schemas/NameRequestPixOut'
             beneficiary_id:
               $ref: '#/components/schemas/BeneficiaryID'
             key:
@@ -1402,12 +1412,12 @@ components:
             This object is optional.
 
 
-            * `internal`: Applied when the transfer is settled within Pismo
+            * `internal` is applied when the transfer is settled within Pismo
             without going through SPI. This happens when the payee account
             belongs to the same PSP and the program is not configured to always
             send transfers to the provider.
 
-            * `external`: Applied when the transfer is sent through SPI.
+            * `external` is applied when the transfer is sent through SPI.
 
 
             Only the codes of the flow that applies to the transfer are used.
@@ -2781,6 +2791,14 @@ components:
           $ref: '#/components/schemas/scheduler.SchedulerDetailsRequest'
         end_to_end_id:
           $ref: '#/components/schemas/EndToEndID'
+          description: >-
+            This field is a Brazil Central Bank (BCB) requirement to track all
+            steps of Pix transactions. The `end_to_end_id` is sent to the BCB in
+            order to identify all transaction information.
+
+
+            **Notes:**
+              * Do **NOT** pass if `scheduler_details.type` = `PRESET`. Each item in `scheduler_details.executions` carries its own `end_to_end_id`, and passing it here returns `EPIX0223`.
         remittance_information:
           $ref: '#/components/schemas/RemittanceInformation'
         transaction_identification:
@@ -3426,6 +3444,16 @@ paths:
                     message: >-
                       Contested MED root transaction ID must be a refund
                       end-to-end ID for this transaction type
+                EPIX0213:
+                  summary: Payee name is required
+                  value:
+                    code: EPIX0213
+                    message: Payee name is required
+                EPIX0216:
+                  summary: Payee branch is required
+                  value:
+                    code: EPIX0216
+                    message: Payee branch is required
                 EPIX0136:
                   summary: Missing required initiator document number
                   value:
