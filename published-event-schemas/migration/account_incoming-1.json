@@ -95,7 +95,9 @@
             "exchange_mode": "SAME_DAY",
             "is_overlimit": false,
             "total_installment_credit_limit": 123.45,
-            "available_total_installment_credit": 123.44
+            "available_total_installment_credit": 123.44,
+            "centralizer": false,
+            "parent_account_id": 20
           },
           "migration": {
             "id": "5a8ade4e-e89a-11eb-9dd1-4b56d86f7a21",
@@ -1116,7 +1118,9 @@
                   "limit": 3500,
                   "granted_limit": 5000,
                   "available_credit_limit": 20000,
-                  "exchange_mode": "SAME_DAY"
+                  "exchange_mode": "SAME_DAY",
+                  "centralizer": false,
+                  "parent_account_id": 20
                 }
               ],
               "properties": {
@@ -1188,6 +1192,23 @@
                   "examples": [
                     123.0
                   ]
+                },
+                "centralizer": {
+                  "$id": "#/properties/entity/properties/applicant/properties/account/properties/centralizer",
+                  "type": "boolean",
+                  "description": "Whether the account is a centralizer of a shared-limit structure.",
+                  "examples": [
+                    true,
+                    false
+                  ]
+                },
+                "parent_account_id": {
+                  "$id": "#/properties/entity/properties/applicant/properties/account/properties/parent_account_id",
+                  "type": "integer",
+                  "description": "Pismo ID of an existing parent account. Provide it only when the account belongs to a centralized/shared-limit structure. Cannot be sent together with `migration.parent_account_id`.",
+                  "examples": [
+                    20
+                  ]
                 }
               },
               "additionalProperties": true
@@ -1207,7 +1228,8 @@
                   "collection_status": "NORMAL",
                   "status": "MIGRATING",
                   "current_cycle": 1,
-                  "go_live_account_status": "NORMAL"
+                  "go_live_account_status": "NORMAL",
+                  "parent_account_id": "7c1f3a52-e89a-11eb-9dd1-4b56d86f7a21"
                 }
               ],
               "required": [
@@ -1319,6 +1341,14 @@
                   "description": "Migration Phase ID",
                   "examples": [
                     "rollout-2023-011"
+                  ]
+                },
+                "parent_account_id": {
+                  "$id": "#/properties/entity/properties/applicant/properties/migration/properties/parent_account_id",
+                  "type": "string",
+                  "description": "Migration ID (`migration.id`) of the parent account, used when the parent account is migrated in the same hierarchy. Cannot be sent together with `account.parent_account_id`; when the parent account already exists on the platform, use `account.parent_account_id` instead.",
+                  "examples": [
+                    "7c1f3a52-e89a-11eb-9dd1-4b56d86f7a21"
                   ]
                 }
               },
