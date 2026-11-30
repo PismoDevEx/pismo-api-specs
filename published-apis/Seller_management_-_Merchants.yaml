@@ -3394,60 +3394,6 @@ paths:
           $ref: '#/components/responses/408RequestTimeout'
         '500':
           $ref: '#/components/responses/500InternalServer'
-  /v2/merchants/{merchantId}/advancements:
-    post:
-      summary: Create advancement request (outdated)
-      description: >
-        Create advancement request for merchant. An advancement is the same as
-        an anticipation of receivables or a prepayment of receivables. An
-        example of a
-
-        situation in which a seller might use advancements is if it has a deal
-        with a large customer who it knows is going to take some time to pay its
-        bills.
-
-        To cover its business expenses in the meantime, the seller could make a
-        deal with a bank to pay it for the goods sold at the time of sale. The
-        seller later
-
-        repays the bank when it gets paid by its customer. The bank profits
-        because the seller pays a fee for each advancement.<br>
-
-        This endpoint produces a [Merchant advancement request
-        created](https://developers.pismo.io/events/docs/merchants-advancement-request-1)
-        event.
-
-
-        (<strong>Outdated:</strong> For an updated version of the advancement
-        endpoint refer to [Advancement
-        Request](https://developers.pismo.io/pismo-docs/reference/merchants-advancements).)
-      operationId: createAdvancementRequestForMerchant
-      tags:
-        - Merchant advancement
-      parameters:
-        - $ref: '#/components/parameters/ContentTypeHeader'
-        - $ref: '#/components/parameters/AuthorizationTokenHeader'
-        - $ref: '#/components/parameters/MerchantIDpath'
-      requestBody:
-        description: Request body
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/POSTAdvancementRequest'
-      responses:
-        '201':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AdvancementRequestResponse'
-        '400':
-          $ref: '#/components/responses/400BadRequest'
-        '401':
-          $ref: '#/components/responses/401Unauthorized'
-        '500':
-          $ref: '#/components/responses/500InternalServer'
   /v1/merchants/{merchantId}/advancements:
     get:
       summary: List advancements for merchant (outdated)
