@@ -1746,6 +1746,10 @@ components:
       value:
         code: EOA0029
         message: 'Invalid timezone: xxx'
+    OrgNotFoundResponse:
+      value:
+        code: EOA0108
+        message: Org not found
     ProgramExportNotFoundResponse:
       value:
         code: EOA0072
@@ -1831,8 +1835,8 @@ paths:
               $ref: '#/components/schemas/ProgramFromTemplate'
         required: true
       responses:
-        '200':
-          description: OK
+        '201':
+          description: Created
           content:
             application/json:
               schema:
@@ -2682,6 +2686,17 @@ paths:
                 $ref: '#/components/schemas/ProgramExport'
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                program-not-found:
+                  $ref: '#/components/examples/ProgramNotFoundResponse'
+                org-not-found:
+                  $ref: '#/components/examples/OrgNotFoundResponse'
         '502':
           description: Bad Gateway
           content:
@@ -2754,6 +2769,17 @@ paths:
                 $ref: '#/components/schemas/ProgramExportArray'
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                org-not-found:
+                  $ref: '#/components/examples/OrgNotFoundResponse'
+                program-export-not-found:
+                  $ref: '#/components/examples/ProgramExportNotFoundResponse'
         '502':
           description: Bad Gateway
           content:
