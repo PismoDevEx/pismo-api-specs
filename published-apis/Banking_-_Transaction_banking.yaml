@@ -1874,70 +1874,6 @@ components:
       description: Credit balance
       format: float
       example: 123.45
-    CreditLegV2ErrorResponse:
-      title: CreditLegV2ErrorResponse
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/CreditLegV2Response'
-        - type: object
-          properties:
-            errors:
-              type: array
-              items:
-                $ref: '#/components/schemas/ErrorResponse'
-              example: []
-    CreditLegV2Request:
-      title: CreditLegV2Request
-      type: object
-      required:
-        - amount
-        - currency
-        - external_account_id
-      properties:
-        amount:
-          $ref: '#/components/schemas/TransactionAmount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        external_account_id:
-          $ref: '#/components/schemas/ExternalAccountId2'
-        processing_code:
-          $ref: '#/components/schemas/ProcessingCode2'
-        soft_descriptor:
-          $ref: '#/components/schemas/SoftDescriptor'
-        force_post:
-          $ref: '#/components/schemas/ForcePostCredit'
-        validation_rules:
-          $ref: '#/components/schemas/ValidationRules'
-        payment_datetime:
-          $ref: '#/components/schemas/PaymentDatetime'
-        business_date:
-          $ref: '#/components/schemas/BusinessDate'
-        skip_account_date_validation:
-          $ref: '#/components/schemas/SkipAccountDateValidation'
-    CreditLegV2Response:
-      title: CreditLegV2Response
-      type: object
-      properties:
-        external_account_id:
-          $ref: '#/components/schemas/ExternalAccountId2'
-        amount:
-          $ref: '#/components/schemas/TransactionAmount'
-        processing_code:
-          $ref: '#/components/schemas/ProcessingCode2'
-        soft_descriptor:
-          $ref: '#/components/schemas/SoftDescriptor'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        force_post:
-          $ref: '#/components/schemas/ForcePostCredit'
-        validation_rules:
-          $ref: '#/components/schemas/ValidationRules'
-        payment_datetime:
-          $ref: '#/components/schemas/PaymentDatetime'
-        business_date:
-          $ref: '#/components/schemas/BusinessDate'
-        skip_account_date_validation:
-          $ref: '#/components/schemas/SkipAccountDateValidation'
     CreditLegV3ErrorResponse:
       title: CreditLegV3ErrorResponse
       type: object
@@ -2175,74 +2111,6 @@ components:
       description: Debit balance
       format: float
       example: 123.45
-    DebitLegV2ErrorResponse:
-      title: DebitLegV2ErrorResponse
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/DebitLegV2Response'
-        - type: object
-          properties:
-            errors:
-              type: array
-              items:
-                $ref: '#/components/schemas/ErrorResponse'
-              example: []
-    DebitLegV2Request:
-      title: DebitLegV2Request
-      type: object
-      required:
-        - amount
-        - currency
-        - external_account_id
-      properties:
-        amount:
-          $ref: '#/components/schemas/TransactionAmount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        external_account_id:
-          $ref: '#/components/schemas/ExternalAccountId2'
-        processing_code:
-          $ref: '#/components/schemas/ProcessingCode2'
-        soft_descriptor:
-          $ref: '#/components/schemas/SoftDescriptor'
-        force_post:
-          $ref: '#/components/schemas/ForcePostDebit'
-        validation_rules:
-          $ref: '#/components/schemas/ValidationRules'
-        payment_datetime:
-          $ref: '#/components/schemas/PaymentDatetime'
-        business_date:
-          $ref: '#/components/schemas/BusinessDate'
-        skip_account_date_validation:
-          $ref: '#/components/schemas/SkipAccountDateValidation'
-        earmark_id:
-          $ref: '#/components/schemas/EarmarkIdWithdrawal'
-    DebitLegV2Response:
-      title: DebitLegV2Response
-      type: object
-      properties:
-        external_account_id:
-          $ref: '#/components/schemas/ExternalAccountId2'
-        amount:
-          $ref: '#/components/schemas/TransactionAmount'
-        processing_code:
-          $ref: '#/components/schemas/ProcessingCode2'
-        soft_descriptor:
-          $ref: '#/components/schemas/SoftDescriptor'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        force_post:
-          $ref: '#/components/schemas/ForcePostDebit'
-        validation_rules:
-          $ref: '#/components/schemas/ValidationRules'
-        payment_datetime:
-          $ref: '#/components/schemas/PaymentDatetime'
-        business_date:
-          $ref: '#/components/schemas/BusinessDate'
-        skip_account_date_validation:
-          $ref: '#/components/schemas/SkipAccountDateValidation'
-        earmark_id:
-          $ref: '#/components/schemas/EarmarkIdWithdrawal'
     DebitLegV3ErrorResponse:
       title: DebitLegV3ErrorResponse
       type: object
@@ -3735,11 +3603,6 @@ components:
       format: int32
       description: Maximum number of items per page
       example: 10
-    MultiLegInstantClearing:
-      type: boolean
-      description: |
-        Whether funds are available when payment is posted.
-      example: false
     MultilegMetadata:
       type: object
       description: >
@@ -3832,67 +3695,6 @@ components:
         operational, non-sensitive data only. For sensitive data, use the
         specific parameters designed for that purpose. For more information,
         refer to [Get started with Pismo APIs](ref:get-started-with-pismo-apis).
-    MultiLegItemStatus:
-      title: MultiLegLegStatus
-      type: object
-      properties:
-        tracking_id:
-          $ref: '#/components/schemas/TrackingID'
-        external_account_id:
-          $ref: '#/components/schemas/ExternalAccountId2'
-        status:
-          $ref: '#/components/schemas/LegProcessingStatus'
-    MultiLegPaymentV2ErrorResponse:
-      title: MultiLegPaymentV2ErrorResponse
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/ErrorResponse'
-        - type: object
-          properties:
-            debits:
-              type: array
-              items:
-                $ref: '#/components/schemas/DebitLegV2ErrorResponse'
-            credits:
-              type: array
-              items:
-                $ref: '#/components/schemas/CreditLegV2ErrorResponse'
-    MultiLegPaymentV2Request:
-      title: MultiLegPaymentV2Request
-      type: object
-      required:
-        - tracking_id
-      properties:
-        tracking_id:
-          $ref: '#/components/schemas/TrackingIdMultiLeg'
-        metadata:
-          $ref: '#/components/schemas/MultilegMetadata'
-        debits:
-          type: array
-          items:
-            $ref: '#/components/schemas/DebitLegV2Request'
-        credits:
-          type: array
-          items:
-            $ref: '#/components/schemas/CreditLegV2Request'
-        instant_clearing:
-          $ref: '#/components/schemas/MultiLegInstantClearing'
-    MultiLegPaymentV2Response:
-      title: MultiLegPaymentV2Response
-      type: object
-      properties:
-        tracking_id:
-          $ref: '#/components/schemas/TrackingID'
-        metadata:
-          $ref: '#/components/schemas/MultilegMetadata'
-        debits:
-          type: array
-          items:
-            $ref: '#/components/schemas/DebitLegV2Response'
-        credits:
-          type: array
-          items:
-            $ref: '#/components/schemas/CreditLegV2Response'
     MultiLegPaymentV3ErrorResponse:
       title: MultiLegPaymentV3ErrorResponse
       type: object
@@ -4048,34 +3850,6 @@ components:
       required:
         - multileg_id
         - status
-    MultiLegStatus:
-      title: MultiLegLegStatus
-      type: object
-      properties:
-        tracking_id:
-          $ref: '#/components/schemas/TrackingID'
-        status:
-          type: string
-          description: Status of the multi-leg processing.
-          enum:
-            - CREATING
-            - EXECUTING
-            - DEBITS_EXECUTED
-            - CREDITS_FAILED
-            - FINISHED
-            - ROLLING_BACK
-            - ROLLED_BACK
-            - ROLLBACK_FAILED
-            - TIMED_OUT
-          example: CREATING
-        debits:
-          type: array
-          items:
-            $ref: '#/components/schemas/MultiLegItemStatus'
-        credits:
-          type: array
-          items:
-            $ref: '#/components/schemas/MultiLegItemStatus'
     NewAccountStatus:
       type: string
       minLength: 1
@@ -5585,27 +5359,7 @@ components:
           * Not recyclable: You can't reuse a `tracking_id`
       minLength: 1
       maxLength: 43
-      example: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
-    TrackingIdMultiLeg:
-      type: string
-      description: >
-        A unique payment tracking number. In the case of multi-leg payments,
-        this ID is used to generate distinct child tracking IDs for each leg. If
-        any of these child tracking IDs matches an existing tracking ID within
-        the platform, a 400 error is returned.<br>
-
-        A single tracking ID must be provided. This is referred to as the
-        `original tracking ID`. For information about tracking IDs, see
-        [Tracking ID
-        requirement](https://developers.pismo.io/pismo-docs/docs/payment-overview#tracking-id-requirement).
-
-
-        This field is:
-          - Unique within the Organization.
-          - Immutable: This field cannot be updated.
-          - Not recyclable: `tracking_id` cannot be reused.
-      maxLength: 43
-      minLength: 1
+      pattern: ^[a-zA-Z0-9-]+$
       example: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
     TrackingIdMultiLegV3:
       type: string
@@ -9526,8 +9280,8 @@ paths:
           - Account balance history configuration `cycle_event_delay` is: `10`
           - Account balance history configuration starts at `2023-05-01T22:10:00Z`
 
-        This endpoint generates an [Account balance history configuration
-        created](https://developers.pismo.io/events/docs/account-balances-balance-history-config-creation-1)
+        This endpoint generates a [Cycle closing configuration
+        created](https://developers.pismo.io/events/docs/account-balances-cycle-close-config-1)
         event.
       operationId: post-account-balance-history-configv2
       tags:
