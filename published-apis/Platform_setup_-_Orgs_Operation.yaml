@@ -470,6 +470,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
+        '409':
+          description: Conflict. The processing code already exists (error code `EPT0049`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
     get:
       summary: List processing codes
       description: |
@@ -517,7 +523,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPError'
         '404':
-          description: Not found
+          description: >-
+            Not found. The processing code does not exist (error code
+            `EPT0052`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
     patch:
       summary: Update processing code
       description: |
@@ -545,7 +557,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPError'
         '404':
-          description: Not Found
+          description: >-
+            Not Found. The processing code does not exist (error code
+            `EPT0052`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+        '409':
+          description: >-
+            Conflict. Another update to the processing code occurred at the same
+            time (error code `EPT0061`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
   /orgs-operation/v1/reversal-processing-codes:
     post:
       summary: Create reversal processing code
