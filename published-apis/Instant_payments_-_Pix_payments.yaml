@@ -2514,13 +2514,21 @@ components:
           description: Datetime check_interval processed. RFC 3339 format.
           example: '2021-10-11T00:00:00.000Z'
         end_to_end_id:
-          $ref: '#/components/schemas/EndToEndID'
+          type: string
+          description: >-
+            End-to-end ID associated with the execution's `due_date`, provided
+            when the scheduler was registered. Returned only for schedulers with
+            `type` set to `PRESET`.
+          example: E3030629420200808195101608910248
         executed_at:
           $ref: '#/components/schemas/scheduler.ExecutedAt'
         execution_date_time:
           type: string
-          description: When the scheduler task was scheduled to run. RFC 3339 format.
-          example: '2021-10-11T00:00:00.000Z'
+          format: date-time
+          description: >-
+            Date and time when the scheduled transfer was executed, in RFC 3339
+            format.
+          example: '2021-10-15T00:00:00.000Z'
         execution_id:
           $ref: '#/components/schemas/ExecutionID'
         retry_date_time:
@@ -2558,6 +2566,13 @@ components:
           example: '2021-10-11T00:00:00.000Z'
         updated_at:
           $ref: '#/components/schemas/UpdatedAt'
+        end_to_end_id:
+          type: string
+          description: >-
+            End-to-end ID associated with the execution's `due_date`, provided
+            when the scheduler was registered. Returned only for schedulers with
+            `type` set to `PRESET`.
+          example: E3030629420200808195101608910248
         error:
           $ref: '#/components/schemas/scheduler.ExecutionError'
     scheduler.ExecutionError:
@@ -2621,6 +2636,15 @@ components:
           $ref: '#/components/schemas/ProcessingType'
         amount:
           $ref: '#/components/schemas/Amount'
+        initiation_type:
+          $ref: '#/components/schemas/InitiationType2'
+        initiator_document_number:
+          type: string
+          description: >-
+            CNPJ of the payment initiator provided during scheduler
+            registration. Returned only if provided during registration.
+          maxLength: 14
+          example: '12345678912345'
         description:
           type: string
           description: Item description
@@ -2904,6 +2928,15 @@ components:
           $ref: '#/components/schemas/scheduler.SchedulerDetails'
         amount:
           $ref: '#/components/schemas/Amount'
+        initiation_type:
+          $ref: '#/components/schemas/InitiationType2'
+        initiator_document_number:
+          type: string
+          description: >-
+            CNPJ of the payment initiator provided during scheduler
+            registration. Returned only if provided during registration.
+          maxLength: 14
+          example: '12345678912345'
         status:
           $ref: '#/components/schemas/SchedulerStatus'
         is_device_registered:
@@ -5703,9 +5736,10 @@ paths:
         if, for example, it is recurring.
 
 
-        For `PRESET` schedulers, all executions are created upfront when the
-        scheduler is registered, so this endpoint returns the complete set of
-        executions provided in `scheduler_details.executions`.
+        For `PRESET` schedulers, all executions are created during scheduler
+        registration. The response includes all executions defined in
+        `scheduler_details.executions`, each with the `end_to_end_id` associated
+        with its `due_date`.
       tags:
         - Scheduled transfers V2
       operationId: get-scheduler-executions
