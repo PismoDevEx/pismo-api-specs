@@ -1758,6 +1758,12 @@ components:
       value:
         code: EOA0090
         message: Steps for program export xxx not found
+    ProgramFileNotAvailableResponse:
+      value:
+        code: EOA0121
+        message: >-
+          Program file not found or not yet available in this region, please try
+          again in a few moments
     ProgramImportNotFoundResponse:
       value:
         code: EOA0091
@@ -2854,6 +2860,15 @@ paths:
           description: OK
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                program-file-not-available:
+                  $ref: '#/components/examples/ProgramFileNotAvailableResponse'
   /programs/v1/programs/import:
     post:
       summary: Import program
@@ -3031,3 +3046,12 @@ paths:
           description: OK
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                program-file-not-available:
+                  $ref: '#/components/examples/ProgramFileNotAvailableResponse'
