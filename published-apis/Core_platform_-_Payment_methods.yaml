@@ -1467,14 +1467,15 @@ components:
           description: >
             Unique tracking ID of the original operation to be cancelled, which
             is returned from the [Transfer funds](ref:post-payments-v1-payments)
-            endpoint as `tracking_id`.
+            endpoint as `tracking_id`. Send the value exactly as it was used in
+            the original operation. It doesn't need to be a UUID.
 
 
             Either this field or the `authorization_id` field is **REQUIRED** to
             identify the original transfer that needs to be cancelled with this
-            request.
+            request. If no transfer matches the `original_tracking_id`, the
+            platform returns `404` with the `WP2P0008` error code.
           example: 0d240226-d03e-47eb-ab3f-6d57c7d5feeb
-          pattern: ^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$
         amount:
           type: number
           format: float
@@ -1542,6 +1543,16 @@ components:
 
             The Pismo platform passes this field to the acquirer in transactions
             involving calls to the acquirer.
+
+
+            The platform keeps only letters (`A-Z` and `a-z`), numbers (`0-9`),
+            space, hyphen (`-`), underscore (`_`), apostrophe (`'`), question
+            mark (`?`), exclamation mark (`!`), comma (`,`), period (`.`), and
+            the lowercase accented letters `ç ã á â é í õ ó ú ê ô`. It removes
+            all other characters, such as the slash (`/`), uppercase accented
+            letters, and emojis, without returning an error and without
+            replacing it with a space. For example, `Cancel 1/3` is saved as
+            `Cancel 13`.
       required:
         - amount
       title: CancelModel
@@ -1634,12 +1645,7 @@ components:
         currency:
           $ref: '#/components/schemas/Currency'
         descriptor:
-          type: string
-          description: >-
-            Optional text that describes the created operation. The platform
-            supports only letters and numbers in this field and removes any
-            special characters or emojis.
-          example: Single credit adjustment
+          $ref: '#/components/schemas/Descriptor'
         metadata:
           $ref: '#/components/schemas/Metadata'
         original_authorization:
@@ -1747,12 +1753,7 @@ components:
             cancelled.
           example: false
         descriptor:
-          type: string
-          description: >-
-            Optional text that describes the created authorization. The platform
-            supports only letters and numbers in this field and removes any
-            special characters or emojis.
-          example: Single credit adjustment
+          $ref: '#/components/schemas/Descriptor'
         metadata:
           $ref: '#/components/schemas/Metadata'
     ForceCancelResponse:
@@ -2301,12 +2302,7 @@ components:
           example: '004000'
           pattern: ^[0-9]{6}$
         descriptor:
-          type: string
-          description: >-
-            Optional text that describes the created operation. The platform
-            supports only letters and numbers in this field and removes any
-            special characters or emojis.
-          example: Installments payment
+          $ref: '#/components/schemas/Descriptor'
         skip_balance_validation:
           type: boolean
           description: >-
@@ -2560,13 +2556,8 @@ components:
           maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
-        description:
-          type: string
-          description: >-
-            Optional text that describes this operation. The platform supports
-            only letters and numbers in this field and removes any special
-            characters or emojis.
-          example: Blocked value
+        descriptor:
+          $ref: '#/components/schemas/Descriptor'
         metadata:
           $ref: '#/components/schemas/Metadata'
       required:
@@ -2608,13 +2599,8 @@ components:
           maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
-        description:
-          type: string
-          description: >-
-            Optional text that describes this operation. The platform supports
-            only letters and numbers in this field and removes any special
-            characters or emojis.
-          example: Blocked value
+        descriptor:
+          $ref: '#/components/schemas/Descriptor'
         skip_balance_validation:
           type: boolean
           description: >-
@@ -2697,6 +2683,49 @@ components:
         Pismo hierarchy (first looking at the account, then program, and then
         Org levels).
       example: BRL
+    Descriptor:
+      type: string
+      description: >
+        Optional text that describes the operation.
+
+
+        The platform keeps only the characters listed below. It removes all
+        other characters, without returning an error and without replacing it
+        with a space, so the saved text can be different from the text you sent.
+        For example, `Installment 1/3` is saved as `Installment 13`.
+
+
+        **Allowed characters**
+
+
+        - Letters `A-Z` and `a-z`.
+
+        - Numbers `0-9`.
+
+        - Space.
+
+        - Hyphen (`-`), underscore (`_`), apostrophe (`'`), question mark (`?`),
+        exclamation mark (`!`), comma (`,`), and period (`.`).
+
+        - Lowercase accented letters `ç ã á â é í õ ó ú ê ô`.
+
+
+        **Removed characters**
+
+
+        - Slash (`/`), backslash (`\`), and vertical bar (`|`).
+
+        - Brackets, braces, and angle brackets: `( ) [ ] { } < >`.
+
+        - Other signs: `# $ % & * + = : ; @ ~ ^ "`.
+
+        - Uppercase accented letters, such as `Á`, `É`, and `Ç`.
+
+        - Lowercase accented letters that are not in the allowed list, such as
+        `à`, `ü`, and `ñ`.
+
+        - Currency and other symbols, such as `€`, and emojis.
+      example: eShop purchase
     Metadata:
       type: object
       description: >
