@@ -326,6 +326,28 @@ components:
             type: number
             description: Amortization amount related to this installment.
             example: 7.5
+          description:
+            type: string
+            description: Free-text label of the installment, for example "1/3".
+            example: 1/3
+          due_date:
+            type: string
+            format: date
+            description: >-
+              Due date of the installment in YYYY-MM-DD format. Optional. Use it
+              to send a custom repayment schedule, for example installments with
+              different amounts or irregular due dates. The value is forwarded
+              to the platform authorization as provided. An invalid format
+              returns a 400 response with code `EINS0017`.
+            example: '2026-09-10'
+          real_due_date:
+            type: string
+            format: date
+            description: >-
+              Effective due date of the installment in YYYY-MM-DD format, for
+              example the due date adjusted to the next business day. Optional.
+              An invalid format returns a 400 response with code `EINS0017`.
+            example: '2026-09-11'
           fees:
             $ref: '#/components/schemas/Fee'
           interests:
@@ -4745,6 +4767,12 @@ paths:
                         First payment date in the additional financial details
                         is invalid.
                       details: 'Field: first_payment_date'
+                External calculation invalid installment due date:
+                  value:
+                    - code: EINS0017
+                      message: >-
+                        Installment Due Date and Real Due Date must be in
+                        YYYY-MM-DD format.
         '401':
           description: Unauthorized
           content:
