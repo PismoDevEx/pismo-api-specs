@@ -1,0 +1,266 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "MAD calculation memory",
+  "description": "Event generated at credit cycle closing carrying the full Minimum Amount Due (MAD) calculation memory: the per-transaction breakdown with transaction category and transaction type, the applied percentages, the individual amounts and the guardrail trace.<br><br>It is emitted once per account per cycle close, plus once per recalculation, alongside the Statement Cycle Closed event. Consumers that need the breakdown subscribe to this event; consumers of the Statement Cycle Closed event are unaffected.<br><br>A large breakdown is split into chunks: one calculation produces <code>total_chunks</code> events that share the same <code>calculation_id</code>, each carrying the full summary in <code>mad_calculation_memory</code> and its own slice of <code>calculation_memory</code>. Chunks may arrive in any order.<br><br>Consumer rules: deduplicate on <code>event_id</code>; group chunks by <code>calculation_id</code>; a calculation is complete when <code>total_chunks</code> distinct <code>chunk_part</code> values have arrived, and its breakdown is the concatenation of the <code>calculation_memory</code> arrays ordered by <code>chunk_part</code>; per (org_id, account_id, statement_id) keep the calculation with the latest <code>calculated_at</code>. An absent field is equivalent to a null field.",
+  "required": [
+    "account_id",
+    "program_id",
+    "statement_id",
+    "cycle_closing_date",
+    "calculated_at",
+    "calculation_id",
+    "total_chunks",
+    "chunk_part",
+    "mad_calculation_memory"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer",
+      "description": "Account ID",
+      "examples": [
+        10003
+      ]
+    },
+    "program_id": {
+      "type": "integer",
+      "description": "Program ID",
+      "examples": [
+        1003
+      ]
+    },
+    "statement_id": {
+      "type": "integer",
+      "description": "Statement ID the MAD was calculated for. Correlates with the Statement Cycle Closed event and with the getminimumpaymentcalculationmemory API",
+      "examples": [
+        2
+      ]
+    },
+    "cycle_closing_date": {
+      "type": "string",
+      "description": "Cycle closing date, format = yyyy-MM-dd",
+      "format": "date",
+      "examples": [
+        "2025-03-24"
+      ]
+    },
+    "calculated_at": {
+      "type": "string",
+      "description": "Moment the MAD was computed, in UTC ISO-8601 with microsecond precision. A recalculation of the same statement carries a later value, so consumers order by this field",
+      "format": "date-time",
+      "examples": [
+        "2026-09-29T15:41:01.804039Z"
+      ]
+    },
+    "calculation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identifier of the MAD calculation. Every chunk of the same calculation carries the same value, and a recalculation of the same statement carries a new one. Use it to group chunks; use event_id to deduplicate deliveries",
+      "examples": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "total_chunks": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of chunks the calculation was split into. 1 when the whole breakdown fits in a single event",
+      "examples": [
+        1,
+        2
+      ]
+    },
+    "chunk_part": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Position of this chunk within the calculation, from 1 to total_chunks",
+      "examples": [
+        1
+      ]
+    },
+    "mad_calculation_memory": {
+      "type": "object",
+      "title": "MAD calculation memory",
+      "description": "How the MAD was determined and, when a platform strategy produced it, the breakdown that reconciles with the result",
+      "required": [
+        "calc_strategy",
+        "determination_method",
+        "strategy_result",
+        "minimum_amount",
+        "guardrail_applied",
+        "calculation_memory"
+      ],
+      "properties": {
+        "calc_strategy": {
+          "type": "string",
+          "description": "MAD calculation strategy configured for the program. Always present, including when the MAD was not produced by that strategy. DEFAULT applies the MAD percentage to each individual transaction and adds 100% of the previous-cycle balance. PERCENTAGE_ONLY applies the MAD percentage to each transaction across all cycles. FIXED_PERCENTAGE_WITH_OVERLIMIT_AND_OVERDUE_AMOUNT applies the aggregate formula net balance x percentage + overdue + overlimit + full amount, where full amount is the current-cycle balance charged at 100% and net balance excludes overdue, overlimit and full amount",
+          "examples": [
+            "DEFAULT",
+            "PERCENTAGE_ONLY",
+            "FIXED_PERCENTAGE_WITH_OVERLIMIT_AND_OVERDUE_AMOUNT"
+          ]
+        },
+        "determination_method": {
+          "type": "string",
+          "description": "How the MAD value was obtained. STRATEGY means the configured calc_strategy ran and produced the breakdown in calculation_memory. CLIENT_OVERRIDE means the issuer defined the MAD for this statement. COMPULSORY_MAD means a platform rule overrode the strategy with a fixed percentage of the balance because the previous minimum was not paid or the account is revolving; calculation_memory then carries a single COMPULSORY_OVERDUE or COMPULSORY_REVOLVING entry. MAD_EQUALS_TAD means the MAD was set to the total amount due. On CLIENT_OVERRIDE and MAD_EQUALS_TAD calculation_memory is an empty array by design",
+          "examples": [
+            "STRATEGY",
+            "CLIENT_OVERRIDE",
+            "COMPULSORY_MAD",
+            "MAD_EQUALS_TAD"
+          ]
+        },
+        "strategy_result": {
+          "type": "number",
+          "description": "Candidate MAD before guardrails: the strategy output, the client-provided amount, the compulsory amount or the total amount due, according to determination_method. When determination_method is STRATEGY or COMPULSORY_MAD, the sum of the amount of every calculation_memory entry across all chunks of the calculation equals this value",
+          "format": "double",
+          "examples": [
+            40.0
+          ]
+        },
+        "minimum_amount": {
+          "type": "number",
+          "description": "Final MAD after guardrails = MIN(total outstanding balance, MAX(strategy_result, floor)). Differs from strategy_result only when guardrail_applied is FLOOR or CEILING",
+          "format": "double",
+          "examples": [
+            20.0
+          ]
+        },
+        "guardrail_applied": {
+          "type": "string",
+          "description": "Guardrail that bound the final MAD. NONE means no guardrail changed the candidate, FLOOR means the configured minimum floor was applied, CEILING means the outstanding balance capped the value. Guardrails are evaluated on every determination_method",
+          "examples": [
+            "NONE",
+            "FLOOR",
+            "CEILING"
+          ]
+        },
+        "guardrail_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Value of the binding guardrail. Null or absent when guardrail_applied is NONE",
+          "format": "double",
+          "examples": [
+            20.0
+          ]
+        },
+        "calculation_memory": {
+          "type": "array",
+          "title": "MAD calculation breakdown",
+          "description": "Slice of the breakdown of the components that produced strategy_result carried by this chunk; concatenate the slices of all chunks ordered by chunk_part to rebuild the full breakdown. Empty when determination_method is CLIENT_OVERRIDE or MAD_EQUALS_TAD and when the MAD is zero. Entries are transaction-backed (CURRENT_STATEMENT_TRANSACTION, PREVIOUS_STATEMENT_TRANSACTION), balance-only (NET_BALANCE, OVERDUE, OVERLIMIT, CURRENT_STATEMENT_FULL_AMOUNT) used by the aggregate strategy, or compulsory (COMPULSORY_OVERDUE, COMPULSORY_REVOLVING) used when determination_method is COMPULSORY_MAD",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "balance",
+              "percentage",
+              "amount",
+              "cycle"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Component type. CURRENT_STATEMENT_TRANSACTION and PREVIOUS_STATEMENT_TRANSACTION are backed by a concrete transaction. NET_BALANCE, OVERDUE, OVERLIMIT and CURRENT_STATEMENT_FULL_AMOUNT are account-level components of the aggregate strategy and carry no transaction. COMPULSORY_OVERDUE and COMPULSORY_REVOLVING are the single account-level entry of a COMPULSORY_MAD calculation: the closing statement balance times the compulsory percentage, carrying no transaction. CURRENT_STATEMENT_FULL_AMOUNT is the current-cycle balance charged at 100%: the current-cycle transactions whose category is configured at 100%, or the current statement debits when the account is overdue and was over limit in the previous and the current cycle",
+                "examples": [
+                  "CURRENT_STATEMENT_TRANSACTION",
+                  "PREVIOUS_STATEMENT_TRANSACTION",
+                  "NET_BALANCE",
+                  "OVERDUE",
+                  "OVERLIMIT",
+                  "CURRENT_STATEMENT_FULL_AMOUNT",
+                  "COMPULSORY_OVERDUE",
+                  "COMPULSORY_REVOLVING"
+                ]
+              },
+              "transaction_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Transaction that contributed to the MAD. Null or absent on balance-only and compulsory entries",
+                "examples": [
+                  2
+                ]
+              },
+              "balance": {
+                "type": "number",
+                "description": "Transaction or component balance used in the calculation",
+                "format": "double",
+                "examples": [
+                  20.0,
+                  100.0
+                ]
+              },
+              "percentage": {
+                "type": "number",
+                "description": "MAD percentage applied to the balance, expressed as a fraction, so 1.0 means 100% and 0.15 means 15%",
+                "format": "double",
+                "examples": [
+                  1.0,
+                  0.05
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "description": "Resulting contribution to the MAD = balance x percentage",
+                "format": "double",
+                "examples": [
+                  20.0,
+                  5.0
+                ]
+              },
+              "cycle": {
+                "type": "integer",
+                "description": "Cycle the component belongs to. On balance-only entries it is the current statement cycle",
+                "examples": [
+                  2
+                ]
+              },
+              "transaction_category_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Program transaction category assigned to the transaction at cycle close. Null or absent when the transaction has no category and on balance-only entries",
+                "examples": [
+                  3
+                ]
+              },
+              "transaction_category_description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Description of the program transaction category, copied as configured. Null or absent when the transaction has no category and on balance-only entries",
+                "examples": [
+                  "Revolving Interest"
+                ]
+              },
+              "transaction_type_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Pismo transaction type identifier (TTID). Null or absent on balance-only entries",
+                "examples": [
+                  402
+                ]
+              },
+              "transaction_type_description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Description of the Pismo transaction type. Null or absent on balance-only entries",
+                "examples": [
+                  "JUROS DE MORA"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
