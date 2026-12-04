@@ -83,15 +83,21 @@ components:
       properties:
         denial_code:
           type: string
+          maxLength: 10
           description: >-
             Denial code that must be used when this denial reason is the one
-            that caused the request to be denied.
+            that caused the request to be denied. Maximum of 10 characters.
+            [Create cash-in or cash-out](ref:post-payments) and [Create
+            transfer](ref:post-transfers) accept at most 5 characters and return
+            a 400 error (`WONP0001` and `WONT0001`) for a longer code.
           example: DAL
         response_code:
           type: string
+          minLength: 2
+          maxLength: 2
           description: >-
             Response code that must be used when this denial reason is the one
-            that caused the request to be denied.
+            that caused the request to be denied. Two characters.
           example: '57'
     CalculatedAmounts:
       title: Calculated amounts
@@ -377,6 +383,8 @@ components:
           example: 100
         currency_code:
           type: string
+          minLength: 3
+          maxLength: 3
           description: >-
             ISO-4217 alphabetic or numeric (3 characters) authorization currency
             code. For example, either BRL or 986 for Brazilian real.
@@ -426,9 +434,10 @@ components:
           $ref: '#/components/schemas/Authentication'
         authorization_code:
           type: string
+          maxLength: 6
           description: >-
             Alphanumeric code generated in an authorization request and assigned
-            to the authorization response.
+            to the authorization response. Maximum of 6 characters.
           example: ABC123
         authorization_datetime:
           type: string
@@ -483,6 +492,9 @@ components:
               example: '15235'
         beneficiary_id:
           type: string
+          format: uuid
+          minLength: 36
+          maxLength: 36
           description: >-
             Unique string identifier for the beneficiary associated with the
             account.
@@ -641,16 +653,20 @@ components:
           example: '39947739977'
         description:
           type: string
+          maxLength: 100
           description: >-
             Optional text that describes the operation and appears on the
             customer's statement as a descriptive line for the transaction. If
             provided, this value populates the `soft_descriptor` field of the
             resulting transactions. If not provided, the `soft_descriptor` field
             for the transaction inherits its value from the transaction type’s
-            `description` field.
+            `description` field. Maximum of 100 characters for authorization
+            requests and 80 characters for cancellation requests (`mti` values
+            `0400`, `0402` and `0420`).
           example: Custom purchase.
         entry_mode:
           type: string
+          maxLength: 5
           description: >
             Defines the authorization entry mode (two first characters) and pin
             entry capability (third character). This field should have either
@@ -659,7 +675,7 @@ components:
 
             **REQUIRED** for authorization requests with the `mti` values
             `0100`, `0120` and `0200`.
-          example: '051 # 05 - Chip / 1 - Pin supported'
+          example: '051'
         has_error:
           type: boolean
           description: >-
@@ -671,9 +687,10 @@ components:
           default: false
         installment_plan_id:
           type: string
+          maxLength: 50
           description: >-
             ID of the installment plan that should be used to calculate this
-            purchase.
+            purchase. Maximum of 50 characters.
           example: PLAN_0_24
         merchant:
           type: object
@@ -771,6 +788,7 @@ components:
           example: 58799254
         original_tracking_id:
           type: string
+          maxLength: 60
           description: >
             This field can be used to match the original authorization in
             cancellation and confirmation requests. This should contain the same
@@ -804,6 +822,7 @@ components:
           $ref: '#/components/schemas/PreAuthorization'
         processing_code:
           type: string
+          maxLength: 6
           description: >
             Unique alphanumeric identifier that defines how the Pismo platform
             handles this financial authorization. 
@@ -841,15 +860,20 @@ components:
           example: 1234455
         tid:
           type: string
-          description: Transaction ID received with the authorization message.
+          maxLength: 250
+          description: >-
+            Transaction ID received with the authorization message. Maximum of
+            250 characters.
           example: '10119031908214800419'
         tracking_id:
           type: string
+          maxLength: 50
           description: >-
             Unique tracking ID used to identify the authorization request. If
             not provided, the platform generates a new one and the request is
             handled as a new request. Different requests using the same tracking
             ID are considered to be the same request and return the same result.
+            Maximum of 50 characters.
           example: ab879e9e-433b-499f-a77b-4e90ab509afd
         validation_rules:
           $ref: '#/components/schemas/ValidationRules'
@@ -1543,11 +1567,13 @@ components:
           properties:
             credit:
               type: string
+              maxLength: 6
               example: '002000'
               pattern: ^[0-9]{6}$
               description: Credit operation processing code.
             debit:
               type: string
+              maxLength: 6
               example: '004000'
               pattern: ^[0-9]{6}$
               description: Debit operation processing code.
@@ -1662,6 +1688,7 @@ components:
             Unique 6-character processing code that identifies the credit or
             debit operation.
           type: string
+          maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
         currency:
@@ -1851,12 +1878,16 @@ components:
 
             For details, see acquiring/marketplace documentation.
           type: string
+          maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
         currency:
           $ref: '#/components/schemas/Currency'
         beneficiary_id:
           type: string
+          format: uuid
+          minLength: 36
+          maxLength: 36
           example: 2c298321-bc21-4039-9c45-780cc6d4ec46
           description: >-
             Unique string identifier for the beneficiary associated with the
@@ -1874,7 +1905,8 @@ components:
           properties:
             id:
               type: string
-              description: Card on file (in digital wallet) ID.
+              maxLength: 50
+              description: Card on file (in digital wallet) ID. Maximum of 50 characters.
               example: b3777333-7a7e-4ae6-8d23-950c5d984e68
             account_id:
               type: integer
@@ -1975,6 +2007,7 @@ components:
 
             For details, see acquiring/marketplace documentation.
           type: string
+          maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
         currency:
@@ -1996,26 +2029,32 @@ components:
           properties:
             external_id:
               type: string
-              description: Custom information ID
+              maxLength: 50
+              description: Custom information ID. Maximum of 50 characters.
               example: my-external-id-abc123
             type:
               type: string
-              description: Custom information type
+              maxLength: 70
+              description: Custom information type. Maximum of 70 characters.
               example: CASHIN
             name:
               type: string
-              description: Custom information name.
+              maxLength: 60
+              description: Custom information name. Maximum of 60 characters.
               example: CASHIN-TEF
             description:
               type: string
-              description: Custom information description.
+              maxLength: 100
+              description: Custom information description. Maximum of 100 characters.
               example: CASHIN from online bank transfer
             origin:
               type: string
-              description: Origin used in migrations.
+              maxLength: 100
+              description: Origin used in migrations. Maximum of 100 characters.
               example: STRIKER
             accounting_date:
               type: string
+              format: date
               description: Accounting date used in migrations.
               example: '2021-10-25'
         amount:
@@ -2033,6 +2072,7 @@ components:
 
             For more details, see acquiring/marketplace documentation.
           type: string
+          maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
         currency:
@@ -2203,9 +2243,10 @@ components:
           maxLength: 50
           minLength: 36
         entry_mode:
-          description: Payment entry mode.
+          description: Payment entry mode. Maximum of 5 characters.
           type: string
-          example: QRCODE
+          maxLength: 5
+          example: QR
         location:
           $ref: '#/components/schemas/Location'
         metadata:
@@ -2301,7 +2342,7 @@ components:
         tracking_id:
           type: string
           minLength: 36
-          maxLength: 50
+          maxLength: 36
           description: >-
             Unique tracking ID of the installments operation. If you don't
             provide one, the Pismo platform generates it randomly.
@@ -2321,6 +2362,7 @@ components:
             Unique 6-character processing code that identifies the debit
             operation.
           type: string
+          maxLength: 6
           example: '004000'
           pattern: ^[0-9]{6}$
         descriptor:
@@ -2415,7 +2457,7 @@ components:
         tracking_id:
           type: string
           minLength: 36
-          maxLength: 50
+          maxLength: 36
           description: >-
             Unique tracking ID of the installments operation. If you don't
             provide one, the Pismo platform generates it randomly.
@@ -2424,7 +2466,7 @@ components:
         original_tracking_id:
           type: string
           minLength: 36
-          maxLength: 50
+          maxLength: 36
           description: >-
             Unique tracking ID of the original installments operation. You have
             to provide either `original_tracking_id` or
@@ -2556,7 +2598,7 @@ components:
         original_tracking_id:
           type: string
           description: Unique identifier that references the original transfer.
-          maxLength: 50
+          maxLength: 36
           minLength: 1
           example: be68db6e-8da0-4761-8632-6a51857bd123
         account_id:
@@ -2688,16 +2730,21 @@ components:
       example: DAL
     Description:
       type: string
-      description: Optional text that describes the operation.
+      maxLength: 100
+      description: Optional text that describes the operation. Maximum of 100 characters.
       example: Custom purchase.
     Currency:
       type: string
+      minLength: 3
+      maxLength: 3
       description: >-
         ISO-4217 alphabetic or numeric (3 characters) operation currency code.
         For example, either BRL or 986 for Brazilian real.
       example: BRL
     CurrencyPismoHierarchy:
       type: string
+      minLength: 3
+      maxLength: 3
       description: >-
         ISO-4217 alphabetic or numeric (3 characters) authorization currency
         code. For example, either BRL or 986 for Brazilian real. If you don't
@@ -2788,7 +2835,10 @@ components:
       example: '2023-01-02T07:35:05.125Z'
     ProcessingCode:
       type: string
-      description: Unique processing code that identifies the credit or debit operation.
+      maxLength: 6
+      description: >-
+        Unique processing code that identifies the credit or debit operation.
+        Maximum of 6 characters.
       example: '219803'
     ResponseCode:
       type: string
@@ -3079,9 +3129,10 @@ components:
                 method.
     BeneficiaryID:
       type: string
+      format: uuid
       description: UUID for the beneficiary related to the account.
       minLength: 36
-      maxLength: 50
+      maxLength: 36
       example: 2c298321-bc21-4039-9c45-780cc6d4ec46
     From:
       type: object
