@@ -34,79 +34,6 @@ tags:
     description: Manages entity limits
 components:
   parameters:
-    EfsIdPath:
-      name: efsId
-      in: path
-      description: Early final settlement simulation ID
-      required: true
-      schema:
-        type: string
-        format: uuid
-      example: 2717a296-124a-47cc-b2a1-91e80dc723eb
-    ProductTypeQuery:
-      name: productType
-      in: query
-      description: Loan product type filter
-      example: BNPL
-      required: false
-      schema:
-        $ref: '#/components/schemas/ProductType'
-    ExpandQuery:
-      name: expand
-      in: query
-      required: false
-      schema:
-        type: boolean
-        default: false
-      description: Also retrieve disbursements and repayments?
-      example: true
-    CurrencyFilterQuery:
-      name: currency
-      in: query
-      required: false
-      description: ISO 4217 currency code filter
-      example: 840
-      schema:
-        $ref: '#/components/schemas/CurrencyCode'
-    IdempotencyKeyHeader:
-      name: Idempotency-Key
-      description: >-
-        Optional UUID that makes the request idempotent, enabling you to retry
-        it multiple times while the system processes it only once.
-      in: header
-      required: false
-      schema:
-        type: string
-        format: uuid
-      example: 4df987e3-8179-11ed-8209-06c7b022d1ee
-    RequiredIdempotencyKeyHeader:
-      name: Idempotency-Key
-      description: >-
-        Required UUID that makes the request idempotent, enabling you to retry
-        it multiple times while the system processes it only once.
-      in: header
-      required: true
-      schema:
-        type: string
-        format: uuid
-      example: 4df987e3-8179-11ed-8209-06c7b022d1ee
-    LoanIdPath:
-      name: loanId
-      description: ID of the loan the operation applies to
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-      example: 2717a296-124a-47cc-b2a1-91e80dc723eb
-    NextCursorQueryCamelCase:
-      name: nextCursor
-      in: query
-      required: true
-      description: Next page cursor identifier
-      example: 99999999-9999-9999-9999-999999999999
-      schema:
-        $ref: '#/components/schemas/NextCursor'
     AccountIdPath:
       name: accountId
       in: path
@@ -123,46 +50,6 @@ components:
       example: '514751581'
       schema:
         type: string
-    LimitQuery:
-      name: limit
-      in: query
-      required: false
-      description: Maximum number of items to return per page
-      example: 10
-      schema:
-        $ref: '#/components/schemas/Limit'
-    StatusQuery:
-      name: status
-      in: query
-      required: false
-      description: Loan status filter
-      example: ACTIVE
-      schema:
-        $ref: '#/components/schemas/LoanStatus'
-    LoanProductIdQuery:
-      name: loanProductId
-      in: query
-      required: false
-      description: Loan product ID filter
-      example: 99999999-9999-9999-9999-999999999999
-      schema:
-        $ref: '#/components/schemas/LoanProductID'
-    LoanProductNameQuery:
-      name: loanProductName
-      in: query
-      required: false
-      description: Loan product name filter
-      example: Home Loan
-      schema:
-        $ref: '#/components/schemas/ProductName'
-    ExpandLoanQuery:
-      name: expand
-      in: query
-      description: Include information about scheduled repayments in the response?
-      example: true
-      required: false
-      schema:
-        $ref: '#/components/schemas/BooleanValue'
     AuthorizationIdQuery:
       name: authorizationId
       in: query
@@ -171,114 +58,161 @@ components:
       required: false
       schema:
         $ref: '#/components/schemas/AuthorizationId'
-    PresentValueQuery:
-      name: presentValue
+    CurrencyFilterQuery:
+      name: currency
       in: query
-      description: Retrieve the present value of the loan?
       required: false
+      description: ISO 4217 currency code filter
+      example: 840
       schema:
-        $ref: '#/components/schemas/BooleanValue'
+        $ref: '#/components/schemas/CurrencyCode'
+    EfsIdPath:
+      name: efsId
+      in: path
+      description: Early final settlement simulation ID
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 2717a296-124a-47cc-b2a1-91e80dc723eb
+    ExpandLoanQuery:
+      name: expand
+      in: query
+      description: Include information about scheduled repayments in the response?
       example: true
-    ReferenceDateQuery:
-      name: referenceDate
-      in: query
-      description: Reference date to calculate the present value of the loan
       required: false
       schema:
-        $ref: '#/components/schemas/DateValue'
-      example: '2024-06-01'
+        default: true
+        type: boolean
+        description: Boolean value
+    ExpandQuery:
+      name: expand
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: false
+      description: Also retrieve disbursements and repayments?
+      example: true
     FromCreatedDateQuery:
       name: fromCreatedDate
       in: query
       description: >-
-        Filter loans created on or after this date (inclusive). Format =
-        YYYY-MM-DD. Invalid format returns 400 Bad Request. Can be used alone to
-        get all loans created from this date onwards, or combined with
-        `toCreatedDate` to filter within a specific date range.
+        Return loans created on or after this date (inclusive). Format =
+        YYYY-MM-DD. Invalid format returns `400 Bad Request`. Can be used alone
+        to get all loans created from this date onwards or combined with
+        `toCreatedDate` to return results within a specific date range.
       required: false
       schema:
         $ref: '#/components/schemas/DateValue'
       example: '2026-05-01'
-    ToCreatedDateQuery:
-      name: toCreatedDate
-      in: query
-      description: >-
-        Filter loans created on or before this date (inclusive). Format =
-        YYYY-MM-DD. Invalid format returns 400 Bad Request. Can be used alone to
-        get all loans created up to this date, or combined with
-        `fromCreatedDate` to filter within a specific date range.
-      required: false
-      schema:
-        $ref: '#/components/schemas/DateValue'
-      example: '2026-05-31'
     FromStartDateQuery:
       name: fromStartDate
       in: query
       description: >-
-        Filter loans with start/activation date on or after this date
-        (inclusive). Format = YYYY-MM-DD. Invalid format returns 400 Bad
-        Request. Can be used alone to get all loans with start date from this
-        date onwards, or combined with `toStartDate` to filter within a specific
-        date range.
+        Return loans with start/activation date on or after this date
+        (inclusive). Format = YYYY-MM-DD. Invalid format returns `400 Bad
+        Request`. Can be used alone to get all loans with start date from this
+        date onwards or combined with `toStartDate` to return results within a
+        specific date range.
       required: false
       schema:
         $ref: '#/components/schemas/DateValue'
       example: '2026-05-01'
-    ToStartDateQuery:
-      name: toStartDate
-      in: query
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
       description: >-
-        Filter loans with start/activation date on or before this date
-        (inclusive). Format = YYYY-MM-DD. Invalid format returns 400 Bad
-        Request. Can be used alone to get all loans with start date up to this
-        date, or combined with `fromStartDate` to filter within a specific date
-        range.
+        UUID of 36 characters, with hyphens, that makes the request idempotent.
+        When you retry a request with the same key, the Pismo platform processes
+        it only once. If you don't pass this header to the [Create loan
+        product](ref:createloanproductv2), [Update loan
+        product](ref:updateloanproductv2), [Create prepayment
+        record](ref:createprepayment), or [Create repayment
+        hierarchy](ref:createrepaymenthierarchyv2) endpoint, the Pismo platform
+        uses the value of the `x-cid` header instead.
+      in: header
       required: false
       schema:
-        $ref: '#/components/schemas/DateValue'
-      example: '2026-05-31'
-    SummarizeLoansQuery:
-      name: summarizeLoans
-      in: query
-      required: false
-      description: >
-        When true, returns an aggregated summary across all loans that match the
-        provided filter parameters (pagination is ignored). The response
-        contains only the `loan_summary` field. When absent or false, returns a
-        standard paginated response (`has_next`, `next_cursor`, `items`).
-      schema:
-        type: boolean
-        default: false
-      example: true
+        type: string
+        format: uuid
+        minLength: 36
+        maxLength: 36
+        pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      example: 4df987e3-8179-11ed-8209-06c7b022d1ee
     IncludeInsuranceHistoryQuery:
       name: includeInsuranceHistory
       in: query
       required: false
       description: >
-        Indicate `true` to get a response with the insurance history for loans
+        Return loans with insurance history?  This flag is ignored when
+        `summarizeLoans=true`.
+
+        - When `true`, returns a response with the insurance history for loans
         in any state (`ACTIVE`, `CANCELED`, or `SETTLED`). When you use `true`
         for the query, each insured installment in `repayment_schedule` includes
         an `insurance_premium_state` field, and the response includes loan-level
         `insurance_summary` for loans that have an insurance policy. (The field
-        is omitted entirely for uninsured loans). Also the response includes
-        cancelled insurance and its installments. When absent or `false`, the
-        response does not include these insurance-related fields. An invalid
-        boolean value returns 400 with error code `ELND1807`. On the list
-        endpoint, `summarizeLoans=true` takes precedence and this flag is
-        ignored when `summarizeLoans=true`.
+        is omitted for uninsured loans). Also, the response includes canceled
+        insurance and its installments.  - When absent or `false`, the response
+        does not include these insurance-related fields.  - An invalid boolean
+        value returns 400 with error code `ELND1807`. 
       schema:
         type: boolean
         default: false
       example: true
+    LimitQuery:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of items to return per page
+      example: 10
+      schema:
+        $ref: '#/components/schemas/Limit'
+    LoanIdPath:
+      name: loanId
+      description: ID of the loan the operation applies to
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 2717a296-124a-47cc-b2a1-91e80dc723eb
+    LoanProductIdQuery:
+      name: loanProductId
+      in: query
+      required: false
+      description: Loan product ID filter
+      example: 99999999-9999-9999-9999-999999999999
+      schema:
+        $ref: '#/components/schemas/LoanProductID'
+    NextCursorQueryCamelCase:
+      name: nextCursor
+      in: query
+      required: false
+      description: Next page cursor
+      example: NmI5NmNlYzUtZTg1Ni00MjY0LTlkNzctNGY5OGIzNTk4YWM1IzE3NDU5NDY2MTg3NTIjMjAyNS0wNC0yOVQxNzoxMDoxOC43MjY3MTY0Mlo
+      schema:
+        $ref: '#/components/schemas/NextCursor'
     PrepaymentSimulationIdPath:
       name: simulationId
       in: path
-      description: Prepayment simulation ID returned by the simulate endpoint
+      description: >-
+        Prepayment simulation ID returned by the [Simulate
+        prepayment](ref:simulateprepaymentv2) endpoint
       required: true
       schema:
         type: string
         format: uuid
       example: c04fd22b-7d9c-4099-aaf4-9ee002b5a6a7
+    PresentValueQuery:
+      name: presentValue
+      in: query
+      description: Return the loan's present value?
+      required: false
+      example: true
+      schema:
+        type: boolean
+        default: true
     ProductIdPath:
       name: productId
       in: path
@@ -288,6 +222,104 @@ components:
         type: string
         description: Loan product ID
       example: 99999999-9999-9999-9999-999999999999
+    ProductIdQuery:
+      name: productId
+      in: query
+      required: false
+      description: Loan product ID filter
+      example: 99999999-9999-9999-9999-999999999999
+      schema:
+        $ref: '#/components/schemas/LoanProductID'
+    ProductNameQuery:
+      name: productName
+      in: query
+      required: false
+      description: Loan product name filter
+      example: Home Loan
+      schema:
+        $ref: '#/components/schemas/ProductName'
+    ProductTypeQuery:
+      name: productType
+      in: query
+      description: Loan product type filter
+      example: BNPL
+      required: false
+      schema:
+        $ref: '#/components/schemas/ProductType'
+    ReferenceDateQuery:
+      name: refDate
+      in: query
+      description: >-
+        Reference date to calculate the present value of the loan. Format =
+        YYYY-MM-DD.
+      required: false
+      schema:
+        $ref: '#/components/schemas/DateValue'
+      example: '2024-06-01'
+    RequiredIdempotencyKeyHeader:
+      name: Idempotency-Key
+      description: >-
+        UUID of 36 characters, with hyphens, that makes the request idempotent.
+        When you retry a request with the same key, the Pismo platform processes
+        it only once.
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+        minLength: 36
+        maxLength: 36
+        pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      example: 4df987e3-8179-11ed-8209-06c7b022d1ee
+    StatusQuery:
+      name: status
+      in: query
+      required: false
+      description: Loan status filter
+      example: ACTIVE
+      schema:
+        $ref: '#/components/schemas/LoanStatus'
+    SummarizeLoansQuery:
+      name: summarizeLoans
+      in: query
+      required: false
+      description: >
+        Return aggregated loan summary? 
+
+        - When `true`, returns an aggregated summary across all loans that match
+        the passed filter parameters. (Pagination is ignored). The response
+        contains only the `loan_summary` field.  - When absent or `false`,
+        returns a standard paginated response (`has_next`, `next_cursor`,
+        `items`).
+      schema:
+        type: boolean
+        default: false
+      example: true
+    ToCreatedDateQuery:
+      name: toCreatedDate
+      in: query
+      description: >-
+        Return loans created on or before this date (inclusive). Format =
+        YYYY-MM-DD. Invalid format returns 400 Bad Request. Can be used alone to
+        get all loans created up to this date or combined with `fromCreatedDate`
+        to return results within a specific date range.
+      required: false
+      schema:
+        $ref: '#/components/schemas/DateValue'
+      example: '2026-05-31'
+    ToStartDateQuery:
+      name: toStartDate
+      in: query
+      description: >-
+        Return loans with start/activation date on or before this date
+        (inclusive). Format = YYYY-MM-DD. Invalid format returns 400 Bad
+        Request. Can be used alone to get all loans with start date up to this
+        date or combined with `fromStartDate` to return results within a
+        specific date range.
+      required: false
+      schema:
+        $ref: '#/components/schemas/DateValue'
+      example: '2026-05-31'
   schemas:
     AccountID:
       type: integer
@@ -299,13 +331,13 @@ components:
       format: double
       description: >-
         Amount of the adjustment. It cannot have more decimal places than the
-        installment's currency allows (for example, 2 for USD and BRL, 0 for
-        JPY).
+        installment's currency allows (for example, two for USD and BRL, zero
+        for JPY).
       example: 1000
     AdjustmentPostResponse:
       required:
-        - idempotency_key
         - authorization_id
+        - idempotency_key
       type: object
       properties:
         authorization_id:
@@ -357,30 +389,31 @@ components:
         value that best matches the situation, and use `OTHER` when none fits.
 
 
-        - `RAIL_DELAY`: Payment was made on time, but the payment rail or bank
+        - `RAIL_DELAY`—Payment was made on time, but the payment rail or bank
         file reporting it reached Pismo later.
 
-        - `SYSTEM_ERROR`: A technical failure or outage delayed recording a
+        - `SYSTEM_ERROR`—A technical failure or outage delayed recording a
         payment that was actually made earlier.
 
-        - `OPS_CORRECTION`: An operations team is correcting the recorded date
-        of a payment (back-office correction).
+        - `OPS_CORRECTION`—An operations team is correcting the recorded date of
+        a payment (back-office correction).
 
-        - `RETRY_WINDOW`: Payment was originally initiated within the expected
-        timeframe but was temporarily unsuccessful (e.g., transient bank,
-        network, or processing failure) and subsequently reprocessed. The
-        payment is backdated to reflect the original intended payment date.
+        - `RETRY_WINDOW`—Payment was originally initiated within the expected
+        timeframe but was temporarily unsuccessful (or for example there was a
+        transient bank, network, or processing failure) and subsequently
+        reprocessed. The payment is backdated to reflect the original intended
+        payment date.
 
-        - `REINSTATEMENT`: A previously reversed, cancelled, returned, or
+        - `REINSTATEMENT`—A previously reversed, canceled, returned, or
         otherwise invalidated payment is being reinstated and recorded using its
         original effective payment date to restore the loan to the correct
         historical state.
 
-        - `MISAPPLIED_PAYMENT_CORRECTION`: A payment applied to the wrong loan
-        or installment is being corrected and re-applied using its true
-        effective payment date.
+        - `MISAPPLIED_PAYMENT_CORRECTION`—A payment applied to the wrong loan or
+        installment is being corrected and re-applied using its true effective
+        payment date.
 
-        - `OTHER`: Generic catch-all for a legitimate backdating reason not
+        - `OTHER`—Generic catch-all for a legitimate backdating reason not
         covered by the specific values above.
       enum:
         - RAIL_DELAY
@@ -434,10 +467,6 @@ components:
           $ref: '#/components/schemas/BookingAmount'
         metadata:
           $ref: '#/components/schemas/V2Metadata'
-    BooleanValue:
-      type: boolean
-      description: Boolean value
-      example: true
     CalculationPenalty:
       type: number
       example: 100
@@ -445,14 +474,15 @@ components:
       description: Calculation penalty early settlement
     CancelAllLoansV2Request:
       type: object
-      description: Request body for cancelling all loans of an account
+      description: Request body for canceling all loans of an account
       properties:
         bring_to_present_value:
           type: boolean
           description: >-
             Calculate loan balances to present value before cancellation? When
-            true, the system calculates interest and charges up to the
-            cancellation date.
+            `true`, the system calculates interest and charges up to the
+            cancellation date. When `false`, the system does not calculate
+            interest and charges beyond the cancellation date.
           default: false
           example: false
     CancelAllLoansV2Response:
@@ -465,28 +495,14 @@ components:
           type: array
           description: >-
             List of loan summaries whose cancellation was accepted and is
-            tracked by tracking_id
+            tracked by `tracking_id`
           items:
             $ref: '#/components/schemas/ToBeCanceledLoanV2Summary'
         total_to_be_canceled:
           type: integer
+          format: int32
           description: Total number of loans to be canceled
           example: 2
-    ToBeCanceledLoanV2Summary:
-      type: object
-      description: Summary of a to-be-canceled loan
-      required:
-        - loan_id
-        - tracking_id
-      properties:
-        loan_id:
-          type: string
-          description: Loan ID for the cancellation
-          example: 550e8400-e29b-41d4-a716-446655440000
-        tracking_id:
-          type: string
-          description: Authorization tracking ID for the cancellation
-          example: 4df987e3-8179-11ed-8209-06c7b022d1ee
     CancelLoanV2Metadata:
       type: object
       description: >
@@ -541,6 +557,15 @@ components:
         - NONE
         - SINGLE
         - COLLATERAL_MULTIPLE
+    ContractedInstallmentCount:
+      description: >-
+        Number of installments contracted when the loan was booked. For loans
+        booked before this value was stored, it is the number of installments
+        the loan has, canceled installments included.
+      type: integer
+      format: int32
+      minimum: 1
+      example: 6
     CreateAdjustmentV2Request:
       required:
         - adjustment_amount
@@ -560,6 +585,7 @@ components:
             direction: credit (`1`) reduces the installment component selected
             in `loan_balance_impact` (for example, principal or interest), and
             debit (`-1`) increases it.
+          example: LPC123
         repayment_id:
           $ref: '#/components/schemas/RepaymentID'
     CreateLoanProductV2Request:
@@ -604,15 +630,6 @@ components:
           $ref: '#/components/schemas/RepaymentCalculationMethodV2'
         repayment_hierarchy_code:
           $ref: '#/components/schemas/RepaymentHierarchyCodeV2'
-    ContractedInstallmentCount:
-      description: >-
-        Number of installments contracted when the loan was booked. For loans
-        booked before this value was stored, it is the number of installments
-        the loan has, cancelled installments included.
-      type: integer
-      format: int32
-      minimum: 1
-      example: 6
     CurrencyCode:
       type: integer
       description: ISO 4217 currency code
@@ -620,6 +637,145 @@ components:
       minimum: 0
       maximum: 999
       example: 999
+    DailyAccrual:
+      type: object
+      properties:
+        day_number:
+          type: integer
+          format: int32
+          description: >-
+            Number of days to add to the interest accrual start date
+            (`start_date`) to get `effective_date`, from 1 to `days` within the
+            repayment's accrual window. Omitted on `CATCH_UP` rows dated after
+            the accrual window.
+          example: 1
+        effective_date:
+          type: string
+          format: date
+          description: >-
+            Calendar date this day's interest accrues to (`start_date` +
+            `day_number`). Format = YYYY-MM-DD.
+          example: '2024-01-15'
+        posted_amount:
+          type: number
+          format: double
+          description: >-
+            Daily interest as money, rounded to two decimals. It includes
+            interest adjustments and present value discounts, which the Pismo
+            platform distributes across the remaining days of the accrual
+            window, starting on the day each one is created. On a `CATCH_UP`
+            row, it includes the correction in `catch_up_amount`, and it is
+            negative when the row reverses interest already posted. The final
+            day of the accrual window absorbs the rounding difference, so the
+            `posted_amount` values of the period sum exactly to the booked
+            interest plus `total_interest_adjustments` minus
+            `total_present_value_discount`.
+          example: 10.5
+        cumulative_posted:
+          type: number
+          format: double
+          description: >-
+            Running sum of `posted_amount` through this day (both `ACCRUED` and
+            `PROJECTED` days). On a `PROJECTED` day, this includes forecast
+            interest, so it is a cumulative-posted figure, not a realized total.
+            For example, if the first two days have a `posted_amount` of 5.10
+            and 10.35, the `cumulative_posted` on the second day would be 15.45.
+          example: 10.5
+        status:
+          type: string
+          description: >-
+            Whether this day's interest is actual (`ACCRUED`) or a forecast
+            (`PROJECTED`).  - `ACCRUED` when `effective_date` is on or before
+            `as_of_date`. - `PROJECTED` when it is after `as_of_date`. 
+
+            Projected days are still returned (with their forecast
+            `posted_amount`), but must be treated as interest that is not yet
+            accounted for. The status depends only on the date, so if you pass
+            an `asOfDate` earlier than `last_closed_date`, the recorded days
+            after `asOfDate` are returned as `PROJECTED`.
+          enum:
+            - ACCRUED
+            - PROJECTED
+          example: ACCRUED
+        type:
+          type: string
+          description: >-
+            How the row was posted. `SCHEDULED` is the day's regular share of
+            the repayment's interest. `CATCH_UP` brings the interest posted for
+            the repayment to a new total in a single row, for example when the
+            repayment is settled or canceled, or when an interest change can't
+            be spread over the remaining days of the accrual window. The value
+            for `source` explains why a `CATCH_UP` row exists.
+          enum:
+            - SCHEDULED
+            - CATCH_UP
+          example: SCHEDULED
+        catch_up_amount:
+          type: number
+          format: double
+          description: >-
+            Correction included in `posted_amount`. Returned only on `CATCH_UP`
+            rows. It usually equals `posted_amount`. On a `BACKDATED_CHANGE`
+            row, `posted_amount` minus `catch_up_amount` is the amount of the
+            daily interest.
+          example: 10.55
+        source:
+          type: string
+          description: >
+            Reason for the `CATCH_UP` row. Returned only on `CATCH_UP` rows.
+
+
+            - `BACKDATED_CHANGE`—A present value discount with an earlier
+            reference date (`present_value_reference_date`) corrects the
+            interest already posted for the days since that date.
+
+            - `SETTLEMENT`—The repayment was paid in full or settled by a
+            present value discount.
+
+            - `EARLY_FINAL_SETTLEMENT`—The repayment was settled by an early
+            final settlement.
+
+            - `CANCELLATION`—The loan was canceled.
+
+            - `RESTRUCTURE`—The loan was restructured.
+
+            - `DELINQUENCY_CLOSURE`—The loan was canceled because of
+            delinquency.
+
+            - `INTEREST_ADJUSTMENT`—An interest adjustment was created after the
+            due date, or reduced the interest below what was already posted.
+
+            - `PRESENT_VALUE_DISCOUNT`—A present value discount was created
+            after the due date, or reduced the interest below what was already
+            posted.
+
+            - `SCHEDULE_CHANGE`—The repayment's interest changed without a
+            financial operation, for example when a prepayment or reschedule
+            rewrote the repayment schedule, or when the repayment was canceled
+            on an active loan.
+          enum:
+            - BACKDATED_CHANGE
+            - SETTLEMENT
+            - EARLY_FINAL_SETTLEMENT
+            - CANCELLATION
+            - RESTRUCTURE
+            - DELINQUENCY_CLOSURE
+            - INTEREST_ADJUSTMENT
+            - PRESENT_VALUE_DISCOUNT
+            - SCHEDULE_CHANGE
+          example: SETTLEMENT
+        source_id:
+          type: string
+          description: >-
+            ID of what caused the `CATCH_UP` row, returned when known. - Use the
+            financial operation ID for `BACKDATED_CHANGE`, `SETTLEMENT`,
+            `EARLY_FINAL_SETTLEMENT`, `INTEREST_ADJUSTMENT`, and
+            `PRESENT_VALUE_DISCOUNT`. - Use the authorization cancellation ID
+            for `CANCELLATION`. - Use the authorization cancellation tracking ID
+            for `DELINQUENCY_CLOSURE`. - Use the new loan ID for `RESTRUCTURE`.
+            (Omitted until the restructuring completes.) - Use the repayment ID
+            for `SCHEDULE_CHANGE`.
+          example: 2717a296-124a-47cc-b2a1-91e80dc723eb
     DateValue:
       type: string
       description: Date value. Format = YYYY-MM-DD.
@@ -654,7 +810,7 @@ components:
       example: 5c075cc6-8dc2-4fe6-9ed7-cf5687d4e834
     DisbursementPC:
       type: object
-      description: Define processing codes for disbursement operations.
+      description: Processing codes for disbursement operations
       properties:
         external:
           type: array
@@ -778,7 +934,7 @@ components:
       example: 12.7
     EfsPC:
       type: object
-      description: Define processing codes for early final settlement (EFS) operations.
+      description: Processing codes for early final settlement (EFS) operations
       properties:
         fee:
           type: array
@@ -903,8 +1059,12 @@ components:
     IdempotencyKey:
       type: string
       description: >-
-        UUID that makes the request idempotent, enabling you to retry it
-        multiple times while the system processes it only once.
+        UUID of 36 characters, with hyphens, that makes the request idempotent.
+        When you retry a request with the same key, the Pismo platform processes
+        it only once.
+      minLength: 36
+      maxLength: 36
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
       format: uuid
       example: 4df987e3-8179-11ed-8209-06c7b022d1ee
     InitialAmounts:
@@ -946,93 +1106,9 @@ components:
     InstallmentStatus:
       type: string
       description: >
-        Current lifecycle status of a loan installment.
-
-
-        **Normal lifecycle:**
-
-        `SCHEDULED` → (due date passes) → `PAST_DUE` → (penalty accrual window
-        closes) → `OVERDUE` → (payment received) → `PAID`
-
-
-        **Grace period lifecycle:**
-
-        `SCHEDULED` → `IN_GRACE_PERIOD` → (grace period expires) → `PAST_DUE` →
-        `OVERDUE` → `PAID`
-
-        `SCHEDULED` → `IN_GRACE_PERIOD` → (payment within grace period) →
-        `PAID_WITHIN_GRACE`
-
-
-        **Partial payment lifecycle:**
-
-        `PAST_DUE` → (partial payment made) → `PARTIALLY_PAID` → (due date
-        passes) → `PAST_DUE_PARTIALLY_PAID` → (accrual window closes) →
-        `OVERDUE_PARTIALLY_PAID` → (remaining balance paid) → `PAID`
-
-        `IN_GRACE_PERIOD` → (partial payment made) →
-        `PARTIALLY_PAID_IN_GRACE_PERIOD` → (grace period expires) →
-        `PARTIALLY_PAID`
-
-
-        **`PAST_DUE` vs `OVERDUE`:**
-
-        - `PAST_DUE`: the due date has passed and daily penalty charges are
-        actively accruing.
-
-        - `OVERDUE`: the penalty accrual window has closed (configurable per
-        loan product). No further charges accrue; the installment balance is
-        frozen.
-
-
-        **`PAST_DUE_PARTIALLY_PAID` vs `OVERDUE_PARTIALLY_PAID`:**
-
-        - `PAST_DUE_PARTIALLY_PAID`: a partial payment has been received, the
-        due date has passed, and daily penalty charges are still accruing on the
-        remaining balance.
-
-        - `OVERDUE_PARTIALLY_PAID`: a partial payment has been received and the
-        penalty accrual window has closed. No further charges accrue on the
-        remaining balance.
-
-
-        **Pending payment suffixes (`*_PENDING_PAYMENT`):**
-
-        When a group payment or prepayment is initiated, the installment moves
-        to a `*_PENDING_PAYMENT` variant
-
-        (for example, `PAST_DUE` → `PAST_DUE_PENDING_PAYMENT`). If the payment
-        is confirmed the installment is settled;
-
-        if it expires the installment reverts to its base status. Penalty
-        accrual follows the base status while a payment
-
-        is pending: `PAST_DUE_*` variants keep accruing on the remaining
-        balance, `OVERDUE_*` variants do not.
-
-
-        Pending-payment variants of partially paid installments:
-
-        - `PARTIALLY_PAID_PENDING_PAYMENT`: a group payment is pending on a
-        partially paid installment (outside the grace-period and past-due
-        contexts).
-
-        - `PAST_DUE_PARTIALLY_PAID_PENDING_PAYMENT`: a group payment is pending
-        on a `PAST_DUE_PARTIALLY_PAID` installment; penalty charges keep
-        accruing until confirmation. Moves to
-        `OVERDUE_PARTIALLY_PAID_PENDING_PAYMENT` when the accrual window closes,
-        reverts to `PAST_DUE_PARTIALLY_PAID` if the payment expires, or settles
-        to `PAID` once confirmed.
-
-        - `OVERDUE_PARTIALLY_PAID_PENDING_PAYMENT`: a group payment is pending
-        on an `OVERDUE_PARTIALLY_PAID` installment; no further charges accrue.
-        Reverts to `OVERDUE_PARTIALLY_PAID` if the payment expires, or settles
-        to `PAID` once confirmed.
-
-        - `PARTIALLY_PAID_IN_GRACE_PERIOD_PENDING_PAYMENT`: a group payment is
-        pending on a `PARTIALLY_PAID_IN_GRACE_PERIOD` installment. Moves to
-        `PAST_DUE_PENDING_PAYMENT` when the grace period expires, or reverts to
-        `PARTIALLY_PAID_IN_GRACE_PERIOD` if the payment expires.
+        Current lifecycle status of a loan installment. Refer to [Loan statuses
+        overview](doc:loan-statuses-overview) for details including example
+        lifecycles and explanations of each status.
       example: SCHEDULED
       enum:
         - PENDING
@@ -1059,7 +1135,7 @@ components:
         - PARTIALLY_PAID_IN_GRACE_PERIOD_PENDING_PAYMENT
     InsurancePC:
       type: object
-      description: Define processing codes for insurance operations.
+      description: Processing codes for insurance operations
       properties:
         booking:
           type: array
@@ -1071,6 +1147,32 @@ components:
           description: List of repayment processing codes
           items:
             $ref: '#/components/schemas/ProcessingCode'
+    InsurancePremiumState:
+      type: string
+      description: >
+        Derived state of an installment's insurance premium. Present only when
+        `includeInsuranceHistory=true`, and the installment belongs to an
+        insured loan. The platform reads the information from the current
+        installment status. (It is not persisted or stored after displaying it
+        here). For uninsured loans and for installments with no linked insurance
+        record, this state does not appear.
+
+
+        - `PAID`-The insurance premium was collected. The installment status is
+        settled (`PAID` or `PAID_WITHIN_GRACE`). 
+
+        - `CANCELED`-The insurance was canceled, and the premium was never
+        collected (installment status `CANCELED`). Covers both cancellation
+        before the first premium and mid-plan cancellation of later
+        installments. 
+
+        - `PENDING`—The premium is still awaiting collection (includes the
+        `*_PENDING_PAYMENT` statuses).
+      example: PAID
+      enum:
+        - PAID
+        - CANCELED
+        - PENDING
     InterestAmount:
       type: number
       format: double
@@ -1169,9 +1271,10 @@ components:
           $ref: '#/components/schemas/LoansRates'
         repayment_schedule:
           type: array
-          description: Repayment schedule installments for this loan
+          description: List of repayment schedule installments for this loan
           items:
             type: object
+            description: Repayment schedule installment
             properties:
               repayment_id:
                 $ref: '#/components/schemas/RepaymentID'
@@ -1236,6 +1339,7 @@ components:
       maximum: 50
       type: integer
       description: Maximum returned list size. Default = `10`.
+      default: 10
       format: int32
       example: 10
     ListLoanProductV2Response:
@@ -1268,6 +1372,7 @@ components:
       properties:
         current_page:
           type: integer
+          format: int32
           description: Page number returned (starts with 1 and increments by 1)
           example: 1
         items:
@@ -1277,10 +1382,12 @@ components:
             $ref: '#/components/schemas/RepaymentHierarchyV2ListItem'
         pages:
           type: integer
+          format: int32
           description: Total number of pages available for the applied filter
           example: 5
         per_page:
           type: integer
+          format: int32
           description: Number of items requested per page
           example: 10
         total_items:
@@ -1296,13 +1403,16 @@ components:
           type: number
           format: double
           description: Installment amount allocated
+          example: 1000
         loan_id:
           type: string
           description: ID of the loan included in this allocation
+          example: LN123
         loan_start_date:
           type: string
           format: date-time
           description: Date the loan started. Format = YYYY-MM-DDThh:mm:ss.SSSZ.
+          example: '2026-08-15T00:00:00.000Z'
         minimum_total_payment_delta:
           $ref: '#/components/schemas/MinimumTotalPaymentDelta'
     LoanAmount:
@@ -1317,9 +1427,13 @@ components:
       example: 2422410859
     LoanBalanceImpact:
       type: string
-      description: >-
-        Installment component to adjust. It does not set the direction; the
-        processing code's `balance_impact` does.
+      description: >
+        Installment component to adjust. 
+
+
+        **Note**: This field only specifies the installment component to adjust.
+        It does not set the direction. The processing code's `balance_impact`
+        sets the direction.
       example: PRINCIPAL
       enum:
         - PRINCIPAL
@@ -1329,7 +1443,7 @@ components:
         - FEE
     LoanCancellationProcessingCodes:
       type: object
-      description: Define processing codes for each operation during the loan cancellation.
+      description: Processing codes for each operation during the loan cancellation
       properties:
         booking:
           description: Booking processing code
@@ -1345,6 +1459,80 @@ components:
       format: date-time
       description: Loan created date in UTC. Format = YYYY-MM-DDThh:mm:ss.SSSZ
       example: '2026-09-03T17:58:35.520Z'
+    LoanDailyAccrualResponse:
+      type: object
+      properties:
+        loan_id:
+          $ref: '#/components/schemas/LoanID'
+        interest_type:
+          type: string
+          description: >-
+            Interest calculation method of the loan. Use `COMPOUND` for the
+            amortized methods such as `PRICE_TABLE` or `EQUAL_INSTALLMENTS`,
+            where you want to distribute the booked interest as a compounded
+            daily curve. Use `DAILY_PERCENTAGE` for simple daily-percentage
+            loans, where every day carries an equal share of the booked interest
+            and the final day absorbs the rounding remainder.
+          enum:
+            - COMPOUND
+            - DAILY_PERCENTAGE
+          example: COMPOUND
+        as_of_date:
+          type: string
+          format: date
+          description: >-
+            Business date used to classify each day as actual (`ACCRUED`) or
+            `PROJECTED`. When you do not pass the parameter, echoes the
+            `asOfDate` query parameter or the current date in the business time
+            zone of the region that serves your organization. Format =
+            YYYY-MM-DD.
+          example: '2026-01-31'
+        last_closed_date:
+          type: string
+          format: date
+          description: >-
+            Last day the platform closed and recorded the loan's daily interest.
+            Days on or before this date are returned exactly as recorded and
+            never change. Later days are calculated when you make the request,
+            using the same rules the platform uses to close them. Omitted when
+            the platform hasn't closed any day for the loan yet. In that case,
+            every day is calculated from the loan start date. Format =
+            YYYY-MM-DD.
+          example: '2026-01-31'
+        total_accrued_to_date:
+          type: number
+          format: double
+          description: >-
+            Interest actually accrued across all of the loan's repayments up to
+            and including `as_of_date` (sum of each repayment's
+            `accrued_interest`), regardless of the filter parameters. This is
+            the "interest until today" amount.
+          example: 1000
+        total_projected_to_date:
+          type: number
+          format: double
+          description: >-
+            Interest not yet accrued across all of the loan's repayments from
+            `as_of_date` (sum of each repayment's `projected_remaining`),
+            regardless of the filter parameters. This calculation provides the
+            "interest still to come" amount.
+          example: 1000
+        total_present_value_discount:
+          type: number
+          format: double
+          description: >-
+            Interest discounted by present value discounts across all of the
+            loan's repayments (sum of each repayment's
+            `total_present_value_discount`), regardless of the filter
+            parameters.
+          example: 1000
+        repayments:
+          type: array
+          description: >-
+            List of the loan's repayments in `period` order, including canceled
+            ones, after the filter parameters are applied
+          items:
+            $ref: '#/components/schemas/RepaymentDailyAccrual'
     LoanDisbursement:
       type: object
       description: >-
@@ -1358,16 +1546,16 @@ components:
           description: >-
             Does the loan still have remaining disbursement capacity? (Meaning,
             the `remaining_to_disburse_amount` is greater than 0.) Present only
-            for `MULTIPLE` disbursement loans; omitted for `SINGLE` and `NONE`.
+            for `MULTIPLE` disbursement loans. Omitted for `SINGLE` and `NONE`.
           example: true
         remaining_to_disburse_amount:
           type: number
           format: double
           description: >-
             Remaining amount available to disburse, computed as
-            `loan_principal_amount` minus `total_disbursed_amount`, never goes
-            below 0. Present only for `MULTIPLE` disbursement loans; omitted for
-            `SINGLE` and `NONE`.
+            `loan_principal_amount` minus `total_disbursed_amount`, adjusted to
+            0 if the computed result is negative. Present only for `MULTIPLE`
+            disbursement loans. Omitted for `SINGLE` and `NONE`.
           example: 700
         schedule:
           $ref: '#/components/schemas/LoanDisbursementSchedule'
@@ -1377,7 +1565,7 @@ components:
           description: >-
             Sum of the amounts of all active disbursements, excluding those that
             are `CANCELED` or `EXPIRED`. Present only for `MULTIPLE`
-            disbursement loans; omitted for `SINGLE` and `NONE`.
+            disbursement loans. Omitted for `SINGLE` and `NONE`.
           example: 300
         type:
           $ref: '#/components/schemas/LoanDisbursementType'
@@ -1451,6 +1639,66 @@ components:
       properties:
         loan_id:
           $ref: '#/components/schemas/LoanID'
+    LoanInsuranceSummary:
+      type: object
+      description: >
+        Loan-level insurance history summary. Returned only when
+        `includeInsuranceHistory=true` and the loan has an insurance policy. It
+        is omitted entirely for loans that were never insured. Per-installment
+        `insurance_premium_state` values remain the source of truth.
+      required:
+        - insurance_ever_active
+        - installment_counts
+      properties:
+        installment_counts:
+          type: object
+          description: >-
+            Count of insured installments grouped by derived premium state. Paid
+            + canceled + pending installments equals the total number of insured
+            installments.
+          required:
+            - canceled
+            - paid
+            - pending
+          properties:
+            canceled:
+              type: integer
+              format: int32
+              description: >-
+                Number of installments whose premium was canceled and never
+                collected (`insurance_premium_state = CANCELED`)
+              example: 3
+            paid:
+              type: integer
+              format: int32
+              description: >-
+                Number of installments whose premium was collected
+                (`insurance_premium_state = PAID`)
+              example: 3
+            pending:
+              type: integer
+              format: int32
+              description: >-
+                Number of installments still awaiting premium collection
+                (`insurance_premium_state = PENDING`)
+              example: 0
+        insurance_ever_active:
+          type: boolean
+          description: >-
+            Was insurance ever collected on this loan? Set to `true` when at
+            least one insurance premium has been collected. (Meaning, at least
+            one installment has `insurance_premium_state = PAID`.) Set to
+            `false` when the loan has an insurance policy but no premium was
+            ever collected.
+          example: true
+        last_covered_date:
+          description: >
+            End of the insurance coverage period. For an active or settled
+            policy, it is the latest installment real due date (the enrolled
+            coverage term end, independent of how many premiums were collected).
+            For a canceled policy it is the insurance cancellation date. Omitted
+            when the system cannot determine the last covered date.
+          $ref: '#/components/schemas/DateValue'
     LoanInterestRate:
       type: number
       format: double
@@ -1469,7 +1717,7 @@ components:
         and penalty
       example: 1800
     LoanProductEFS:
-      description: Define some early settlement requirements.
+      description: Early settlement requirements
       type: object
       required:
         - penalty
@@ -1481,9 +1729,9 @@ components:
     LoanProductID:
       type: string
       description: >-
-        Loan product ID. Accepts either a lowercase UUID (e.g.,
-        "2717a296-124a-47cc-b2a1-91e80dc723eb") or an uppercase alphanumeric
-        string with underscores (e.g., "MY_LOAN_PRODUCT_001"). If not provided
+        Loan product ID. Accepts either a lowercase UUID (for example,
+        `2717a296-124a-47cc-b2a1-91e80dc723eb`) or an uppercase alphanumeric
+        string with underscores (such as, `MY_LOAN_PRODUCT_001`). If not passed
         during creation, a UUID is auto-generated.
       maxLength: 80
       pattern: ^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z0-9_]{1,80})$
@@ -1510,7 +1758,7 @@ components:
         product_id:
           $ref: '#/components/schemas/LoanProductID'
     LoanProductPrepayment:
-      description: Defines some prepayment requirements.
+      description: Prepayment requirements
       type: object
       required:
         - penalty
@@ -1568,11 +1816,10 @@ components:
             Number of days past due after which all loans for the account are
             automatically closed or canceled using the delinquency closure
             process. When `null`, the loan product does not enable this
-            delinquency closure feature.
-
-            Value must be greater than `overdue_threshold_days` when both fields
-            are provided. Returns `ELND0378` if `delinquency_closure_days` are
-            less than or equal to `overdue_threshold_days`.
+            delinquency closure feature. Value must be greater than
+            `overdue_threshold_days` when both fields are passed. Returns
+            `ELND0378` if `delinquency_closure_days` are less than or equal to
+            `overdue_threshold_days`.
           type:
             - number
             - 'null'
@@ -1583,12 +1830,12 @@ components:
         bring_to_present_value_on_delinquency:
           description: >
             Should the platform bring future installments to present value
-            before cancellation when closing due to delinquency?
-
-            When set to `true`, at least one
-            `processing_codes.present_value_discount` code must be configured on
-            the loan product (either provided in the same request or already
-            present on the product for updates). Returns `ELND0380` otherwise.
+            before cancellation when closing due to delinquency? When set to
+            `true`, at least one `processing_codes` entry must be the
+            `present_value_discount` code. This code must be configured on the
+            loan product (either passed in the same request or already present
+            on the product for updates). Otherwise, returns a 400 error with
+            `ELND0380`.
           type: boolean
           default: false
           example: false
@@ -1603,9 +1850,9 @@ components:
         max_backdating_window_days:
           description: >
             Maximum age (in days) of a backdated `repayment_date`. Meaningful
-            only when `backdating_enabled` is `true`; defaults to 60 when
-            backdating is enabled and no value is provided. Returns `ELND0379`
-            if set while `backdating_enabled` is not `true`.
+            only when `backdating_enabled` is `true`. Defaults to 60 when
+            backdating is enabled and no value is passed. Returns `ELND0379` if
+            set while `backdating_enabled` is not `true`.
           type: number
           format: int32
           minimum: 1
@@ -1687,28 +1934,23 @@ components:
         Loan status
 
 
-        `PENDING`-The loan has been created but has not yet been booked. Terms
+        - `PENDING`—The loan has been created but has not yet been booked. Terms
         may still be under review or awaiting confirmation.
 
+        - `BOOKED`—The loan has been approved and booked. The payment schedule
+        is confirmed, and the loan is ready for disbursement.
 
-        `BOOKED`-The loan has been approved and booked. The payment schedule is
-        confirmed and the loan is ready for disbursement.
+        - `ACTIVE`—The loan is active and in progress. Funds have been
+        disbursed, and the borrower is expected to make repayments according to
+        the agreed schedule.
 
+        - `CANCELED`—A repayment is no longer expected to be paid.
 
-        `ACTIVE`-The loan is active and in progress. Funds have been disbursed
-        and the borrower is expected to make repayments according to the agreed
-        schedule.
-
-
-        `CANCELED`-A repayment is no longer expected to be paid.
-
-
-        `SETTLED`-The loan has been fully repaid and is closed. No further
+        - `SETTLED`—The loan has been fully repaid and is closed. No further
         repayments are expected.
 
-
-        `RENEGOTIATED`-The original loan terms have been modified after booking,
-        typically due to a change in repayment conditions or borrower
+        - `RENEGOTIATED`—The original loan terms have been modified after
+        booking, typically due to a change in repayment conditions or borrower
         circumstances.
       example: ACTIVE
       enum:
@@ -1809,7 +2051,7 @@ components:
     LockInPeriod:
       description: >-
         Minimum number of installments that must be made before early settlement
-        is possible.
+        is possible
       type: integer
       format: int32
       minimum: 1
@@ -1842,9 +2084,7 @@ components:
       example: 10
     NextCursor:
       type: string
-      description: >-
-        Opaque pagination cursor returned by the API. Pass back exactly as
-        received to retrieve the next page; do not parse or modify it.
+      description: Pagination cursor returned by the API
       example: NmI5NmNlYzUtZTg1Ni00MjY0LTlkNzctNGY5OGIzNTk4YWM1IzE3NDU5NDY2MTg3NTIjMjAyNS0wNC0yOVQxNzoxMDoxOC43MjY3MTY0Mlo
     NumberOfInstallments:
       type: number
@@ -1955,7 +2195,7 @@ components:
         description: Additional property
     PrepaymentPC:
       type: object
-      description: Define processing codes for prepayment operations.
+      description: Processing codes for prepayment operations
       properties:
         fee:
           type: array
@@ -1987,6 +2227,7 @@ components:
           example: 0
         installment_number:
           type: integer
+          format: int32
           description: Installment sequence number, starting at 1
           example: 1
         interest_amount:
@@ -2038,9 +2279,8 @@ components:
           example: '2026-05-15'
         waive_fee:
           type: boolean
-          description: >-
-            When omitted, the Pismo platform sets the value to `false`. Should
-            the fees applied to this prepayment be waived?
+          description: Should the fees applied to this prepayment be waived?
+          default: false
           example: false
     PrepaymentSimulationV2Response:
       type: object
@@ -2173,7 +2413,7 @@ components:
           type: array
           description: >-
             List of summarized loan allocations with minimum total payment
-            deltas, which represent the difference between the borrower's actual
+            deltas. These represent the difference between the borrower's actual
             payment and the scheduled installment amount, applied as a principal
             reduction on the loan.
           example:
@@ -2208,10 +2448,12 @@ components:
               type: number
               format: double
               description: Expected insurance amount to be paid
+              example: 100
             prepayment_id:
               type: string
               format: uuid
               description: Insurance prepayment ID
+              example: c04fd22b-7d9c-4099-aaf4-9ee002b5a6a7
         prepayment_id:
           type: string
           format: uuid
@@ -2220,10 +2462,10 @@ components:
         reference_date:
           type: string
           format: date
-          example: '2026-08-01'
+          example: '2026-08-15'
           description: >-
-            Reference date applied to the prepayment (pricing base); `null` when
-            not provided in the request. Format = YYYY-MM-DD.
+            Reference date applied to the prepayment (pricing base). Value is
+            `null` when not passed in the request. Format = YYYY-MM-DD.
     PresentValueAmount:
       description: Present value amount for the loan component
       type: number
@@ -2247,7 +2489,7 @@ components:
       maxLength: 6
     ProcessingCodes:
       type: object
-      description: Define processing codes for each operation during the loan lifecycle.
+      description: Processing codes for each operation during the loan lifecycle
       properties:
         booking:
           type: array
@@ -2338,7 +2580,7 @@ components:
       format: date
       example: '2025-06-28'
     ReduceOption:
-      description: Defines the way that the outstanding loan amount is reduced.
+      description: How to reduce the outstanding loan amount
       type: string
       example: INSTALLMENT
       enum:
@@ -2419,7 +2661,7 @@ components:
           maxLength: 6
           description: >-
             Processing code used to register the prepayment movement in the
-            prepayment flow.
+            prepayment flow
           example: PPMT
     RegisterPrepaymentSimulationV2Response:
       type: object
@@ -2452,6 +2694,136 @@ components:
       default: RATES
       enum:
         - RATES
+    RepaymentDailyAccrual:
+      type: object
+      description: >-
+        Per-day interest for a single repayment. 
+
+        The repayment's authoritative booked interest (the interest amount
+        calculated by the platform and persisted at booking) is distributed
+        across the period's days using compound daily weights derived from the
+        rate (1 + rate/100)^(day/daysPerMonth) with a 30-day nominal month (or
+        the due date's actual month length for `MONTH_ACTUAL_YEAR_365`). Each
+        day's amount is the booked interest times that day's share of the total
+        weight, so the daily `posted_amount` values always sum exactly to the
+        booked interest. 
+
+        For `DAILY_PERCENTAGE` loans, every day carries an equal share of the
+        booked interest (booked interest / days), and the final day absorbs the
+        rounding remainder. Interest adjustments and present value discounts
+        change the interest to accrue from the day they are created. (Refer to
+        `total_interest_adjustments` and `total_present_value_discount`.) A
+        repayment that ends before its due date, for example because it is paid
+        in full or canceled, has no rows after the date it ends. When needed, a
+        `CATCH_UP` row on that date brings the posted interest to its final
+        amount. All amounts are represented as money using two decimal places.
+      properties:
+        accruals:
+          type: array
+          description: >-
+            Per-day interest accrual rows for the repayment window, one per day
+            in chronological order, plus any `CATCH_UP` rows dated after the
+            window. When you pass `fromDate` or `toDate`, only the rows in that
+            date range are returned.
+          items:
+            $ref: '#/components/schemas/DailyAccrual'
+        accrued_interest:
+          type: number
+          format: double
+          description: >-
+            Interest actually accrued for this repayment up to and including
+            `as_of_date`. (Sum of `posted_amount` for days marked `ACCRUED`.
+            Includes any adjustments and present value discounts effective by
+            then.) Equals the `cumulative_posted` of the last accrued day.
+            Calculated over all of the repayment's rows, even when `fromDate` or
+            `toDate` returns only some of them.
+          example: 1.89
+        days:
+          type: integer
+          format: int32
+          description: >-
+            Number of days in the accrual window across which the interest is
+            distributed
+          example: 30
+        end_date:
+          type: string
+          format: date
+          description: Due date of the repayment. Format = YYYY-MM-DD.
+          example: '2027-01-31'
+        period:
+          type: integer
+          format: int32
+          description: Repayment/installment number
+          example: 2
+        present_value_settlement_date:
+          type: string
+          format: date
+          description: >-
+            Date the repayment ended at present value: the date it was settled
+            by a present value discount or the date it was canceled with a
+            present value discount. Omitted otherwise. Format = YYYY-MM-DD.
+          example: '2027-01-15'
+        projected_remaining:
+          type: number
+          format: double
+          description: >-
+            Interest not yet accrued from `as_of_date` (sum of `posted_amount`
+            for the `PROJECTED` days, including any adjustments and present
+            value discounts). For a repayment that reaches its due date or is
+            settled, `accrued_interest` + `projected_remaining` = booked
+            interest + `total_interest_adjustments` -
+            `total_present_value_discount`. If all of the repayment's rows are
+            on or before `as_of_date`, amount is 0.00. Calculated over all of
+            the repayment's rows, even when `fromDate` or `toDate` returns only
+            some of them.
+          example: 2.6
+        repayment_id:
+          $ref: '#/components/schemas/RepaymentID'
+        start_date:
+          type: string
+          format: date
+          description: >-
+            First day of the accrual window (previous due date, or loan start
+            date for period 1). Format = YYYY-MM-DD.
+          example: '2027-02-25'
+        total_interest_adjustments:
+          type: number
+          format: double
+          description: >-
+            Signed sum of the interest adjustments (`ADJUSTMENT` financial
+            operations on the interest bucket) recorded against this repayment.
+            `CREDIT` increases and `DEBIT` decreases interest owed. Shows 0.00
+            when there are none. These adjustments are folded into the accrual
+            curve. From the day each adjustment is created, the interest not yet
+            posted (booked + adjustment - interest already posted) is
+            re-amortized over the remaining days. 
+
+            This calculation occurs equally for `DAILY_PERCENTAGE` or following
+            the compound curve for `COMPOUND`, while the days before the
+            adjustment keep their original amounts. An adjustment created after
+            the due date, or one that reduces the interest below what was
+            already posted, is posted as a single `CATCH_UP` row on the day it
+            is created. In the second case, the remaining days of the window
+            post 0.00. Values for `posted_amount`, `accrued_interest` and
+            `projected_remaining` already include them. Retained as a discrete
+            audit total.
+          example: 0
+        total_present_value_discount:
+          type: number
+          format: double
+          description: >-
+            Signed sum of the present value discounts (`PRESENT_VALUE_DISCOUNT`
+            financial operations on the interest bucket) recorded against this
+            repayment. `DEBIT` increases and `CREDIT` decreases the discount.
+            Shows `0.00`` when there are none. A discount reduces the interest
+            to accrue from the day it is created, in the same way as an interest
+            adjustment. When the discount has an earlier reference date
+            (`present_value_reference_date`), the interest is recalculated from
+            that date, and the difference for the days already posted is
+            corrected in a single `CATCH_UP` row with source `BACKDATED_CHANGE`.
+            The earlier rows keep their amounts. Values for `posted_amount`,
+            `accrued_interest`, and `projected_remaining` already include them.
+          example: 0
     RepaymentDate:
       type: string
       description: >
@@ -2462,7 +2834,7 @@ components:
         success the arrears penalty charged for the days after this date is
         given back.
       format: date
-      example: '2022-06-30'
+      example: '2028-06-30'
     RepaymentHierarchyCodeV2:
       maxLength: 80
       minLength: 1
@@ -2595,6 +2967,21 @@ components:
       format: double
       example: 10
       description: Tax amount
+    ToBeCanceledLoanV2Summary:
+      type: object
+      description: Summary of a to-be-canceled loan
+      required:
+        - loan_id
+        - tracking_id
+      properties:
+        loan_id:
+          type: string
+          description: Loan ID for the cancellation
+          example: 550e8400-e29b-41d4-a716-446655440000
+        tracking_id:
+          type: string
+          description: Authorization tracking ID for the cancellation
+          example: 4df987e3-8179-11ed-8209-06c7b022d1ee
     TotalAmount:
       type: number
       format: double
@@ -2607,6 +2994,33 @@ components:
         Total expected payment amount for the loan including principal,
         interest, fees, and penalty (if applied)
       example: 1100
+    TotalPaid:
+      type: object
+      description: >-
+        Consolidated loan-level amount that has already been paid across all
+        repayments, aggregated server-side and broken down by component under
+        `amount_paid`. Removes the need to total all repayment-level objects.
+        Loan progress can be derived from `total_paid.amount_paid.total` instead
+        of `total_payable.total`.
+      properties:
+        amount_paid:
+          type: object
+          description: Amount paid for the loan, broken down by component
+          properties:
+            principal:
+              $ref: '#/components/schemas/PrincipalAmount'
+            interest:
+              $ref: '#/components/schemas/InterestAmount'
+            fee:
+              $ref: '#/components/schemas/FeeAmount'
+            tax:
+              $ref: '#/components/schemas/TaxAmount'
+            charge:
+              $ref: '#/components/schemas/ChargeAmount'
+            penalty:
+              $ref: '#/components/schemas/PenaltyAmount'
+            total:
+              $ref: '#/components/schemas/TotalAmount'
     TotalPayable:
       type: object
       description: >-
@@ -2637,7 +3051,7 @@ components:
             Outstanding amount owed across all installments currently in
             `PAST_DUE` or `OVERDUE` status, broken down by component. Offers the
             total in arrears at loan level
-              without summing individual installments. Zero when no installment is `PAST_DUE` or `OVERDUE` status.
+              without summing individual installments. Zero when no installment is in `PAST_DUE` or `OVERDUE` status.
           properties:
             charge:
               $ref: '#/components/schemas/ChargeAmount'
@@ -2667,33 +3081,6 @@ components:
           $ref: '#/components/schemas/TaxAmount'
         total:
           $ref: '#/components/schemas/TotalAmount'
-    TotalPaid:
-      type: object
-      description: >-
-        Consolidated loan-level amount that has already been paid across all
-        repayments, aggregated server-side and broken down by component under
-        `amount_paid`. Removes the need to total all repayment-level objects.
-        Loan progress can be derived from `total_paid.amount_paid.total` versus
-        `total_payable.total`.
-      properties:
-        amount_paid:
-          type: object
-          description: Amount paid for the loan, broken down by component
-          properties:
-            principal:
-              $ref: '#/components/schemas/PrincipalAmount'
-            interest:
-              $ref: '#/components/schemas/InterestAmount'
-            fee:
-              $ref: '#/components/schemas/FeeAmount'
-            tax:
-              $ref: '#/components/schemas/TaxAmount'
-            charge:
-              $ref: '#/components/schemas/ChargeAmount'
-            penalty:
-              $ref: '#/components/schemas/PenaltyAmount'
-            total:
-              $ref: '#/components/schemas/TotalAmount'
     TrackingID:
       type: string
       format: uuid
@@ -2723,7 +3110,7 @@ components:
         minimum_total_payment:
           description: >-
             Minimum total payment for the loan product. Set to "null" to remove.
-            Must be positive if provided.
+            Must be positive if passed.
           anyOf:
             - $ref: '#/components/schemas/MinimumTotalPayment'
             - type: 'null'
@@ -2791,91 +3178,6 @@ components:
       additionalProperties:
         type: string
         description: Additional property
-    InsurancePremiumState:
-      type: string
-      description: >
-        Derived state of an installment's insurance premium. Present only when
-        `includeInsuranceHistory=true` and the installment belongs to an insured
-        loan. The platform reads the information from the current installment
-        status (it is not persisted). For uninsured loans and for installments
-        with no linked insurance record you do not see this state.
-
-
-        `PAID` - The insurance premium was collected. The installment status is
-        settled (`PAID` or `PAID_WITHIN_GRACE`).
-
-        `CANCELED` - The insurance was canceled and the premium was never
-        collected (installment status `CANCELED`). Covers both cancellation
-        before the first premium and mid-plan cancellation of later
-        installments.
-
-        `PENDING` - The premium is still awaiting collection (includes the
-        `*_PENDING_PAYMENT` statuses).
-      example: PAID
-      enum:
-        - PAID
-        - CANCELED
-        - PENDING
-    LoanInsuranceSummary:
-      type: object
-      description: >
-        Loan-level insurance history summary. Returned only when
-        `includeInsuranceHistory=true` and the loan has an insurance policy. It
-        is omitted entirely for loans that were never insured. Per-installment
-        `insurance_premium_state` values remain the source of truth.
-      required:
-        - insurance_ever_active
-        - installment_counts
-      properties:
-        installment_counts:
-          type: object
-          description: >-
-            Count of insured installments grouped by derived premium state. Paid
-            + canceled + pending installments equals the total number of insured
-            installments.
-          required:
-            - canceled
-            - paid
-            - pending
-          properties:
-            canceled:
-              type: integer
-              format: int32
-              description: >-
-                Number of installments whose premium was canceled and never
-                collected (`insurance_premium_state = CANCELED`)
-              example: 3
-            paid:
-              type: integer
-              format: int32
-              description: >-
-                Number of installments whose premium was collected
-                (`insurance_premium_state = PAID`)
-              example: 3
-            pending:
-              type: integer
-              format: int32
-              description: >-
-                Number of installments still awaiting premium collection
-                (`insurance_premium_state = PENDING`)
-              example: 0
-        insurance_ever_active:
-          type: boolean
-          description: >-
-            Was insurance ever collected in the history of the loan? Set to
-            `true` when at least one insurance premium has been collected (at
-            least one installment has `insurance_premium_state = PAID`); `false`
-            when the loan has an insurance policy but no premium was ever
-            collected.
-          example: true
-        last_covered_date:
-          description: >
-            End of the insurance coverage period. For an active or settled
-            policy it is the latest installment real/due date (the enrolled
-            coverage term end, independent of how many premiums were collected).
-            For a canceled policy it is the insurance cancellation date. Omitted
-            when the system cannot determine the last covered date.
-          $ref: '#/components/schemas/DateValue'
   securitySchemes:
     BearerAuth:
       type: http
@@ -2899,6 +3201,7 @@ paths:
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/StatusQuery'
         - $ref: '#/components/parameters/ExpandQuery'
+        - $ref: '#/components/parameters/AuthorizationIdQuery'
         - $ref: '#/components/parameters/PresentValueQuery'
         - $ref: '#/components/parameters/ReferenceDateQuery'
         - $ref: '#/components/parameters/FromCreatedDateQuery'
@@ -2919,8 +3222,8 @@ paths:
               examples:
                 Paginated response:
                   summary: >-
-                    Paginated list of loans (default, when summarizeLoans is
-                    omitted or false)
+                    Paginated list of loans (default, when `summarizeLoans`
+                    query parameter is omitted or false)
                   value:
                     next_cursor: NmI5NmNlYzUtZTg1Ni00MjY0LTlkNzctNGY5OGIzNTk4YWM1IzE3NDU5NDY2MTg3NTIjMjAyNS0wNC0yOVQxNzoxMDoxOC43MjY3MTY0Mlo
                     has_next: true
@@ -3551,28 +3854,24 @@ paths:
 
 
         The endpoint rejects processing codes with any other `balance_impact`
-        (including `0`). The `loan_balance_impact` field
-
-        selects the component (`PRINCIPAL`, `INTEREST`, `TAX`, `PENALTY` or
-        `FEE`) but does not set the direction.
+        (including `0`). The `loan_balance_impact` field selects the component
+        (`PRINCIPAL`, `INTEREST`, `TAX`, `PENALTY`, or `FEE`), but does not set
+        the direction.
 
 
         A reduction cannot exceed the component's outstanding amount on the
-        installment, including payments, accruals and
-
-        earlier adjustments already booked. Adjustments are not allowed on
-        `CANCELED`, `PAID` or `PAID_WITHIN_GRACE` installments.
+        installment, including payments, accruals, and earlier adjustments
+        already booked. Adjustments are not allowed on `CANCELED`, `PAID`, or
+        `PAID_WITHIN_GRACE` installments.
 
 
         The `adjustment_amount` cannot have more decimal places than the
-        installment's currency allows, in either direction.
+        installment's currency allows in either direction.
 
 
         Only one adjustment per loan can be in progress. Until the previous
-        adjustment on the loan is booked (usually a few
-
-        seconds), a new request on the same loan is rejected with `WLND0001` and
-        can be retried.
+        adjustment on the loan is booked (usually a few seconds), a new request
+        on the same loan is rejected with `WLND0001` and can be retried.
       operationId: createLoanAdjustmentV2
       parameters:
         - $ref: '#/components/parameters/LoanIdPath'
@@ -3849,7 +4148,6 @@ paths:
       security:
         - BearerAuth: []
     get:
-      deprecated: false
       tags:
         - Loan products
       summary: List loan products
@@ -3858,8 +4156,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/NextCursorQueryCamelCase'
         - $ref: '#/components/parameters/LimitQuery'
-        - $ref: '#/components/parameters/LoanProductIdQuery'
-        - $ref: '#/components/parameters/LoanProductNameQuery'
+        - $ref: '#/components/parameters/ProductIdQuery'
+        - $ref: '#/components/parameters/ProductNameQuery'
         - $ref: '#/components/parameters/ProductTypeQuery'
         - $ref: '#/components/parameters/CurrencyFilterQuery'
         - in: query
@@ -3885,8 +4183,8 @@ paths:
         - in: query
           name: endDate
           description: >-
-            Search for products created until this date. Note: If `endDate` is
-            provided, `startDate` must also be provided. This dependency is
+            Search for products created until this date. Note: If you pass
+            `endDate`, you must also pass `startDate`. This dependency is
             required by the API.
           schema:
             $ref: '#/components/schemas/DateValue'
@@ -3969,6 +4267,8 @@ paths:
         created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
         event.
       operationId: bookLoanV2
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
         description: Request body
         content:
@@ -4041,6 +4341,8 @@ paths:
         - $ref: '#/components/parameters/AccountIdQuery'
         - $ref: '#/components/parameters/ExpandLoanQuery'
         - $ref: '#/components/parameters/AuthorizationIdQuery'
+        - $ref: '#/components/parameters/PresentValueQuery'
+        - $ref: '#/components/parameters/ReferenceDateQuery'
       responses:
         '200':
           description: Loan retrieved.
@@ -4054,6 +4356,7 @@ paths:
                     $ref: '#/components/schemas/NextCursor'
                   items:
                     type: array
+                    description: List of loans
                     items:
                       $ref: '#/components/schemas/LendingLoanRepaymentResponse'
         '400':
@@ -4382,6 +4685,318 @@ paths:
                     message: Unexpected error
       security:
         - BearerAuth: []
+  /v2/loans/{loanId}/accrual-projections:
+    get:
+      tags:
+        - Loans
+      summary: Get loan daily interest accruals
+      description: >
+        Returns each repayment's interest broken down per day. The repayment's
+        authoritative booked interest (the interest amount calculated by the
+        platform and persisted at booking) is distributed across the period's
+        days using compound daily weights derived from the rate (1 +
+        rate/100)^(day/daysPerMonth) with a 30-day nominal month (or the due
+        date's actual month length for `MONTH_ACTUAL_YEAR_365`). Each day's
+        amount is the booked interest times that day's share of the total
+        weight, so the daily amounts always sum exactly to the booked interest.
+        For `DAILY_PERCENTAGE` loans, every day carries an equal share and the
+        final day absorbs the rounding remainder. Amounts are money with two
+        decimals.
+
+
+        Each day, the platform closes the previous day's interest for the loan
+        and records it. Days on or before the loan's `last_closed_date` are
+        returned exactly as recorded and never change. Later days are calculated
+        when you make the request, using the same rules. If nothing changes on
+        the loan, they match the days the platform records. Interest adjustments
+        and present value discounts change the interest to accrue from the day
+        they are created. When a change can't be spread over the remaining days,
+        or when a repayment is settled or canceled, a `CATCH_UP` row posts the
+        difference on a single day.
+
+
+        Use the filter parameters to return only some repayments or dates.
+        Filters don't change the totals: the loan totals cover all repayments,
+        and each repayment's totals cover all of its rows.
+
+
+        **Note**: If you call this endpoint with an [account-specific access
+        token](ref:get-an-account-specific-token-basic-authentication), the loan
+        must belong to that account. Otherwise, the request returns `403`.
+      operationId: getLoanDailyAccrual
+      parameters:
+        - $ref: '#/components/parameters/LoanIdPath'
+        - name: asOfDate
+          in: query
+          required: false
+          description: >-
+            Business date used to split actual vs projected interest. Days on or
+            before this date are marked `ACCRUED` (actual). Days after this date
+            are marked `PROJECTED`. Defaults to the current date in the business
+            time zone of the region that serves your organization. Format =
+            YYYY-MM-DD.
+          schema:
+            type: string
+            format: date
+        - name: repaymentPeriod
+          in: query
+          required: false
+          description: >-
+            Returns only the repayment with this `period`. Must be greater than
+            zero and exist on the loan. You can't combine it with
+            `fromRepaymentPeriod` or `toRepaymentPeriod`. A period is the
+            installment number of the repayment, where the first installment is
+            `1`, the second is `2`, and so on.
+          example: 2
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: fromRepaymentPeriod
+          in: query
+          required: false
+          description: >-
+            Returns only the repayments with a `period` greater than or equal to
+            this value. Must be greater than zero, exist on the loan, and be
+            less than or equal to `toRepaymentPeriod`. A period is the
+            installment number of the repayment, where the first installment is
+            `1`, the second is `2`, and so on.
+          example: 2
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: toRepaymentPeriod
+          in: query
+          required: false
+          description: >-
+            Returns only the repayments with a `period` less than or equal to
+            this value. Must be greater than zero and exist on the loan. A
+            period is the installment number of the repayment, where the first
+            installment is `1`, the second is `2`, and so on.
+          example: 4
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: fromDate
+          in: query
+          required: false
+          description: >-
+            Returns only the accrual rows with an `effective_date` on or after
+            this date, and omits the repayments that have no rows in the date
+            range. Must be on or before `toDate`. Format = YYYY-MM-DD.
+          example: '2026-11-01'
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: false
+          description: >-
+            Returns only the accrual rows with an `effective_date` on or before
+            this date, and omits the repayments that have no rows in the date
+            range. Format = YYYY-MM-DD.
+          example: '2026-11-30'
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Daily interest accruals retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanDailyAccrualResponse'
+              examples:
+                Compound loan:
+                  description: >-
+                    Compound loan on the due date of its first repayment.
+                    Accruals are shortened to the first day.
+                  value:
+                    loan_id: a1b2c3d4-0004-0004-0004-000000000004
+                    interest_type: COMPOUND
+                    as_of_date: '2026-10-08'
+                    last_closed_date: '2026-10-07'
+                    total_accrued_to_date: 36.38
+                    total_projected_to_date: 0
+                    total_present_value_discount: 0
+                    repayments:
+                      - period: 1
+                        repayment_id: 49e5c088-8dc6-41d3-98a4-6930e066d41e
+                        start_date: '2026-09-08'
+                        end_date: '2026-10-08'
+                        days: 30
+                        total_interest_adjustments: 0
+                        total_present_value_discount: 0
+                        accrued_interest: 36.38
+                        projected_remaining: 0
+                        accruals:
+                          - day_number: 1
+                            effective_date: '2026-09-09'
+                            posted_amount: 1.15
+                            cumulative_posted: 1.15
+                            status: ACCRUED
+                            type: SCHEDULED
+                Repayment paid early:
+                  description: >-
+                    Example where daily-percentage repayment paid in full on
+                    2026-10-03, before its due date. Interest accrues 0.30 per
+                    day until the payment, and a `CATCH_UP` row on the payment
+                    date posts the rest of the booked interest. No rows follow.
+                    Accruals are shortened.
+                  value:
+                    loan_id: a1b2c3d4-0005-0005-0005-000000000005
+                    interest_type: DAILY_PERCENTAGE
+                    as_of_date: '2026-10-10'
+                    last_closed_date: '2026-10-09'
+                    total_accrued_to_date: 9
+                    total_projected_to_date: 0
+                    total_present_value_discount: 0
+                    repayments:
+                      - period: 1
+                        repayment_id: 5f0c2a1e-3b7d-4c55-9a7e-0d1f6b2c8e41
+                        start_date: '2026-09-25'
+                        end_date: '2026-10-25'
+                        days: 30
+                        total_interest_adjustments: 0
+                        total_present_value_discount: 0
+                        accrued_interest: 9
+                        projected_remaining: 0
+                        accruals:
+                          - day_number: 1
+                            effective_date: '2026-09-26'
+                            posted_amount: 0.3
+                            cumulative_posted: 0.3
+                            status: ACCRUED
+                            type: SCHEDULED
+                          - day_number: 7
+                            effective_date: '2026-10-02'
+                            posted_amount: 0.3
+                            cumulative_posted: 2.1
+                            status: ACCRUED
+                            type: SCHEDULED
+                          - day_number: 8
+                            effective_date: '2026-10-03'
+                            posted_amount: 6.9
+                            cumulative_posted: 9
+                            status: ACCRUED
+                            type: CATCH_UP
+                            catch_up_amount: 6.9
+                            source: SETTLEMENT
+                            source_id: 7c1e9a52-4d3b-4f0e-8a6d-2b5f9e1c0d34
+        '400':
+          description: A validation error occurred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardErrorResponse'
+              examples:
+                ELND0002:
+                  description: Missing loan ID
+                  value:
+                    code: ELND0002
+                    message: loan_id not passed
+                ELND0003:
+                  description: Invalid asOfDate value
+                  value:
+                    code: ELND0003
+                    message: asOfDate not valid
+                ELND0003 filter:
+                  description: >-
+                    Invalid filter value, such as a non-numeric period or a date
+                    not in the YYYY-MM-DD format
+                  value:
+                    code: ELND0003
+                    message: fromRepaymentPeriod not valid
+                ELND0321:
+                  description: Invalid loan ID format
+                  value:
+                    code: ELND0321
+                    message: >-
+                      Field loan_id must be normalized (Unicode NFC), and
+                      contain only letters, numbers, hyphen, and underlines.
+                ELND2400:
+                  description: repaymentPeriod is not greater than zero
+                  value:
+                    code: ELND2400
+                    message: Field repaymentPeriod must be greater than zero.
+                ELND2401:
+                  description: fromRepaymentPeriod is not greater than zero
+                  value:
+                    code: ELND2401
+                    message: Field fromRepaymentPeriod must be greater than zero.
+                ELND2402:
+                  description: toRepaymentPeriod is not greater than zero
+                  value:
+                    code: ELND2402
+                    message: Field toRepaymentPeriod must be greater than zero.
+                ELND2403:
+                  description: fromRepaymentPeriod is greater than toRepaymentPeriod
+                  value:
+                    code: ELND2403
+                    message: >-
+                      Field fromRepaymentPeriod must be less than or equal to
+                      toRepaymentPeriod.
+                ELND2404:
+                  description: fromDate is after toDate
+                  value:
+                    code: ELND2404
+                    message: Field fromDate must be before or equal to toDate.
+                ELND2405:
+                  description: >-
+                    repaymentPeriod combined with fromRepaymentPeriod or
+                    toRepaymentPeriod
+                  value:
+                    code: ELND2405
+                    message: >-
+                      Field repaymentPeriod cannot be combined with
+                      fromRepaymentPeriod or toRepaymentPeriod.
+                ELND2406:
+                  description: Requested repayment period doesn't exist on the loan
+                  value:
+                    code: ELND2406
+                    message: Repayment period 9 not found in the loan.
+        '403':
+          description: >-
+            Unauthorized access — the account-specific access token doesn't
+            belong to the loan's account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardErrorResponse'
+              examples:
+                ELND0002:
+                  description: Loan doesn't belong to the token's account
+                  value:
+                    code: ELND0002
+                    message: Unauthorized access. Invalid credentials.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardErrorResponse'
+              examples:
+                ELND0005:
+                  description: Loan not found.
+                  value:
+                    code: ELND0005
+                    message: Lending Loan not found
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardErrorResponse'
+              examples:
+                ELND0001:
+                  description: Unexpected error
+                  value:
+                    code: ELND0001
+                    message: Unexpected error
+      security:
+        - BearerAuth: []
   /v2/loans/{loanId}/disburse:
     post:
       tags:
@@ -4493,7 +5108,7 @@ paths:
         - $ref: '#/components/parameters/LoanIdPath'
         - $ref: '#/components/parameters/RequiredIdempotencyKeyHeader'
       requestBody:
-        description: Request body for loan cancellation.
+        description: Request body for loan cancellation
         content:
           application/json:
             schema:
@@ -4518,8 +5133,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/CancelLoanV2Response'
               examples:
-                Success Cancellation:
-                  description: Cancellation accepted.
+                Success cancellation:
+                  description: cancellation accepted.
                   value:
                     canceled_loan_id: 73e45fd5-759f-4e04-a88a-7172fa948afa
                     reversal_authorization_id: 123456789
@@ -4566,7 +5181,6 @@ paths:
       operationId: registerRepaymentV2
       parameters:
         - $ref: '#/components/parameters/LoanIdPath'
-        - $ref: '#/components/parameters/RequiredIdempotencyKeyHeader'
       requestBody:
         description: Request body.
         content:
@@ -4664,6 +5278,26 @@ paths:
                   value:
                     code: ELND2305
                     message: repayment_date must not be before the loan creation date.
+                ELND0541:
+                  description: >-
+                    `reference_date` is passed for a loan whose loan product has
+                    a `minimum_total_payment`.
+                  value:
+                    code: ELND0541
+                    message: >-
+                      Minimum total payment is not supported for present value
+                      payments.
+                ELND1020:
+                  description: >-
+                    The installment plus the minimum total payment delta would
+                    pay off the whole loan. To pay off the loan, use the
+                    Simulate early final settlement endpoint and then the
+                    Register early final settlement endpoint.
+                  value:
+                    code: ELND1020
+                    message: >-
+                      Payment would fully settle loan. Use early final
+                      settlement for full payoff.
         '500':
           description: Internal Server Error
           content:
@@ -4680,16 +5314,14 @@ paths:
     post:
       tags:
         - Loans
-      summary: Restructure a loan
+      summary: Restructure loan
       description: >
-        Restructures an existing loan: the original loan's authorization is
-        reversed and a new loan is authorized for the
-
-        original loan's outstanding principal (the `total_payable.principal`
-        returned by `GET /v2/loans/{loanId}`, net of
-
-        partial principal payments and adjustments). Interest of the new loan is
-        priced by the selected installment plan.
+        Restructures an existing loan. The platform reverses the original loan's
+        authorization and authorizes a new loan for the original loan's
+        outstanding principal (the `total_payable.principal` returned by [Get
+        loan](ref:getloanv2), net of partial principal payments and
+        adjustments). Interest on the new loan is priced by the selected
+        installment plan.
 
 
         This endpoint generates a [Loan
@@ -4697,35 +5329,27 @@ paths:
         event and changes the original loan to a `RENEGOTIATED` status.
 
 
-        A Rates simulation must exist for exactly that outstanding principal,
-        the installment plan and the number of
-
-        installments. Simulate the outstanding principal first and send the
-        resulting `simulation_id`; without it, Rates
-
-        uses the most recent simulation of the same account, plan and amount.
-        The simulation is validated before anything is
-
-        reversed: when it does not match, the request fails with `ELND2008` and
-        the loan is not changed.
+        A rates simulation must exist for exactly that outstanding principal,
+        the installment plan, and the number of installments. Simulate the
+        outstanding principal first and pass the resulting `simulation_id`.
+        Without it, the rate service uses the most recent simulation of the same
+        account, plan, and amount. The simulation is validated before anything
+        is reversed. When the simulation does not match, the request fails with
+        `ELND2008`, and the loan is not changed.
 
 
         Processing is asynchronous. If the new loan's authorization is denied
-        after the original loan was reversed, the
-
-        original loan stays `RENEGOTIATED` without a `restructure_loan_id`, a
-        `lending_error` event with error code
-
-        `ERST0001` is published, and the restructure can be retried by calling
-        this endpoint again with a new
-
-        Idempotency-Key.
+        after the original loan was reversed, the original loan stays
+        `RENEGOTIATED` without a `restructure_loan_id`, a `lending_error` event
+        with error code `ERST0001` is published, and the restructure can be
+        retried by calling this endpoint again with a new `Idempotency-Key`
+        header.
       operationId: restructureLoan
       parameters:
         - name: originalLoanId
           in: path
           required: true
-          description: The ID of the original loan to restructure
+          description: ID of the original loan to restructure
           schema:
             type: string
             format: uuid
@@ -4744,17 +5368,21 @@ paths:
                 installment_plan_id:
                   type: string
                   description: Installment plan ID
+                  example: 99999999-9999-9999-9999-999999999999
                 loan_product_id:
                   type: string
                   description: Loan product ID
+                  example: 99999999-9999-9999-9999-999999999999
                 number_of_installments:
                   type: integer
+                  format: int32
                   description: Number of installments
+                  example: 12
                 simulation_id:
                   type: string
                   format: uuid
                   description: >-
-                    Optional. ID of the Rates simulation of the loan's
+                    Optional ID for the rates simulation of the loan's
                     outstanding principal for the selected installment plan and
                     number of installments. Recommended, so the new loan is
                     priced with the simulation shown to the operator.
@@ -4764,10 +5392,12 @@ paths:
           description: >-
             Restructure request accepted. Processing is asynchronous, so the new
             loan is not returned. The original loan transitions to
-            `RENEGOTIATED`; retrieve it and read its `restructure_loan_id` to
-            obtain the new loan ID. If `restructure_loan_id` stays empty, the
-            new loan was denied (`lending_error` `ERST0001`) and the restructure
-            can be retried.
+            `RENEGOTIATED`. Retrieve the original loan with [Get
+            loan](ref:getloanv2) and read its `restructure_loan_id` to obtain
+            the new loan ID. If `restructure_loan_id` returns empty, the new
+            loan was denied (`lending_error` `ERST0001`), and the restructure
+            can be retried with the same or a different installment plan using
+            this [Restructure loan](ref:restructureloanv2) endpoint.
           content:
             application/json:
               schema:
@@ -4778,6 +5408,7 @@ paths:
                     description: >-
                       Tracking ID for the asynchronous restructure processing.
                       Matches the idempotency key sent in the request.
+                    example: 4df987e3-8179-11ed-8209-06c7b022d1ee
         '400':
           description: Invalid request. Nothing was changed.
           content:
@@ -5051,11 +5682,9 @@ paths:
 
 
         The response includes the resulting balance breakdown, the new repayment
-
         schedule, and a `simulation_id` that can later be used to register the
-
-        prepayment via `POST
-        /v2/loans/{loanId}/prepayment/{simulationId}/register`.
+        prepayment with the [Register prepayment
+        simulation](ref:registerprepaymentsimulationv2) endpoint.
 
 
         This endpoint generates a [Lending prepayment
@@ -5064,7 +5693,6 @@ paths:
       operationId: simulatePrepaymentV2
       parameters:
         - $ref: '#/components/parameters/LoanIdPath'
-        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
         required: true
         content:
@@ -5122,6 +5750,22 @@ paths:
                   value:
                     code: ELND0515
                     message: Simulation config not found.
+                ELND0519:
+                  value:
+                    code: ELND0519
+                    message: >-
+                      Reduce term prepayment would require more installments
+                      than the loan has remaining.
+                ELND0527:
+                  value:
+                    code: ELND0527
+                    message: >-
+                      Installment plan frequency is not supported for reduce
+                      term prepayment.
+                ELND0552:
+                  value:
+                    code: ELND0552
+                    message: A prepayment simulation is already underway.
         '404':
           description: Resource not found.
           content:
@@ -5151,11 +5795,8 @@ paths:
       summary: Register prepayment simulation
       description: >
         Register a previously calculated prepayment simulation, applying it to
-
         the loan. The request body is optional and is only used to override the
-
         processing codes used to record the prepayment, penalty, and insurance
-
         movements in the prepayment workflow.
 
 
@@ -5166,7 +5807,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/LoanIdPath'
         - $ref: '#/components/parameters/PrepaymentSimulationIdPath'
-        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
         required: false
         content:
@@ -5313,6 +5953,26 @@ paths:
                   value:
                     code: ELND0003
                     message: '{body field} not valid'
+                ELND0540:
+                  description: >-
+                    For at least one loan, the installment plus the minimum
+                    total payment delta would pay off the whole loan. To pay off
+                    that loan, use the Simulate early final settlement endpoint
+                    and then the Register early final settlement endpoint.
+                  value:
+                    code: ELND0540
+                    message: >-
+                      Payment would fully settle loans. Use early final
+                      settlement for full payoff.
+                ELND0541:
+                  description: >-
+                    `reference_date` is passed for loans whose loan product has
+                    a `minimum_total_payment`.
+                  value:
+                    code: ELND0541
+                    message: >-
+                      Minimum total payment is not supported for present value
+                      payments.
                 ELND0523:
                   description: The repayments belong to loans of different loan products.
                   value:
@@ -5352,7 +6012,7 @@ paths:
         processing.
       operationId: createRepaymentHierarchyV2
       parameters:
-        - $ref: '#/components/parameters/RequiredIdempotencyKeyHeader'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
         description: Request body containing the hierarchy code and payment order.
         content:
@@ -5474,22 +6134,14 @@ paths:
         - Repayment hierarchy
       summary: List repayment hierarchies
       description: >
-        Lists the repayment hierarchies available within the caller's tenant,
-        with page-number
-
-        pagination (`page` / `perPage` / `order`) and optional filters. Enables
-        discovery and reuse
-
-        of existing repayment hierarchy configurations (for example, by Control
-        Center) without
-
+        Lists the repayment hierarchies available within the caller's
+        organization. Enables discovery and reuse of existing repayment
+        hierarchy configurations (for example, by Control Center) without
         knowing a hierarchy code in advance.
 
 
-        Results are always scoped to the caller's tenant, and hierarchies with
-        status `DELETED` are
-
-        never returned.
+        Results are always scoped to the caller's organization, and hierarchies
+        with status `DELETED` are never returned.
       operationId: getPaginatedRepaymentHierarchiesV2
       parameters:
         - in: query
@@ -5509,7 +6161,7 @@ paths:
         - in: query
           name: order
           description: >-
-            Sort direction by hierarchy code, use `ASC` for ascending and `DESC`
+            Sort direction by hierarchy code. Use `ASC` for ascending and `DESC`
             for descending.
           schema:
             type: string
@@ -5532,17 +6184,16 @@ paths:
         - in: query
           name: startDate
           description: >-
-            Search for hierarchies created from this date (inclusive). If
-            provided without `endDate`, `endDate` defaults to the current date
-            (UTC).
+            Search for hierarchies created from this date (inclusive). If passed
+            without `endDate`, `endDate` defaults to the current date (UTC).
           schema:
             $ref: '#/components/schemas/DateValue'
         - in: query
           name: endDate
           description: >-
             Search for hierarchies created until this date (inclusive).
-            **Note**: if `endDate` is provided, `startDate` must also be
-            provided, and `startDate` must be before or equal to `endDate`.
+            **Note**: if you pass `endDate`, you must also pass `startDate`, and
+            `startDate` must be before or equal to `endDate`.
           schema:
             $ref: '#/components/schemas/DateValue'
       responses:
