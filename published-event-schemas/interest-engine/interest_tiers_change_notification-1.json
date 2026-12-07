@@ -1,0 +1,295 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest tiers change notification [Beta]",
+  "description": "This event occurs when a successful interest accrual applies a different interest tier or tier configuration source than the previous successful accrual, including changes to or from having no interest tiers. For CLOSING-BALANCE one entry describes the account; for BALANCE-CHANGE each entry describes one deposit.",
+  "required": [
+    "account_id",
+    "interest_plan_id",
+    "interest_base_model",
+    "reason",
+    "tier_changes",
+    "occurred_at",
+    "accrual_date"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "string",
+      "title": "Account ID",
+      "description": "Pismo account ID",
+      "examples": [
+        "123456"
+      ]
+    },
+    "external_account_id": {
+      "type": "string",
+      "title": "External account ID",
+      "description": "Client-provided external account ID used for external system integration. Omitted when unknown.",
+      "examples": [
+        "account-xyz-987"
+      ]
+    },
+    "interest_plan_id": {
+      "type": "string",
+      "title": "Interest plan ID",
+      "description": "ID of the interest plan of the deposits or balance covered by this event.",
+      "examples": [
+        "0d5f1f7e-4a2b-4c63-9d8e-6b1f0a1c2d3e"
+      ]
+    },
+    "interest_base_model": {
+      "type": "string",
+      "enum": [
+        "CLOSING-BALANCE",
+        "BALANCE-CHANGE"
+      ],
+      "title": "Interest base model",
+      "description": "CLOSING-BALANCE: interest is calculated on the account closing balance. BALANCE-CHANGE: interest is calculated per deposit.",
+      "examples": [
+        "CLOSING-BALANCE",
+        "BALANCE-CHANGE"
+      ]
+    },
+    "reason": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "title": "Reasons",
+      "description": "Every reason that applies to the changes in this event. A reason can apply to only some deposits of a BALANCE-CHANGE group.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "balance increase",
+          "balance decrease",
+          "term milestone reached",
+          "configuration source change",
+          "tier configuration applied",
+          "tier configuration removed",
+          "tier configuration change"
+        ]
+      },
+      "examples": [
+        [
+          "balance increase"
+        ],
+        [
+          "term milestone reached",
+          "configuration source change"
+        ]
+      ]
+    },
+    "tier_changes": {
+      "type": "array",
+      "minItems": 1,
+      "title": "Tier changes",
+      "description": "One entry per changed deposit (BALANCE-CHANGE) or one entry for the account (CLOSING-BALANCE).",
+      "items": {
+        "$ref": "#/definitions/tier_change"
+      }
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "title": "Occurred at",
+      "description": "UTC date and time in ISO-8601 ending in Z, with optional fractional seconds. Set once when the notification was created (processing time, not the accrual date) and never changed on retries.",
+      "examples": [
+        "2026-05-20T10:30:00.123Z",
+        "2026-05-20T10:30:00Z"
+      ]
+    },
+    "accrual_date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "title": "Accrual date",
+      "description": "Date of the accrual that applied the change, as YYYY-MM-DD.",
+      "examples": [
+        "2026-05-10"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "interest_base_model": {
+            "const": "BALANCE-CHANGE"
+          }
+        },
+        "required": [
+          "interest_base_model"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tier_changes": {
+            "items": {
+              "required": [
+                "tracking_id"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "tier_change": {
+      "type": "object",
+      "title": "Tier change",
+      "description": "Tier applied by the previous ordinary accrual and tier applied by this accrual, for one deposit (BALANCE-CHANGE) or for the account (CLOSING-BALANCE).",
+      "required": [
+        "previous_state",
+        "new_state"
+      ],
+      "properties": {
+        "tracking_id": {
+          "type": "string",
+          "title": "Tracking ID",
+          "description": "Deposit tracking ID. Required for BALANCE-CHANGE, absent for CLOSING-BALANCE.",
+          "examples": [
+            "d0855c6b-b037-4dce-94c5-7a6ffc1800a3"
+          ]
+        },
+        "previous_state": {
+          "$ref": "#/definitions/tier_state"
+        },
+        "new_state": {
+          "$ref": "#/definitions/tier_state"
+        }
+      }
+    },
+    "tier_state": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "title": "Tier state",
+      "description": "Tier applied by an accrual. null means no interest tiers are configured at account or plan level (it does not mean zero interest). previous_state and new_state are never both null.",
+      "required": [
+        "configuration_source",
+        "tier_min_value",
+        "tier_max_value"
+      ],
+      "properties": {
+        "configuration_source": {
+          "type": "string",
+          "enum": [
+            "ACCOUNT",
+            "PLAN"
+          ],
+          "title": "Configuration source",
+          "description": "Where the applied tiers come from. ACCOUNT: an account override. PLAN: the interest plan.",
+          "examples": [
+            "PLAN"
+          ]
+        },
+        "tier_min_value": {
+          "type": "string",
+          "title": "Tier minimum value",
+          "description": "Lower bound of the selected tier: the previous tier value plus the increment (0.01 for AMOUNT tiers, 1 day for TERM tiers), or 0 for the first tier. Out of range (above the last tier), the last tier value plus the increment. AMOUNT bounds are decimal strings with exactly two decimals; TERM bounds are integer day counts as strings.",
+          "examples": [
+            "1000.01",
+            "0.00",
+            "31"
+          ]
+        },
+        "tier_max_value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Tier maximum value",
+          "description": "Upper bound of the selected tier: the tier value, the inclusive maximum used to pick the tier, so the evaluated amount or term lies inside [tier_min_value, tier_max_value]. null when out of range (above the last tier). AMOUNT bounds are decimal strings with exactly two decimals; TERM bounds are integer day counts as strings.",
+          "examples": [
+            "2000.00",
+            "60",
+            null
+          ]
+        },
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Amount",
+          "description": "Account-level amount compared with AMOUNT tier values (sum of the account's deposit interest bases, or the closing balance), as a decimal string with exactly two decimals. At least one of amount and term is a string.",
+          "examples": [
+            "2000.00",
+            null
+          ]
+        },
+        "term": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Term",
+          "description": "Deposit age compared with TERM tier values, as an integer day count string. At least one of amount and term is a string.",
+          "examples": [
+            "45",
+            null
+          ]
+        },
+        "fixed_interest_rate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Fixed interest rate",
+          "description": "Fixed interest rate of the selected tier, as a decimal string with at least four decimals, never rounded and with no exponent.",
+          "examples": [
+            "1.5000",
+            null
+          ]
+        },
+        "margin_rate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Margin rate",
+          "description": "Margin rate of the selected tier, as a decimal string with at least four decimals, never rounded and with no exponent.",
+          "examples": [
+            "0.2500",
+            null
+          ]
+        },
+        "margin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Margin",
+          "description": "Margin of the selected tier, when configured, as a decimal string.",
+          "examples": [
+            "0.5000",
+            null
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "required": [
+            "term"
+          ],
+          "properties": {
+            "term": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
