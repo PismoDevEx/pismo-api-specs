@@ -4265,6 +4265,13 @@ components:
       example: 249fbd1c-cfcd-48aa-8bcb-1ffe3a5f7978
     Overdraft:
       type: object
+      description: >
+        Account overdraft.<br>
+
+        If you do not provide overdraft, the account inherits the overdraft
+        limit configured in the program's `OVERDRAFT LIMIT` parameter. If the
+        parameter is not configured, the overdraft limit defaults to `0`. To
+        create an account without an overdraft, set limit to `0`.
       required:
         - limit
       properties:
@@ -4275,15 +4282,23 @@ components:
       format: float
       minimum: 0
       maximum: 18446744073709552000
-      description: |
-        Account overdraft limit<br>
+      description: >
+        Account overdraft limit. If an account is created without an overdraft
+        value, the overdraft limit is initialized with the value configured in
+        the program's `OVERDRAFT LIMIT` parameter. If you do not define this
+        parameter in your program, the overdraft limit is set to `0`.<br>
+
         `minimum: 0`
+
         `maximum: 18446744073709551617`
       example: 123.45
     OverdraftLimit2:
       type: number
       format: float
-      description: Account overdraft limit
+      description: >-
+        Account overdraft limit. Set this value to `0` to create an account
+        without an overdraft, regardless of whether the program defines an
+        `OVERDRAFT LIMIT` parameter.
       minimum: 0
       maximum: 100000000000000000
       example: 15680.45
@@ -6723,6 +6738,10 @@ paths:
                   value:
                     code: WCAC0005
                     message: limit must be 100,000,000,000,000,000.00 or less
+                overdraft.limit min value:
+                  value:
+                    code: WCAC0005
+                    message: limit must be 0 or greater
                 external_account_id contains character not permitted:
                   value:
                     code: WCAC0005
