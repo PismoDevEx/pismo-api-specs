@@ -70,7 +70,7 @@
     "authorization_datetime": {
       "type": "string",
       "title": "Authorization Datetime",
-      "description": "Pismo authorization datetime. A RFC 3339 date-time value, i.e., '2023-04-12T23:20:50.52Z'. This field will only be mandatory when the status is SETTLED.",
+      "description": "Pismo authorization datetime. A RFC 3339 date-time value, i.e., '2023-04-12T23:20:50.52Z'. This field will only be mandatory when the status is SETTLED or BLOCKED. When SETTLED without a block, it is the datetime of the credit; when BLOCKED, it is the datetime of the held funds credit; when SETTLED after a block, it is the datetime of the release.",
       "format": "date-time",
       "examples": [
         "2021-10-29T11:00:00.000Z"
@@ -79,7 +79,7 @@
     "authorization_id": {
       "type": "integer",
       "title": "Authorization ID",
-      "description": "Pismo authorization ID, This field will only be mandatory when the status is SETTLED.",
+      "description": "Pismo authorization ID, This field will only be mandatory when the status is SETTLED or BLOCKED. When SETTLED without a block, it is the authorization of the credit; when BLOCKED, it is the authorization of the held funds credit; when SETTLED after a block, it is the authorization of the release.",
       "examples": [
         123
       ]
@@ -248,13 +248,23 @@
     "status": {
       "type": "string",
       "title": "Pix-in status",
-      "description": "Pix-in status",
+      "description": "Pix-in status. Not every Pix-in is eligible for a precautionary block (bloqueio cautelar). A Pix-in without a block goes directly to `SETTLED` or `CANCELLED`. A blocked Pix-in first has a `BLOCKED` event and later a second event for the same `end_to_end_id`, with `SETTLED` when the amount is released or `CANCELLED` when it is returned. `CANCELLED` = without a block, the Pix-in was not credited to the account, with the cause in `error_code` and `reason`. After a block, the held amount was returned to the payer, with the return reason (`FRAUD` or `USER_REQUESTED`) in `reason` and no `error_code`; `SETTLED` = without a block, the amount was credited to the account and is available. After a block, the held amount was released, either automatically at `release_at` or by the unblock endpoint; `BLOCKED` = the amount was credited as held funds due to a precautionary block and is not available yet. It is released automatically at `release_at`, unless it is unblocked or returned before that.",
       "enum": [
         "CANCELLED",
-        "SETTLED"
+        "SETTLED",
+        "BLOCKED"
       ],
       "examples": [
         "CANCELLED"
+      ]
+    },
+    "release_at": {
+      "type": "string",
+      "title": "Release datetime",
+      "description": "Release date and time of a blocked Pix-in (precautionary block). A RFC 3339 date-time value, i.e., '2023-04-12T23:20:50.52Z'. When the status is `BLOCKED`, it is the scheduled date and time of the automatic release. When the status is `SETTLED` after a block, it is the date and time the amount was actually released, either by the automatic release or by the unblock endpoint. Not present for Pix-in transactions that were never blocked.",
+      "format": "date-time",
+      "examples": [
+        "2021-11-01T10:58:00.000Z"
       ]
     },
     "description": {
