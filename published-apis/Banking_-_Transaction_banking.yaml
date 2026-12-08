@@ -204,7 +204,7 @@ components:
       description: Filters earmarks whose balance exceeds the specified amount.
       schema:
         type: number
-        format: float
+        format: double
       required: false
       example: 10.01
     EarmarkBalanceGeQuery:
@@ -215,7 +215,7 @@ components:
         amount.
       schema:
         type: number
-        format: float
+        format: double
       required: false
       example: 22.5
     EarmarkBalanceLtQuery:
@@ -224,7 +224,7 @@ components:
       description: Filters earmarks with a balance less than the specified amount.
       schema:
         type: number
-        format: float
+        format: double
       required: false
       example: 15.21
     EarmarkBalanceLeQuery:
@@ -235,7 +235,7 @@ components:
         amount.
       schema:
         type: number
-        format: float
+        format: double
       required: false
       example: 11.33
     EndDateQuery:
@@ -972,7 +972,7 @@ components:
         - value
     AmountValue:
       type: number
-      format: float
+      format: double
       description: Amount value
       minimum: 0
       maximum: 100000000000000000
@@ -1021,7 +1021,7 @@ components:
       example: PLATFORM
     AvailableBalance:
       type: number
-      format: float
+      format: double
       minimum: -9223372036854776000
       maximum: 9223372036854776000
       description: >
@@ -1036,7 +1036,7 @@ components:
       example: 123.45
     BookBalance:
       type: number
-      format: float
+      format: double
       minimum: -9223372036854776000
       maximum: 9223372036854776000
       description: >
@@ -1872,7 +1872,7 @@ components:
     CreditBalance:
       type: number
       description: Credit balance
-      format: float
+      format: double
       example: 123.45
     CreditLegV3ErrorResponse:
       title: CreditLegV3ErrorResponse
@@ -2109,7 +2109,7 @@ components:
     DebitBalance:
       type: number
       description: Debit balance
-      format: float
+      format: double
       example: 123.45
     DebitLegV3ErrorResponse:
       title: DebitLegV3ErrorResponse
@@ -2455,13 +2455,13 @@ components:
         $ref: '#/components/schemas/ValidProcessingCode'
     EarmarkAmount:
       type: number
-      format: float
+      format: double
       description: |
         Earmark amount<br>
         `minimum: 0.01`
-        `maximum: 18446744073709551617`
+        `maximum: 100000000000000000`
       minimum: 0.01
-      maximum: 18446744073709552000
+      maximum: 100000000000000000
       example: 50
     EarmarkBalance:
       type: number
@@ -2558,16 +2558,16 @@ components:
           $ref: '#/components/schemas/InternalOperations'
     EarmarkUpdateAmount:
       type: number
-      format: float
+      format: double
       description: >
         New amount to be set when `update_type` is `SET_AMOUNT` or delta. Value
         cannot be zero.<br>
 
         `minimum: 0.01`
 
-        `maximum: 18446744073709551617`
+        `maximum: 100000000000000000`
       minimum: 0.01
-      maximum: 18446744073709552000
+      maximum: 100000000000000000
       example: 1000.53
     EarmarkUpdateType:
       type: string
@@ -3249,7 +3249,7 @@ components:
       example: MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsdRPlk9sW4I79X8hDarn82E9/6AZmEpHrG/IAdUkpaHHsQdvELnFySTAWtw5dNPIdBrYyn1jA6+Cf1dKuTjYxqt+TufMVsBbEbRobXHQezu8JajkkCgW9mzVweVP5qVpUFiryH3jHr3sPD8P8nDuKEzVe8Q83mmSt2YKyg95vkHl6iIrbM11whdZS5jy5VzV++P5BLTVvpPbrDFK/OStxStO7JjI0Lhz8zXqIDhopkOHtP9Ai/gFtdKZB3BefYFHTJFNifzyu8CGAZ00wLVfx61eRCi2cFBsW0HngTT+fLoELyvyxfpKmgkV+3eCMr8CkyEIxEpWNCxkOBxGk5LKMUHMka6YfurS0jXKNGi93wKJX3N1h93sPw4QHtRvqTm07zj8S9drSN6qa8B1u6kltWB+FckdOAqDWt2HBme0cy61xWK2REqXUPqywSrN1w2HitCoJOORUjf5zwUyzoGFMHjW9r7eChr8wsidu34DsMQNf6Lu9OzER2kCbhZlRMKZAgMBAAE=
     LedgerBalance:
       type: number
-      format: float
+      format: double
       minimum: -9223372036854776000
       maximum: 9223372036854776000
       description: |
@@ -4056,7 +4056,7 @@ components:
       properties:
         amount:
           type: number
-          format: float
+          format: double
           description: Check settlement amount
         business_date:
           type: string
@@ -4137,19 +4137,19 @@ components:
       example: SETTLED
     CheckAvailableAmount:
       type: number
-      format: float
+      format: double
       description: Available check amount.
       minimum: 0
       example: 2000
     CheckUnclearedAmount:
       type: number
-      format: float
+      format: double
       description: Uncleared check amount.
       minimum: 0
       example: 0
     CheckHeldAmount:
       type: number
-      format: float
+      format: double
       description: Held check amount.
       minimum: 0
       example: 0
@@ -4279,9 +4279,9 @@ components:
           $ref: '#/components/schemas/OverdraftLimit2'
     OverdraftLimit:
       type: number
-      format: float
+      format: double
       minimum: 0
-      maximum: 18446744073709552000
+      maximum: 100000000000000000
       description: >
         Account overdraft limit. If an account is created without an overdraft
         value, the overdraft limit is initialized with the value configured in
@@ -4290,11 +4290,11 @@ components:
 
         `minimum: 0`
 
-        `maximum: 18446744073709551617`
+        `maximum: 100000000000000000`
       example: 123.45
     OverdraftLimit2:
       type: number
-      format: float
+      format: double
       description: >-
         Account overdraft limit. Set this value to `0` to create an account
         without an overdraft, regardless of whether the program defines an
@@ -4744,7 +4744,7 @@ components:
         - external_account_id
     RestrictedFundsBalance:
       type: number
-      format: float
+      format: double
       description: >
         The portion of an account balance held under regulatory or operational
         restrictions and not available for transactions.
@@ -4756,7 +4756,7 @@ components:
       maximum: 9223372036854776000
     LegalHoldsBalance:
       type: number
-      format: float
+      format: double
       description: >
         The portion of an account balance held under legal holds (such as
         court-ordered restrictions) and unavailable for transactions.
@@ -4768,7 +4768,7 @@ components:
       maximum: 9223372036854776000
     HeldFunds:
       type: number
-      format: float
+      format: double
       description: >
         Funds that are temporarily restricted due to regulatory or operational
         requirements, unavailable for transactions, and representing the total
@@ -4781,7 +4781,7 @@ components:
       maximum: 9223372036854776000
     HeldChecksBalance:
       type: number
-      format: float
+      format: double
       description: >
         The balance from checks that the bank considers available but holds to
         earn interest. It increases when check holds are applied and decreases
@@ -4794,7 +4794,7 @@ components:
       maximum: 9223372036854776000
     RemunerativeInterestAccrued:
       type: number
-      format: float
+      format: double
       description: >
         This balance reflects the total interest pending capitalization. It
         increases as interest accrues and decreases when the accrued interest is
@@ -4807,7 +4807,7 @@ components:
       maximum: 9223372036854776000
     RestrictedFundsAppliedAmount:
       type: number
-      format: float
+      format: double
       description: >
         Amount actually executed by the operation at the time it was applied
 
@@ -4830,7 +4830,7 @@ components:
       example: 800.22
     RestrictedFundsAmount:
       type: number
-      format: float
+      format: double
       description: >
         Amount requested by the operation
 
@@ -4851,7 +4851,7 @@ components:
       maximum: 100000000000000000
     RestrictedFundsRequestedAmount:
       type: number
-      format: float
+      format: double
       description: >-
         Amount originally requested at the time the restriction was created;
         remains unchanged after the initial request.
@@ -4877,7 +4877,7 @@ components:
     RestrictedFundsHeldAmount:
       description: Amount held by restriction
       type: number
-      format: float
+      format: double
       minimum: 0
       maximum: 100000000000000000
     RestrictedFundsID:
@@ -5413,7 +5413,7 @@ components:
       example: 0a50c88a-ade8-4bcc-a639-9a0b0f11e245
     TransactionAmount:
       type: number
-      format: float
+      format: double
       description: Transaction amount
       maximum: 100000000000000000
       example: 1000.52
@@ -5502,7 +5502,7 @@ components:
       example: 2345
     UnclearedChecksBalance:
       type: number
-      format: float
+      format: double
       minimum: -9223372036854776000
       maximum: 9223372036854776000
       description: >
@@ -5514,7 +5514,7 @@ components:
         `maximum: 9223372036854775807`
     UnclearedFunds:
       type: number
-      format: float
+      format: double
       minimum: -9223372036854776000
       maximum: 9223372036854776000
       description: |
@@ -5680,7 +5680,7 @@ components:
 
         - [Account balance history
         generated](https://developers.pismo.io/events/docs/account-balances-balance-history-1)
-      format: float
+      format: double
       example: 123.45
     CoreAccountBasedCreditTransaction:
       type: object
