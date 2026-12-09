@@ -451,8 +451,10 @@ components:
     MaturityPeriodValue:
       type: integer
       description: >
-        Number of time units until maturity. Must be greater than `0`. Mutually
-        exclusive with `calendar_maturity_date`.
+        Number of time units until maturity. Must be greater than `0` and is
+        mutually exclusive with `calendar_maturity_date`. The resulting term
+        must be at least two days. For example, when using `DAYS`, the minimum
+        supported value is `2`. Same-day maturity deposits are not supported.
       minimum: 1
       example: 6
     CalendarMaturityDate:
@@ -460,6 +462,10 @@ components:
       format: date
       description: >
         Maturity date. Format is `YYYY-MM-DD`. The date must be a future date.
+
+
+        The term from the `effective_date` to this date must be at least two
+        days, a date equal to the `effective_date` is not supported.
 
 
         This date cannot coincide with `unit`/`value`, sending both in the same
@@ -580,8 +586,10 @@ components:
           type: integer
           minimum: 1
           description: >-
-            Number of units. Required together with `unit` when calendar form is
-            not used.
+            Number of units. Required with unit when
+            `renewal_calendar_maturity_date` is not used. If unit is `DAYS`, the
+            minimum supported value is `2`, since renewed cycles cannot start
+            and mature on the same day.
           example: 6
         renewal_calendar_maturity_date:
           type: string
@@ -874,6 +882,12 @@ components:
                 * **Maturity‑date boundary**: the resolved maturity date must be
                 today or later. Any value that resolves to a past date returns
                 `400 EIBACC0306`, regardless of form.
+
+
+                * **Minimum term**: The resulting term must be at least two days
+                from the `effective_date`. Same-day maturity is not supported,
+                including when unit is `DAYS` with a value of `1` or when
+                `calendar_maturity_date` is equal to the `effective_date`.
 
 
                 * **Grace‑period behavior**: updates made during the
@@ -1476,15 +1490,19 @@ components:
           example: 5000
         min_term:
           type: integer
+          minimum: 2
           description: >-
             Minimum term duration. The value of this field is calculated in
-            days.
+            days. Must be at least `2`, because a deposit that starts and
+            matures on the same day is not supported.
           example: 265
         max_term:
           type: integer
+          minimum: 2
           description: >-
             Maximum term duration. The value of this field is calculated in
-            days.
+            days. Must be at least `2`, because a deposit that starts and
+            matures on the same day is not supported.
           example: 1025
         penalties:
           $ref: '#/components/schemas/DepositPenalties'
@@ -3355,7 +3373,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/DepositProduct'
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidRequestBody:
+                  summary: Bad Request
+                  value:
+                    code: EIBACC0008
+                    message: Validation error
+                    details: >-
+                      error EIBACC0008: Validation error [(Field 'Order' is
+                      invalid)]
+                minTermBelowMinimumTerm:
+                  summary: min_term is shorter than two days
+                  value:
+                    code: EIBACC0003
+                    message: Bad Request
+                    details: min_term must be at least 2 days
+                maxTermBelowMinimumTerm:
+                  summary: max_term is shorter than two days
+                  value:
+                    code: EIBACC0003
+                    message: Bad Request
+                    details: max_term must be at least 2 days
         '409':
           description: >-
             Conflict — the penalty processing code already has a divergent
@@ -3654,6 +3698,23 @@ paths:
                     details: >-
                       payout_account is required when
                       interest_capitalization_mode is PAYOUT.
+                maturityPeriodBelowMinimumTerm:
+                  summary: maturity_period resolves to a term shorter than two days
+                  value:
+                    code: EIBACC0432
+                    message: Validation error
+                    details: >-
+                      maturity_period must resolve to a term of at least 2 days,
+                      a deposit that starts and matures on the same day is not
+                      supported
+                renewalTermBelowMinimumTerm:
+                  summary: renewal_term is shorter than two days
+                  value:
+                    code: EIBACC0433
+                    message: Validation error
+                    details: >-
+                      renewal_term must be at least 2 days, a deposit that
+                      starts and matures on the same day is not supported
         '404':
           $ref: '#/components/responses/404NotFound'
         '409':
@@ -3941,6 +4002,23 @@ paths:
                     message: >-
                       Maturity period is above the configured MaxTerm of the
                       product
+                maturityPeriodBelowMinimumTerm:
+                  summary: maturity_period resolves to a term shorter than two days
+                  value:
+                    code: EIBACC0432
+                    message: Validation error
+                    details: >-
+                      maturity_period must resolve to a term of at least 2 days,
+                      a deposit that starts and matures on the same day is not
+                      supported
+                renewalTermBelowMinimumTerm:
+                  summary: renewal_term is shorter than two days
+                  value:
+                    code: EIBACC0433
+                    message: Validation error
+                    details: >-
+                      renewal_term must be at least 2 days, a deposit that
+                      starts and matures on the same day is not supported
                 productStartDateNotReached:
                   summary: Product start date has not been reached yet
                   value:
@@ -4739,6 +4817,23 @@ paths:
                     details: >-
                       A payout_account must be configured on the attachment
                       before interest_capitalization_mode can be set to PAYOUT.
+                maturityPeriodBelowMinimumTerm:
+                  summary: maturity_period resolves to a term shorter than two days
+                  value:
+                    code: EIBACC0432
+                    message: Validation error
+                    details: >-
+                      maturity_period must resolve to a term of at least 2 days,
+                      a deposit that starts and matures on the same day is not
+                      supported
+                renewalTermBelowMinimumTerm:
+                  summary: renewal_term is shorter than two days
+                  value:
+                    code: EIBACC0433
+                    message: Validation error
+                    details: >-
+                      renewal_term must be at least 2 days, a deposit that
+                      starts and matures on the same day is not supported
         '404':
           $ref: '#/components/responses/404NotFound'
         '409':
@@ -5023,6 +5118,25 @@ paths:
                     message: >-
                       Maturity period is above the configured MaxTerm of the
                       product
+                maturityPeriodBelowMinimumTerm:
+                  summary: >-
+                    maturity_period resolves to a term shorter than two days
+                    from the effective_date
+                  value:
+                    code: EIBACC0432
+                    message: Validation error
+                    details: >-
+                      maturity_period must resolve to a term of at least 2 days,
+                      a deposit that starts and matures on the same day is not
+                      supported
+                renewalTermBelowMinimumTerm:
+                  summary: renewal_term is shorter than two days
+                  value:
+                    code: EIBACC0433
+                    message: Validation error
+                    details: >-
+                      renewal_term must be at least 2 days, a deposit that
+                      starts and matures on the same day is not supported
         '404':
           description: Not Found
           content:
@@ -5164,6 +5278,14 @@ paths:
                       maturity_instructions.principal or
                       maturity_instructions.interest (account/program override
                       or product default).
+                renewalTermBelowMinimumTerm:
+                  summary: renewal_term is shorter than two days
+                  value:
+                    code: EIBACC0433
+                    message: Validation error
+                    details: >-
+                      renewal_term must be at least 2 days, a deposit that
+                      starts and matures on the same day is not supported
         '404':
           description: Not Found
           content:
