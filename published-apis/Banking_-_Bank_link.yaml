@@ -13,107 +13,22 @@ servers:
     description: Sandbox API server for testing
 security:
   - BearerAuth: []
+x-readme:
+  apply-tag-changes: true
+  apply-endpoint-order: true
 tags:
-  - name: Programs
-    description: Endpoints for managing programs by external program ID
-    x-go-package: programs
-  - name: Program parameters
-    description: Endpoints for managing the parameters of a program by external program ID
-    x-go-package: programparameters
-  - name: Processing codes
-    description: Endpoints for managing processing codes
-    x-go-package: processingcodes
-  - name: Transaction types
-    description: Endpoints for managing transaction types
-    x-go-package: transactiontypes
-  - name: Transaction flows
-    description: Endpoints for managing transaction flows by external transaction flow ID
-    x-go-package: transactionflows
-  - name: Fee models
+  - name: System Configuration
     description: >-
-      Endpoints for managing fee models by external fee model ID and their
-      attachments
-    x-go-package: feemodels
-  - name: Hierarchies
-    description: Endpoints for managing hierarchies by external hierarchy ID
-    x-go-package: hierarchies
-  - name: Divisions
-    description: Endpoints for managing divisions
-    x-go-package: divisions
-  - name: Balance history configurations
+      Platform-wide rules, reference data and controls that shape how the whole
+      system behaves
+  - name: Account Configuration
+    description: The setup and attributes of a specific account
+  - name: Account Operations
     description: >-
-      Endpoints for managing the account balance history configuration of a
-      program or a division
-    x-go-package: balancehistory
-  - name: Interest plans
-    description: Endpoints for managing interest plans by external interest plan ID
-    x-go-package: interestplans
-  - name: Interest accrual
-    description: Endpoints for managing when the interest accruals of a program run
-    x-go-package: interestaccrual
-  - name: Dormancy configurations
-    description: >-
-      Endpoints for managing dormancy configurations by external dormancy
-      configuration ID, and an account's dormancy
-    x-go-package: dormancyconfigs
-  - name: Deposit products
-    description: Endpoints for managing deposit products by external product ID
-    x-go-package: depositproducts
-  - name: Accounting scripts
-    description: Endpoints for managing accounting scripts by external accounting script ID
-    x-go-package: accountingscripts
-  - name: Accounting entries
-    description: Endpoints for creating accounting entries
-    x-go-package: accountingentries
-  - name: Accounting event types
-    description: Endpoints for reading accounting event types
-    x-go-package: accountingeventtypes
-  - name: Accounting entry types
-    description: Endpoints for managing accounting entry types
-    x-go-package: accountingentrytypes
-  - name: Accounting accounts
-    description: >-
-      Endpoints for managing accounting accounts by external accounting account
-      ID
-    x-go-package: accountingaccounts
-  - name: Account - Lifecycle
-    description: Endpoints for managing the account lifecycle
-    x-go-package: account/lifecycle
-  - name: Account - Update
-    description: Endpoints used to update account details
-    x-go-package: account/update
-  - name: Account inquiry - Configuration
-    description: Endpoints for retrieving products configuration and attachment information
-    x-go-package: inquiry/configuration
-  - name: Account inquiry - Usage
-    description: Endpoints that provide account usage and activity insights
-    x-go-package: inquiry/usage
-  - name: Account - Configuration
-    description: Endpoints for managing account configuration settings
-    x-go-package: account/configuration
-  - name: Account - Deposit-specific configuration
-    description: Endpoints for managing deposit account configuration
-    x-go-package: account/deposit
-  - name: Account inquiry - Simulation & calculation
-    description: >-
-      Endpoints that simulate penalties and calculate average balances for an
-      account
-    x-go-package: inquiry/simulation
-  - name: Account - Information
-    description: Endpoints for retrieving account information
-    x-go-package: account/information
-  - name: Account - Payments
-    description: Endpoints for posting, confirming and canceling the payments of an account
-    x-go-package: account/payments
-  - name: Account - Earmarks
-    description: Endpoints for holding funds of an account in reserve with earmarks
-    x-go-package: account/earmarks
-  - name: Account - Checks
-    description: Endpoints for posting checks to an account and managing them by check ID
-    x-go-package: account/checks
-  - name: Account inquiry - Transactions
-    description: Endpoints for listing and reading the transactions of an account
-    x-go-package: inquiry/transactions
+      Operational actions and state changes applied to an account during its
+      life
+  - name: Payments
+    description: The movement of money into, out of or between accounts
 components:
   parameters:
     accountBalanceHistoryEndDateQuery:
@@ -10710,7 +10625,8 @@ paths:
   /apex/v1/programs:
     post:
       tags:
-        - Programs
+        - System Configuration
+      x-go-package: programs
       summary: Create program [beta]
       description: >
         Create a program with a client-defined `external_program_id`. The
@@ -10839,7 +10755,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Programs
+        - System Configuration
+      x-go-package: programs
       summary: List programs [beta]
       description: >
         List the organization's programs. Filter by `name`, `type` or
@@ -10885,7 +10802,8 @@ paths:
   /apex/v1/programs/{externalProgramId}:
     get:
       tags:
-        - Programs
+        - System Configuration
+      x-go-package: programs
       summary: Get program [beta]
       description: >
         Get a program identified by an external program ID. Returns `404` with
@@ -10922,7 +10840,8 @@ paths:
           $ref: '#/components/responses/ProgramsAPITimeout'
     patch:
       tags:
-        - Programs
+        - System Configuration
+      x-go-package: programs
       summary: Update program [beta]
       description: >
         Update a program identified by an external program ID. You can update
@@ -10980,7 +10899,8 @@ paths:
   /apex/v1/programs/{externalProgramId}/parameters:
     post:
       tags:
-        - Program parameters
+        - System Configuration
+      x-go-package: programparameters
       summary: Create program parameter [beta]
       description: >
         Link an optional parameter of the platform's catalog to a program, by
@@ -11068,7 +10988,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Program parameters
+        - System Configuration
+      x-go-package: programparameters
       summary: List program parameters [beta]
       description: >
         List a program's parameters, by their `program_parameter_id`. Results
@@ -11142,7 +11063,8 @@ paths:
   /apex/v1/programs/{externalProgramId}/parameters/values:
     patch:
       tags:
-        - Program parameters
+        - System Configuration
+      x-go-package: programparameters
       summary: Update program parameter values [beta]
       description: >
         Set the `value` of some of a program's parameters, by `parameter_id`.
@@ -11201,7 +11123,8 @@ paths:
   /apex/v1/processing-codes:
     post:
       tags:
-        - Processing codes
+        - System Configuration
+      x-go-package: processingcodes
       summary: Create processing code [beta]
       description: >
         Create a custom authorization processing code. You choose the
@@ -11323,7 +11246,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Processing codes
+        - System Configuration
+      x-go-package: processingcodes
       summary: List processing codes [beta]
       description: >
         List the organization's processing codes: standard and custom,
@@ -11363,7 +11287,8 @@ paths:
   /apex/v1/processing-codes/reversal:
     post:
       tags:
-        - Processing codes
+        - System Configuration
+      x-go-package: processingcodes
       summary: Create reversal processing code [beta]
       description: >
         Create a custom reversal processing code, which cancels or partially
@@ -11479,7 +11404,8 @@ paths:
   /apex/v1/processing-codes/{processingCode}:
     get:
       tags:
-        - Processing codes
+        - System Configuration
+      x-go-package: processingcodes
       summary: Get processing code [beta]
       description: >
         Get a processing code. Returns `404` if the organization has no such
@@ -11516,7 +11442,8 @@ paths:
           $ref: '#/components/responses/OrgsOperationTimeout'
     patch:
       tags:
-        - Processing codes
+        - System Configuration
+      x-go-package: processingcodes
       summary: Update processing code [beta]
       description: >
         Update a processing code. Only the fields sent change. You can update
@@ -11599,7 +11526,8 @@ paths:
   /apex/v1/transaction-types:
     post:
       tags:
-        - Transaction types
+        - System Configuration
+      x-go-package: transactiontypes
       summary: Create transaction type [beta]
       description: >
         Create a custom transaction type, like a payment or a purchase. A
@@ -11706,7 +11634,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Transaction types
+        - System Configuration
+      x-go-package: transactiontypes
       summary: List transaction types [beta]
       description: >
         List the organization's transaction types, by `transaction_type_id` or
@@ -11757,7 +11686,8 @@ paths:
   /apex/v1/transaction-types/{transactionTypeId}:
     get:
       tags:
-        - Transaction types
+        - System Configuration
+      x-go-package: transactiontypes
       summary: Get transaction type [beta]
       description: >
         Get a transaction type, with the `balance_impact_id` and `category` that
@@ -11808,7 +11738,8 @@ paths:
           $ref: '#/components/responses/TransactionsCoreAPITimeout'
     patch:
       tags:
-        - Transaction types
+        - System Configuration
+      x-go-package: transactiontypes
       summary: Update transaction type [beta]
       description: >
         Update the `description` of a transaction type, the only field that can
@@ -11883,7 +11814,8 @@ paths:
   /apex/v1/transaction-flows:
     post:
       tags:
-        - Transaction flows
+        - System Configuration
+      x-go-package: transactionflows
       summary: Create transaction flow [beta]
       description: >
         Create a transaction flow: link a processing code to a transaction type,
@@ -12001,7 +11933,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Transaction flows
+        - System Configuration
+      x-go-package: transactionflows
       summary: List transaction flows [beta]
       description: >
         List the organization's transaction flows, in no particular order.
@@ -12043,7 +11976,8 @@ paths:
   /apex/v1/transaction-flows/{externalTransactionFlowId}:
     get:
       tags:
-        - Transaction flows
+        - System Configuration
+      x-go-package: transactionflows
       summary: Get transaction flow [beta]
       description: >
         Get a transaction flow by its `external_transaction_flow_id`,
@@ -12083,7 +12017,8 @@ paths:
           $ref: '#/components/responses/TransactionsCoreAPITimeout'
     put:
       tags:
-        - Transaction flows
+        - System Configuration
+      x-go-package: transactionflows
       summary: Update transaction flow [beta]
       description: >
         Replace the `key` and `custom_key` of a transaction flow, the only
@@ -12164,7 +12099,8 @@ paths:
   /apex/v1/fee-models:
     post:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Create fee model [beta]
       description: >
         Create a fee model with a client-defined `external_fee_model_id`. The
@@ -12292,7 +12228,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: List fee models [beta]
       description: >
         List the organization's fee models, most recently updated first. The
@@ -12336,7 +12273,8 @@ paths:
   /apex/v1/fee-models/{externalFeeModelId}:
     get:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Get fee model [beta]
       description: >
         Get a fee model identified by an external fee model ID. Returns `404`
@@ -12373,7 +12311,8 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     put:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Update fee model [beta]
       description: >
         Update a fee model identified by an external fee model ID. This
@@ -12441,7 +12380,8 @@ paths:
   /apex/v1/programs/{externalProgramId}/fee-models/attachment:
     get:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Get program fee model attachment [beta]
       description: >
         Get the fee model attached to a program identified by an external
@@ -12481,7 +12421,8 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     put:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Replace program fee model attachment [beta]
       description: >
         Attach a fee model to a program, both identified by external IDs. A
@@ -12549,7 +12490,8 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     delete:
       tags:
-        - Fee models
+        - System Configuration
+      x-go-package: feemodels
       summary: Delete program fee model attachment [beta]
       description: >
         Remove the fee model attachment from a program identified by an external
@@ -12585,7 +12527,8 @@ paths:
   /apex/v1/hierarchies:
     post:
       tags:
-        - Hierarchies
+        - System Configuration
+      x-go-package: hierarchies
       summary: Create hierarchy [beta]
       description: >
         Create a hierarchy and its levels. The client chooses the
@@ -12722,7 +12665,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Hierarchies
+        - System Configuration
+      x-go-package: hierarchies
       summary: List hierarchies [beta]
       description: >
         List the organization's hierarchies and their levels. Results are
@@ -12769,7 +12713,8 @@ paths:
   /apex/v1/hierarchies/{externalHierarchyId}:
     get:
       tags:
-        - Hierarchies
+        - System Configuration
+      x-go-package: hierarchies
       summary: Get hierarchy [beta]
       description: >
         Get a hierarchy and its levels, identified by an external hierarchy ID.
@@ -12805,7 +12750,8 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - Hierarchies
+        - System Configuration
+      x-go-package: hierarchies
       summary: Update hierarchy [beta]
       description: >
         Update the name of a hierarchy identified by an external hierarchy ID.
@@ -12865,7 +12811,8 @@ paths:
   /apex/v1/divisions:
     post:
       tags:
-        - Divisions
+        - System Configuration
+      x-go-package: divisions
       summary: Create division [beta]
       description: >
         Create a division. The client chooses the `division_code`, which
@@ -12990,7 +12937,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Divisions
+        - System Configuration
+      x-go-package: divisions
       summary: List divisions [beta]
       description: >
         List the divisions of a hierarchy, filtered by `external_hierarchy_id`,
@@ -13039,7 +12987,8 @@ paths:
   /apex/v1/divisions/{divisionCode}:
     get:
       tags:
-        - Divisions
+        - System Configuration
+      x-go-package: divisions
       summary: Get division [beta]
       description: >
         Get a division identified by its division code. Returns `404` with the
@@ -13080,7 +13029,8 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - Divisions
+        - System Configuration
+      x-go-package: divisions
       summary: Update division [beta]
       description: >
         Update a division identified by its division code. Only the fields sent
@@ -13163,7 +13113,8 @@ paths:
   /apex/v1/programs/{externalProgramId}/balance-history-configuration:
     post:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Create program balance history configuration [beta]
       description: >
         Create the account balance history configuration of a program: when its
@@ -13279,7 +13230,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Get program balance history configuration [beta]
       description: >
         Get the account balance history configuration of a program: the latest
@@ -13319,7 +13271,8 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Update program balance history configuration [beta]
       description: >
         Update the `cycle_closing_time`, the `cycle_event_delay` or both of a
@@ -13384,7 +13337,8 @@ paths:
   /apex/v1/divisions/{divisionCode}/balance-history-configuration:
     post:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Create division balance history configuration [beta]
       description: >
         Create the account balance history configuration of a division: when its
@@ -13500,7 +13454,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Get division balance history configuration [beta]
       description: >
         Get the account balance history configuration of a division: the latest
@@ -13540,7 +13495,8 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - Balance history configurations
+        - System Configuration
+      x-go-package: balancehistory
       summary: Update division balance history configuration [beta]
       description: >
         Update the `cycle_closing_time`, the `cycle_event_delay` or both of a
@@ -13604,7 +13560,8 @@ paths:
   /apex/v1/interest-plans:
     post:
       tags:
-        - Interest plans
+        - System Configuration
+      x-go-package: interestplans
       summary: Create interest plan [beta]
       description: >
         Create an interest plan with a client-defined
@@ -13741,7 +13698,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Interest plans
+        - System Configuration
+      x-go-package: interestplans
       summary: List interest plans [beta]
       description: >
         List the organization's interest plans. Results are paginated; use
@@ -13780,7 +13738,8 @@ paths:
   /apex/v1/interest-plans/{externalInterestPlanId}:
     get:
       tags:
-        - Interest plans
+        - System Configuration
+      x-go-package: interestplans
       summary: Get interest plan [beta]
       description: >
         Get an interest plan identified by an external interest plan ID. An
@@ -13827,7 +13786,8 @@ paths:
           $ref: '#/components/responses/InterestPlanAPITimeout'
     patch:
       tags:
-        - Interest plans
+        - System Configuration
+      x-go-package: interestplans
       summary: Update interest plan [beta]
       description: >
         Update an interest plan identified by an external interest plan ID. The
@@ -13931,7 +13891,8 @@ paths:
   /apex/v1/programs/{externalProgramId}/interest-accrual-time:
     post:
       tags:
-        - Interest accrual
+        - System Configuration
+      x-go-package: interestaccrual
       summary: Create program interest accrual time [beta]
       description: >
         Set the UTC time when the daily interest accruals of a program's
@@ -14062,7 +14023,8 @@ paths:
   /apex/v1/dormancy-configs:
     post:
       tags:
-        - Dormancy configurations
+        - System Configuration
+      x-go-package: dormancyconfigs
       summary: Create dormancy configuration [beta]
       description: >
         Create a dormancy configuration with a client-defined
@@ -14210,7 +14172,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Dormancy configurations
+        - System Configuration
+      x-go-package: dormancyconfigs
       summary: List dormancy configurations [beta]
       description: >
         List the organization's dormancy configurations, each with the version
@@ -14257,7 +14220,8 @@ paths:
   /apex/v1/dormancy-configs/{externalDormancyConfigId}:
     get:
       tags:
-        - Dormancy configurations
+        - System Configuration
+      x-go-package: dormancyconfigs
       summary: Get dormancy configuration [beta]
       description: >
         Get the version in effect of a dormancy configuration identified by an
@@ -14301,7 +14265,8 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - Dormancy configurations
+        - System Configuration
+      x-go-package: dormancyconfigs
       summary: Update dormancy configuration [beta]
       description: >
         Update a dormancy configuration identified by an external dormancy
@@ -14381,7 +14346,8 @@ paths:
   /apex/v1/account/dormancy:
     get:
       tags:
-        - Dormancy configurations
+        - Account Operations
+      x-go-package: dormancyconfigs
       summary: Get account dormancy [beta]
       description: >
         Get an account's dormancy: since when it's inactive, for how many days,
@@ -14435,7 +14401,8 @@ paths:
   /apex/v1/deposit-products:
     post:
       tags:
-        - Deposit products
+        - System Configuration
+      x-go-package: depositproducts
       summary: Create deposit product [beta]
       description: >
         Create a deposit product with a client-defined `external_product_id`.
@@ -14608,7 +14575,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Deposit products
+        - System Configuration
+      x-go-package: depositproducts
       summary: List deposit products [beta]
       description: >
         List the organization's deposit products, most recently created first
@@ -14662,7 +14630,8 @@ paths:
   /apex/v1/deposit-products/{externalProductId}:
     get:
       tags:
-        - Deposit products
+        - System Configuration
+      x-go-package: depositproducts
       summary: Get deposit product [beta]
       description: >
         Get a deposit product identified by an external product ID. Returns
@@ -14702,7 +14671,8 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
     patch:
       tags:
-        - Deposit products
+        - System Configuration
+      x-go-package: depositproducts
       summary: Update deposit product [beta]
       description: >
         Update a deposit product identified by an external product ID. Only the
@@ -14783,7 +14753,8 @@ paths:
   /apex/v1/accounting-scripts:
     post:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: Create accounting script [beta]
       description: >
         Create an accounting script with a client-defined
@@ -14969,7 +14940,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: List accounting scripts [beta]
       description: >
         List the organization's accounting scripts. Deleted accounting scripts
@@ -15015,7 +14987,8 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: Update accounting scripts [beta]
       description: >
         Update up to 100 accounting scripts in one request. Each operation takes
@@ -15113,7 +15086,8 @@ paths:
   /apex/v1/accounting-scripts/{externalAccountingScriptId}:
     get:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: Get accounting script [beta]
       description: >
         Get an accounting script identified by an external accounting script ID.
@@ -15160,7 +15134,8 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: Update accounting script [beta]
       description: >
         Update an accounting script identified by an external accounting script
@@ -15263,7 +15238,8 @@ paths:
   /apex/v1/accounting-scripts/{externalAccountingScriptId}/deactivation:
     post:
       tags:
-        - Accounting scripts
+        - System Configuration
+      x-go-package: accountingscripts
       summary: Deactivate accounting script [beta]
       description: >
         Deactivate an accounting script identified by an external accounting
@@ -15312,7 +15288,8 @@ paths:
   /apex/v1/accounting-entries:
     post:
       tags:
-        - Accounting entries
+        - Payments
+      x-go-package: accountingentries
       summary: Create accounting entry [beta]
       description: >
         Create a manual accounting entry: `amount` is debited to the debit
@@ -15492,7 +15469,8 @@ paths:
   /apex/v1/accounting-event-types:
     get:
       tags:
-        - Accounting event types
+        - System Configuration
+      x-go-package: accountingeventtypes
       summary: List accounting event types [beta]
       description: >
         List the organization's accounting event types, by `event_type_id`.
@@ -15540,7 +15518,8 @@ paths:
   /apex/v1/accounting-event-types/{eventTypeId}:
     get:
       tags:
-        - Accounting event types
+        - System Configuration
+      x-go-package: accountingeventtypes
       summary: Get accounting event type [beta]
       description: >
         Get one of the organization's accounting event types by its
@@ -15585,7 +15564,8 @@ paths:
   /apex/v1/accounting-entry-types:
     post:
       tags:
-        - Accounting entry types
+        - System Configuration
+      x-go-package: accountingentrytypes
       summary: Create accounting entry type [beta]
       description: >
         Create an accounting entry type. The client chooses the `entry_type_id`,
@@ -15680,7 +15660,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Accounting entry types
+        - System Configuration
+      x-go-package: accountingentrytypes
       summary: List accounting entry types [beta]
       description: >
         List the organization's active accounting entry types. Deactivated ones
@@ -15714,7 +15695,8 @@ paths:
   /apex/v1/accounting-entry-types/{entryTypeId}:
     get:
       tags:
-        - Accounting entry types
+        - System Configuration
+      x-go-package: accountingentrytypes
       summary: Get accounting entry type [beta]
       description: >
         Get one of the organization's accounting entry types by its
@@ -15753,7 +15735,8 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - Accounting entry types
+        - System Configuration
+      x-go-package: accountingentrytypes
       summary: Update accounting entry type [beta]
       description: >
         Update the `description`, the `type` or both of an accounting entry
@@ -15814,7 +15797,8 @@ paths:
   /apex/v1/accounting-entry-types/{entryTypeId}/deactivation:
     post:
       tags:
-        - Accounting entry types
+        - System Configuration
+      x-go-package: accountingentrytypes
       summary: Deactivate accounting entry type [beta]
       description: >
         Deactivate an accounting entry type, with a `reason`, which is recorded
@@ -15881,7 +15865,8 @@ paths:
   /apex/v1/accounting-accounts:
     post:
       tags:
-        - Accounting accounts
+        - System Configuration
+      x-go-package: accountingaccounts
       summary: Create accounting account [beta]
       description: >
         Create an accounting account with a client-defined
@@ -15994,7 +15979,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - Accounting accounts
+        - System Configuration
+      x-go-package: accountingaccounts
       summary: List accounting accounts [beta]
       description: >
         List the organization's accounting accounts. Deactivated accounting
@@ -16041,7 +16027,8 @@ paths:
   /apex/v1/accounting-accounts/{externalAccountingAccountId}:
     get:
       tags:
-        - Accounting accounts
+        - System Configuration
+      x-go-package: accountingaccounts
       summary: Get accounting account [beta]
       description: >
         Get an accounting account identified by an external accounting account
@@ -16082,7 +16069,8 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - Accounting accounts
+        - System Configuration
+      x-go-package: accountingaccounts
       summary: Update accounting account [beta]
       description: >
         Update the `description` of an accounting account, the only field that
@@ -16145,7 +16133,8 @@ paths:
   /apex/v1/accounting-accounts/{externalAccountingAccountId}/deactivation:
     post:
       tags:
-        - Accounting accounts
+        - System Configuration
+      x-go-package: accountingaccounts
       summary: Deactivate accounting account [beta]
       description: >
         Deactivate an accounting account identified by an external accounting
@@ -16203,7 +16192,8 @@ paths:
   /apex/v1/account/deposits/attachment:
     post:
       tags:
-        - Account - Deposit-specific configuration
+        - Account Configuration
+      x-go-package: account/deposit
       summary: Attach deposit to account [beta]
       description: >
         Attach a time deposit product to the account identified by the
@@ -16376,7 +16366,8 @@ paths:
   /apex/v1/account/deposits:
     post:
       tags:
-        - Account - Lifecycle
+        - Account Configuration
+      x-go-package: account/lifecycle
       summary: Open deposit account [beta]
       description: >
         Create or locate a transaction banking account and attach a validated
@@ -16585,7 +16576,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       tags:
-        - Account - Deposit-specific configuration
+        - Account Configuration
+      x-go-package: account/deposit
       summary: Update deposit account attachment [beta]
       description: >
         Partially update the active deposit attachment of an account:
@@ -16801,7 +16793,8 @@ paths:
   /apex/v1/account/force-close:
     post:
       tags:
-        - Account - Lifecycle
+        - Account Operations
+      x-go-package: account/lifecycle
       summary: Force close account [beta]
       description: >
         Force the closure of the transaction banking account in the
@@ -16837,7 +16830,8 @@ paths:
   /apex/v1/account/status/rollback:
     post:
       tags:
-        - Account - Update
+        - Account Operations
+      x-go-package: account/update
       summary: Roll back account status [beta]
       description: >
         Roll back the transaction banking account in the `x-external-account-id`
@@ -16902,7 +16896,8 @@ paths:
   /apex/v1/account/owner:
     put:
       tags:
-        - Account - Update
+        - Account Configuration
+      x-go-package: account/update
       summary: Replace account owner [beta]
       description: >
         Replace the owner of the transaction banking account in the
@@ -16969,7 +16964,8 @@ paths:
   /apex/v1/account-status-reasons:
     get:
       tags:
-        - Account - Information
+        - System Configuration
+      x-go-package: account/information
       summary: List account status reasons [beta]
       description: >
         List the organization's account status reasons. A status reason's
@@ -17016,7 +17012,8 @@ paths:
   /apex/v1/account/products/attachment:
     get:
       tags:
-        - Account inquiry - Configuration
+        - Account Configuration
+      x-go-package: inquiry/configuration
       summary: Get account attachment [beta]
       description: >
         Get the product attached to the account identified by the
@@ -17152,7 +17149,8 @@ paths:
   /apex/v1/account/fee-models/attachment:
     get:
       tags:
-        - Account inquiry - Configuration
+        - Account Configuration
+      x-go-package: inquiry/configuration
       summary: Get account fee model [beta]
       description: >
         Get the fee model attached to the account identified by the external
@@ -17243,7 +17241,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     put:
       tags:
-        - Account - Configuration
+        - Account Configuration
+      x-go-package: account/configuration
       summary: Replace account fee model attachment [beta]
       description: >
         Attach a fee model, identified by its external fee model ID, to the
@@ -17363,7 +17362,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       tags:
-        - Account - Configuration
+        - Account Configuration
+      x-go-package: account/configuration
       summary: Delete account fee model attachment [beta]
       description: >
         Remove the fee model attachment from the account identified by the
@@ -17442,7 +17442,8 @@ paths:
   /apex/v1/account/interest:
     get:
       tags:
-        - Account inquiry - Usage
+        - Account Configuration
+      x-go-package: inquiry/usage
       summary: Get account interest [beta]
       description: >
         Get the changes recorded for the interest configuration of the account
@@ -17567,7 +17568,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       tags:
-        - Account - Configuration
+        - Account Configuration
+      x-go-package: account/configuration
       summary: Update account interest [beta]
       description: >
         Record an effective-dated change to the interest configuration of the
@@ -17743,7 +17745,8 @@ paths:
   /apex/v1/account/deposits/cycle-snapshot:
     get:
       tags:
-        - Account inquiry - Usage
+        - Account Operations
+      x-go-package: inquiry/usage
       summary: Get cycle snapshot for deposit account [beta]
       description: >
         Get a point-in-time snapshot of the lifecycle of the deposit account in
@@ -17840,7 +17843,8 @@ paths:
   /apex/v1/account/average-balance:
     post:
       tags:
-        - Account inquiry - Simulation & calculation
+        - Account Operations
+      x-go-package: inquiry/simulation
       summary: Calculate average balance [beta]
       description: >
         Calculate the [average
@@ -17956,7 +17960,8 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
     get:
       tags:
-        - Account inquiry - Usage
+        - Account Operations
+      x-go-package: inquiry/usage
       summary: Get average balance [beta]
       description: >
         Get an average balance calculation of the transaction banking account in
@@ -18033,7 +18038,8 @@ paths:
   /apex/v1/account/balance:
     get:
       tags:
-        - Account inquiry - Usage
+        - Account Operations
+      x-go-package: inquiry/usage
       summary: Get account balance [beta]
       description: >
         Get the current balances of the transaction banking account in the
@@ -18070,7 +18076,8 @@ paths:
   /apex/v1/account/balance/history:
     get:
       tags:
-        - Account inquiry - Usage
+        - Account Operations
+      x-go-package: inquiry/usage
       summary: Get account balance history [beta]
       description: >
         Get the balances of the transaction banking account in the
@@ -18122,7 +18129,8 @@ paths:
   /apex/v1/account/deposits/payout-account:
     patch:
       tags:
-        - Account - Deposit-specific configuration
+        - Account Configuration
+      x-go-package: account/deposit
       summary: Update payout account for deposit account [beta]
       description: >
         Update the payout account of the deposit attached to the account
@@ -18280,7 +18288,8 @@ paths:
   /apex/v1/account/deposits/detachment:
     post:
       tags:
-        - Account - Deposit-specific configuration
+        - Account Configuration
+      x-go-package: account/deposit
       summary: Detach deposit from account [beta]
       description: >
         Detach a time deposit product, identified by its `external_product_id`,
@@ -18354,7 +18363,8 @@ paths:
   /apex/v1/account:
     post:
       tags:
-        - Account - Lifecycle
+        - Account Configuration
+      x-go-package: account/lifecycle
       summary: Create transaction banking account [beta]
       description: >
         Create a transaction banking account in the program identified by
