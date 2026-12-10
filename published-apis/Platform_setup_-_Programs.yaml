@@ -577,6 +577,34 @@ components:
           type: string
           description: Bad request response
           example: Bad Request
+    MessageOnlyError:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message. This response does not include a code field.
+          example: >-
+            Missing required headers: x-tenant or x-program-id (or
+            base_program_id in body)
+    ProgramExportBlockedError:
+      type: object
+      description: >-
+        Returned when the base program can't be copied because one or more of
+        its program transaction types are linked to a transaction category that
+        doesn't belong to the base program.
+      properties:
+        error:
+          type: string
+          description: >-
+            Error message. This response does not include code or message
+            fields.
+        divergent_ptts:
+          type: array
+          description: >-
+            IDs of the base program's program transaction types (PTTs) that are
+            linked to a transaction category from another program.
+          items:
+            type: string
     ImportExportStepName:
       type: string
       description: >
@@ -1695,7 +1723,7 @@ components:
     FieldRequiredResponse:
       value:
         code: EOA0086
-        message: fieldName' field is required
+        message: '''fieldName'' field is required'
     GenericError2Response:
       value:
         code: EOA0016
@@ -1776,6 +1804,36 @@ components:
       value:
         code: EOA0020
         message: Program x not found
+    ErrorMissingRequiredHeadersResponse:
+      value:
+        message: >-
+          Missing required headers: x-tenant or x-program-id (or base_program_id
+          in body)
+    ProgramExportBlockedResponse:
+      value:
+        error: >-
+          Export blocked: inconsistency between ProgramTransactionType and
+          TransactionCategory. There are categories referenced by PTTs that do
+          not belong to program x
+        divergent_ptts:
+          - x
+          - 'y'
+    ParameterByNameNotFoundResponse:
+      value:
+        code: EOA0042
+        message: Parameter with name x not found
+    ParameterNotAvailableForProgramTypeResponse:
+      value:
+        code: EOA0062
+        message: Parameter 'x' is not available for program type
+    ProgramParameterAlreadyExistResponse:
+      value:
+        code: EOA0041
+        message: 'Program x already has the following parameters linked to it: x'
+    ProgramParameterNotAllowedResponse:
+      value:
+        code: EOA0061
+        message: Program parameter not allowed for this type of program
     ProgramNotOperationalResponse:
       value:
         code: EOA0085
@@ -2119,10 +2177,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handler.HTTPError'
+                oneOf:
+                  - $ref: '#/components/schemas/handler.HTTPError'
+                  - $ref: '#/components/schemas/MessageOnlyError'
+                  - $ref: '#/components/schemas/ProgramExportBlockedError'
               examples:
-                missing-x-tenant:
-                  $ref: '#/components/examples/ErrorMissingXTenantResponse'
+                missing-required-headers:
+                  $ref: '#/components/examples/ErrorMissingRequiredHeadersResponse'
+                program-export-blocked:
+                  $ref: '#/components/examples/ProgramExportBlockedResponse'
                 error-to-binder:
                   $ref: '#/components/examples/ErrorToBinderResponse'
                 field-required:
@@ -2253,10 +2316,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handler.HTTPError'
+                oneOf:
+                  - $ref: '#/components/schemas/handler.HTTPError'
+                  - $ref: '#/components/schemas/MessageOnlyError'
+                  - $ref: '#/components/schemas/ProgramExportBlockedError'
               examples:
-                missing-x-tenant:
-                  $ref: '#/components/examples/ErrorMissingXTenantResponse'
+                missing-required-headers:
+                  $ref: '#/components/examples/ErrorMissingRequiredHeadersResponse'
+                program-export-blocked:
+                  $ref: '#/components/examples/ProgramExportBlockedResponse'
                 error-to-binder:
                   $ref: '#/components/examples/ErrorToBinderResponse'
                 field-required:
@@ -2511,7 +2579,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/CreateProgramParameterResponse'
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                invalid-request:
+                  $ref: '#/components/examples/InvalidRequestResponse'
+                missing-x-tenant:
+                  $ref: '#/components/examples/ErrorMissingXTenantResponse'
+                error-to-binder:
+                  $ref: '#/components/examples/ErrorToBinderResponse'
+                program-parameter-already-exist:
+                  $ref: '#/components/examples/ProgramParameterAlreadyExistResponse'
+                program-parameter-not-allowed:
+                  $ref: '#/components/examples/ProgramParameterNotAllowedResponse'
+                field-required:
+                  $ref: '#/components/examples/FieldRequiredResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handler.HTTPError'
+              examples:
+                program-not-found:
+                  $ref: '#/components/examples/ProgramNotFoundResponse'
+                parameter-not-found:
+                  $ref: '#/components/examples/ParameterByNameNotFoundResponse'
+                parameter-not-available-for-program-type:
+                  $ref: '#/components/examples/ParameterNotAvailableForProgramTypeResponse'
     get:
       summary: List program parameters
       description: Retrieves a paginated list of program parameters.
