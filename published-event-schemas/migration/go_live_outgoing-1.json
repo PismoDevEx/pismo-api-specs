@@ -13,6 +13,16 @@
         "id": "migration-id",
         "version_date": "2021-08-11T11:25:00.000Z"
       }
+    },
+    {
+      "status": "FAIL",
+      "code": "MIGR-0400",
+      "message": "No accounts found for the provided tenant and phase_id",
+      "migration": {
+        "id": "empty-phase-id",
+        "version_date": "2021-08-11T11:25:00.000Z",
+        "phase_id": "empty-phase-id"
+      }
     }
   ],
   "required": [
@@ -53,6 +63,11 @@
         {
           "id": "migration-id",
           "version_date": "2021-08-11T11:25:00.000Z"
+        },
+        {
+          "id": "failed-phase-id",
+          "version_date": "2021-08-11T11:25:00.000Z",
+          "phase_id": "failed-phase-id"
         }
       ],
       "required": [
@@ -63,7 +78,7 @@
         "id": {
           "$id": "#/properties/migration/properties/id",
           "type": "string",
-          "title": "Migration Identifier",
+          "title": "Migration Identifier. If an error happens for an entire phase id, it will be the same as `phase_id`",
           "examples": [
             "migration-id"
           ]
@@ -74,6 +89,15 @@
           "title": "Version Date of Migration Identifier",
           "examples": [
             "2021-08-11T11:25:00.000Z"
+          ]
+        },
+        "phase_id": {
+          "$id": "#/properties/migration/properties/phase_id",
+          "type": "string",
+          "title": "Phase Id",
+          "description": "Migration phase ID",
+          "examples": [
+            "phase-id"
           ]
         }
       },
