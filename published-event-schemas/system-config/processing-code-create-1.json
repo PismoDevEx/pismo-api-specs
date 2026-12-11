@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Bank link processing code created [beta]",
+  "description": "This event occurs when a processing code or a reversal processing code is created.",
+  "required": [
+    "acknowledges",
+    "authorization_processing_codes",
+    "balance_impact",
+    "correlation_id",
+    "created_datetime",
+    "description",
+    "is_productive",
+    "org_id",
+    "partial_reversal_processing_code",
+    "processing_code",
+    "reversal_processing_code",
+    "standard",
+    "status",
+    "tags",
+    "type",
+    "updated_datetime"
+  ],
+  "properties": {
+    "acknowledges": {
+      "type": "array",
+      "title": "Acknowledges ",
+      "description": "Acknowledges - internal",
+      "examples": [
+        [
+          "PC10",
+          "PC11",
+          "PC12"
+        ]
+      ]
+    },
+    "authorization_processing_codes": {
+      "type": "array",
+      "title": "Authorization processing codes",
+      "description": "Authorization processing codes",
+      "examples": [
+        [
+          "PC002"
+        ]
+      ]
+    },
+    "balance_impact": {
+      "type": "integer",
+      "title": "Balance impact",
+      "description": "Processing code's balance impact: `1` = account credited, `0` = no impact, `-1` = account debited",
+      "enum": [
+        1,
+        0,
+        -1
+      ],
+      "format": "int64",
+      "examples": [
+        1
+      ]
+    },
+    "correlation_id": {
+      "type": "string",
+      "title": "Correlation ID",
+      "description": "Correlation ID used to track the operation in the platform",
+      "examples": [
+        "eaaf5b1f-1048-4dc9-9eec-926ce664dcc2"
+      ]
+    },
+    "created_datetime": {
+      "type": "string",
+      "title": "Created datetime",
+      "description": "Date and time of the processing code's creation, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "examples": [
+        "2025-07-28T20:06:11+00:00"
+      ],
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Operation description",
+      "minLength": 1,
+      "maxLength": 50,
+      "examples": [
+        "Operation archiver modified"
+      ]
+    },
+    "is_productive": {
+      "type": "boolean",
+      "title": "Is productive",
+      "description": "Is productive - internal",
+      "examples": [
+        true
+      ]
+    },
+    "org_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "description": "Organization/tenant ID",
+      "examples": [
+        "TN-00000000-0000-0000-0000-000000000000"
+      ]
+    },
+    "partial_reversal_processing_code": {
+      "type": "string",
+      "title": "Partial reversal processing code",
+      "description": "Partial reversal processing code",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "PC01"
+      ]
+    },
+    "processing_code": {
+      "type": "string",
+      "title": "Processing code",
+      "description": "Processing code, the client's code for the operation",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "PC02"
+      ]
+    },
+    "reversal_processing_code": {
+      "type": "string",
+      "title": "Reversal processing code",
+      "description": "Reversal processing code",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "PC00"
+      ],
+      "pattern": "^[a-zA-Z0-9]+$"
+    },
+    "standard": {
+      "type": "boolean",
+      "title": "Standard",
+      "description": "Standard processing code or custom?",
+      "examples": [
+        true,
+        false
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "Operation status",
+      "enum": [
+        "SUCCESS",
+        "PENDING"
+      ],
+      "examples": [
+        "SUCCESS"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "title": "Tags",
+      "description": "Metadata tags",
+      "items": {
+        "type": "string",
+        "title": "Tag",
+        "description": "Processing code tag",
+        "enum": [
+          "GLOBAL",
+          "BRAZIL",
+          "ARGENTINA",
+          "INDIA",
+          "NETWORK",
+          "VISA",
+          "MASTERCARD",
+          "ELO",
+          "RUPAY",
+          "TECBAN",
+          "UPI",
+          "PIX",
+          "FPS",
+          "TRANSACTION_BANKING",
+          "BNPL",
+          "LENDING",
+          "DEPRECATED",
+          "BACS",
+          "CHILE"
+        ],
+        "examples": [
+          "GLOBAL"
+        ]
+      },
+      "examples": [
+        [
+          "GLOBAL",
+          "VISA"
+        ]
+      ]
+    },
+    "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "Processing code type",
+      "enum": [
+        "AUTHORIZATION",
+        "REVERSAL"
+      ],
+      "examples": [
+        "AUTHORIZATION"
+      ]
+    },
+    "updated_datetime": {
+      "type": "string",
+      "title": "Updated datetime",
+      "description": "Date and time of the processing code's last update, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "examples": [
+        "2025-07-28T20:06:11+00:00"
+      ],
+      "format": "date-time"
+    },
+    "translations": {
+      "type": "array",
+      "title": "Translations",
+      "description": "List of the processing code's descriptions per language. Omitted when it has none.",
+      "items": {
+        "type": "object",
+        "title": "Translation",
+        "description": "The processing code's description in one language",
+        "required": [
+          "description",
+          "language"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description in the language",
+            "maxLength": 50,
+            "examples": [
+              "Purchase"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "description": "Language of the description",
+            "examples": [
+              "en-US"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
