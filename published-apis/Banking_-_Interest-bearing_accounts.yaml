@@ -239,8 +239,8 @@ components:
           - name
         default: created_at
       example: name
-    idempotencyHeader:
-      name: idempotency
+    idempotencyKeyHeader:
+      name: x-idempotency-key
       in: header
       schema:
         type: string
@@ -3026,6 +3026,98 @@ components:
             is the withdrawal amount.) Only the sum is rounded to 2 decimal
             places.
           example: 1016.68
+    WithdrawalSimulationRequest:
+      type: object
+      description: >-
+        Both fields are optional. An empty body (`{}`) simulates a full
+        withdrawal on the current date.
+      properties:
+        withdrawal_amount:
+          type: number
+          format: float
+          exclusiveMinimum: 0
+          description: >
+            The amount to withdraw. It must be greater than `0` and cannot
+            exceed the account balance: `book_balance` for `DEPOSIT_BASIS`
+            products, or the `balance_type` balance for `BALANCE_BASIS`
+            products. When omitted or equal to the account balance, the
+            simulation is a `FULL` withdrawal; a lower amount is a `PARTIAL`
+            withdrawal.
+          example: 400
+        withdrawal_date:
+          type: string
+          format: date
+          description: >
+            The simulated withdrawal date in `YYYY-MM-DD` format. When omitted,
+            the current date in the account's division time zone is used. The
+            date cannot be earlier than the current date (`EIBACC0294`) or later
+            than the maturity date of the deposit (`EIBACC0439`). The maturity
+            rule also applies to the defaulted current date, so a request
+            without `withdrawal_date` during the grace period is rejected.
+          example: '2026-11-17'
+    WithdrawalSimulationAcceptedResponse:
+      type: object
+      required:
+        - simulation_id
+        - account_id
+        - withdrawal_date
+        - withdrawal_type
+        - status
+      properties:
+        simulation_id:
+          type: string
+          format: uuid
+          description: >-
+            Simulation ID, derived from the org, the account and the
+            `x-idempotency-key` header. The `withdrawal_simulation_success` and
+            `withdrawal_simulation_failure` events carry it; use it to correlate
+            and deduplicate the result.
+          example: b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+        account_id:
+          type: integer
+          description: Pismo account ID.
+          example: 123456
+        external_account_id:
+          type: string
+          description: >-
+            External account ID. Returned only when the request uses the
+            `x-external-account-id` header.
+          example: ext-001
+        withdrawal_date:
+          type: string
+          format: date
+          description: >-
+            The withdrawal date of the simulation in `YYYY-MM-DD` format. It is
+            the requested date or, when omitted, the current date in the
+            account's division time zone.
+          example: '2026-11-17'
+        withdrawal_type:
+          type: string
+          enum:
+            - FULL
+            - PARTIAL
+          description: >
+            The withdrawal type. The events do not carry it.
+
+            - `FULL`: `withdrawal_amount` is omitted or equals the account
+            balance.
+
+            - `PARTIAL`: `withdrawal_amount` is lower than the account balance.
+          example: FULL
+        status:
+          type: string
+          enum:
+            - PROCESSING
+            - COMPLETED
+          description: >
+            The simulation status.
+
+            - `PROCESSING`: The simulation is waiting for the interest forecast.
+            The result is delivered by event.
+
+            - `COMPLETED`: The `withdrawal_simulation_success` event was already
+            published.
+          example: PROCESSING
     UnifiedDepositOpenRequest:
       type: object
       required:
@@ -3136,6 +3228,28 @@ components:
             If omitted, the current timestamp in the division's configured
             timezone is used. When no division timezone is configured, UTC is
             used to determine the calendar day.
+
+
+            The value is validated against the division’s local calendar date
+            before the transaction banking account is created. It must not be a
+            future date (`EIBACC0321`) and cannot be earlier than
+            `ATTACHMENT_MAX_BACKDATING_DAYS` days before the current date
+            (default: `90`; `EIBACC0319`). If the value is not a valid RFC 3339
+            timestamp, the request returns `EIBACC0383`. Validation failures
+            prevent account creation, allowing the request to be retried with
+            the same `external_account_id`.
+
+
+            If an account already exists and the provided `external_account_id`
+            has been used before, the `creation_datetime` value must match the
+            account's stored creation timestamp. Otherwise, the request fails
+            with `409 EIBACC0438`. The comparison is performed at second-level
+            precision because the transaction banking API stores creation
+            timestamps without fractional seconds. For example,
+            `2026-06-24T14:49:36.017Z` is considered equivalent to a stored
+            value of `2026-06-24T14:49:36.000Z`. To attach a product to an
+            existing account instead of creating a new account, use [Attach
+            deposit to account](ref:interest-bearing-v1-deposit-attach-account).
           example: '2026-06-24T14:49:36.017Z'
     UnifiedOpenApplicant:
       type: object
@@ -3822,11 +3936,16 @@ paths:
 
 
         * **New account**: Provide `account.external_account_id` and the
-        `account_creation` object. The Pismo platform creates a new transaction
-        banking account and attaches the deposit product. If the transaction
-        banking API returns `409` because the account already exists, the Pismo
-        platform locates the existing account and proceeds with product
-        attachment.
+        `account_creation` object. The Pismo platform first validates
+        `account_creation.account_creation_datetime` (when provided) against the
+        backdating window, then creates a new transaction banking account and
+        attaches the deposit product. If the transaction banking API returns
+        `409` because the account already exists, the Pismo platform locates the
+        existing account and proceeds with product attachment, unless the
+        request `account_creation_datetime` differs from the stored one. In that
+        case the request fails with `409` `EIBACC0438`, and the caller must use
+        [Attach deposit to
+        account](ref:interest-bearing-v1-deposit-attach-account) instead.
 
 
         **Note**: The deposit product must exist, be of type `deposit`, and have
@@ -3942,6 +4061,20 @@ paths:
                   value:
                     code: EIBACC0383
                     message: Invalid account_creation_datetime format. Expected RFC3339
+                accountCreationDatetimeTooFarInPast:
+                  summary: >-
+                    account_creation_datetime is older than the maximum
+                    backdating limit (no account is created)
+                  value:
+                    code: EIBACC0319
+                    message: Effective date exceeds maximum backdating limit
+                accountCreationDatetimeInFuture:
+                  summary: >-
+                    account_creation_datetime is in the future (no account is
+                    created)
+                  value:
+                    code: EIBACC0321
+                    message: Effective date cannot be in the future
                 accountMismatch:
                   summary: Provided account_id does not match external_account_id
                   value:
@@ -4153,6 +4286,20 @@ paths:
                     message: >-
                       Account already exists but could not be attached, status
                       is not "NORMAL"
+                accountAlreadyExistsDifferentCreationDatetime:
+                  summary: >-
+                    Account already exists with a different
+                    account_creation_datetime
+                  value:
+                    code: EIBACC0438
+                    message: >-
+                      Account already exists with a different
+                      account_creation_datetime
+                    details: >-
+                      The account already exists with a different creation
+                      datetime than the one informed, use [Attach deposit to
+                      account](ref:interest-bearing-v1-deposit-attach-account)
+                      to attach the deposit product to the existing account.
         '422':
           description: Unprocessable Entity
           content:
@@ -4479,6 +4626,300 @@ paths:
                   value:
                     code: EIBACC0007
                     message: Internal error
+                getPenaltyError:
+                  summary: Get penalty error
+                  value:
+                    code: EIBACC0204
+                    message: Get Penalty error
+  /v1/deposits/accounts/{accountId}/withdrawal-simulation:
+    post:
+      tags:
+        - Penalty
+      summary: Simulate withdrawal [Beta]
+      description: >
+        Simulate a full or partial withdrawal from a deposit account on or
+        before its maturity date without modifying any account data.
+
+
+        The simulation calculates the principal, penalty, interest capitalized
+        during the current deposit cycle, projected interest through the
+        withdrawal date, tax, and net amount the customer would receive.
+
+
+        This endpoint returns `202 Accepted` with a `simulation_id`. Results are
+        delivered exclusively through events, correlated by `simulation_id`:
+          - [Withdrawal simulation completed [Beta]](https://developers.pismo.io/events/docs/deposit-product-withdrawal-simulation-success-1)
+          - [Withdrawal simulation failed [Beta]](https://developers.pismo.io/events/docs/deposit-product-withdrawal-simulation-failure-1)
+
+        There is no endpoint for retrieving simulation results, and the
+        simulation behavior depends on the withdrawal type:
+          - `PARTIAL` withdrawal (`withdrawal_amount` is less than the account balance): The simulation completes during request processing. The `withdrawal_simulation_success` event is published before the response, which returns `status: COMPLETED`. Projected interest is not calculated.
+          - `FULL` withdrawal (`withdrawal_amount` is omitted or equals the account balance): The response returns `status: PROCESSING`. The `withdrawal_simulation_success` event is published after the interest forecast through the withdrawal date is completed. If all forecast attempts fail, the `withdrawal_simulation_failure` event is published instead.
+
+        **Notes**
+          - **Idempotency:** The `x-idempotency-key` header is required. Retrying with the same key and request body returns the existing simulation with its current `status`, without rerunning the simulation or publishing another event. Reusing the key with a different request body returns `409`. Retrying a failed simulation reruns it using the same `simulation_id`.
+          - **Account balance:** The balance is obtained from Get transaction banking account balance. The simulation uses `book_balance` for `DEPOSIT_BASIS` products or the balance specified by `balance_type` for `BALANCE_BASIS` products. `withdrawal_amount` cannot exceed the applicable account balance.
+          - **Penalty:** The penalty is calculated on the principal using the same rules as Simulate penalty. If no penalty applies, the event returns `penalty_amount: 0`.
+          - **Event delivery:** Events are delivered at least once. Use `simulation_id` to identify and deduplicate events.
+      operationId: interest-bearing-v1-simulate-withdrawal
+      parameters:
+        - $ref: '#/components/parameters/accountIdentifier'
+        - $ref: '#/components/parameters/idempotencyKeyHeader'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawalSimulationRequest'
+            examples:
+              fullWithdrawalOnCurrentDate:
+                summary: Full withdrawal on the current date
+                value: {}
+              fullWithdrawalOnFutureDate:
+                summary: Full withdrawal on a future date
+                value:
+                  withdrawal_date: '2026-11-17'
+              partialWithdrawal:
+                summary: Partial withdrawal on a future date
+                value:
+                  withdrawal_amount: 400
+                  withdrawal_date: '2026-11-17'
+      responses:
+        '202':
+          description: Simulation accepted. The result is delivered by event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WithdrawalSimulationAcceptedResponse'
+              examples:
+                fullWithdrawal:
+                  summary: Full withdrawal, waiting for the interest forecast
+                  value:
+                    simulation_id: b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                    account_id: 123456
+                    external_account_id: ext-001
+                    withdrawal_date: '2026-11-17'
+                    withdrawal_type: FULL
+                    status: PROCESSING
+                partialWithdrawal:
+                  summary: Partial withdrawal, already completed
+                  value:
+                    simulation_id: 0c9e8d7f-6a5b-4c3d-9e2f-1a0b9c8d7e6f
+                    account_id: 123456
+                    withdrawal_date: '2026-11-17'
+                    withdrawal_type: PARTIAL
+                    status: COMPLETED
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingAccountIdentifier:
+                  summary: Neither x-account-id nor x-external-account-id was provided
+                  value:
+                    code: EIBACC0376
+                    message: >-
+                      One of 'x-account-id' or 'x-external-account-id' is
+                      required
+                ambiguousAccountIdentifier:
+                  summary: Both x-account-id and x-external-account-id were provided
+                  value:
+                    code: EIBACC0377
+                    message: >-
+                      Only one of 'x-account-id' or 'x-external-account-id' must
+                      be provided
+                invalidRequestBody:
+                  summary: Invalid request body
+                  value:
+                    code: EIBACC0008
+                    message: Validation error
+                    details: invalid request body
+                invalidWithdrawalAmount:
+                  summary: Invalid withdrawal amount (zero or negative)
+                  value:
+                    code: EIBACC0008
+                    message: Validation error
+                    details: withdrawal_amount must be a positive number
+                invalidWithdrawalDate:
+                  summary: Invalid withdrawal date format
+                  value:
+                    code: EIBACC0008
+                    message: Validation error
+                    details: withdrawal_date must be a date in the YYYY-MM-DD format
+                withdrawalAmountExceedsBalance:
+                  summary: Withdrawal amount exceeds the account balance
+                  value:
+                    code: EIBACC0338
+                    message: >-
+                      withdrawal_amount cannot be greater than the account
+                      balance
+                    details: 'available balance: 1000.00'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingTenantHeader:
+                  summary: Missing tenant header
+                  value:
+                    code: EIBACC0005
+                    message: 'Missing required header: ''x-tenant'''
+                invalidAccountIdHeader:
+                  summary: Invalid x-account-id header
+                  value:
+                    code: EIBACC0006
+                    message: 'Invalid account id header: ''x-account-id'''
+                missingIdempotencyKeyHeader:
+                  summary: Missing x-idempotency-key header
+                  value:
+                    code: EIBACC0182
+                    message: 'Missing required header: ''x-idempotency-key'''
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                accountNotFoundForIdentifier:
+                  summary: Account not found for the provided account ID
+                  value:
+                    code: EIBACC0375
+                    message: Account not found for the provided account ID
+                accountNotFoundInAccountsApi:
+                  summary: Account not found in the Accounts API
+                  value:
+                    code: EIBACC0019
+                    message: Accounts API - Request returned error 404
+                productNotFound:
+                  summary: Product not found
+                  value:
+                    code: EIBACC0064
+                    message: Product not found
+                productNotAttached:
+                  summary: Product is not attached to account
+                  value:
+                    code: EIBACC0113
+                    message: Product attachment not found
+                interestPlanNotFound:
+                  summary: Interest plan not found (legacy Interest Plan API)
+                  value:
+                    code: EIBACC0083
+                    message: Interest Plan API - Interest plan not found
+                interestEnginePlanNotFound:
+                  summary: Interest plan not found (Interest Engine Plan API)
+                  value:
+                    code: EIBACC0225
+                    message: Interest Engine Plan API - Interest plan not found
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                idempotencyKeyConflict:
+                  summary: >-
+                    The x-idempotency-key was already used with a different
+                    request body
+                  value:
+                    code: EIBACC0442
+                    message: >-
+                      Withdrawal simulation - the x-idempotency-key was already
+                      used for a different simulation request
+                    details: 'simulation_id: b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                withdrawalDateInPast:
+                  summary: Withdrawal date set in the past
+                  value:
+                    code: EIBACC0294
+                    message: withdrawalDate must not be in the past
+                withdrawalDateAfterMaturity:
+                  summary: Withdrawal date after the maturity date
+                  value:
+                    code: EIBACC0439
+                    message: >-
+                      Withdrawal simulation - withdrawal_date must not be after
+                      the maturity date
+                    details: 'maturity date: 2027-04-20'
+                productNotDeposit:
+                  summary: Product is not a deposit product
+                  value:
+                    code: EIBACC0295
+                    message: Penalty simulation is only available for deposit accounts
+                externalAccountIdNotSupported:
+                  summary: External account ID is not supported in this environment
+                  value:
+                    code: EIBACC0395
+                    message: External account ID is not supported in this environment
+                interestRateNotConfigured:
+                  summary: >-
+                    Interest plan rate not configured for the penalty
+                    calculation
+                  value:
+                    code: EIBACC0197
+                    message: >-
+                      Interest Plan Interest Rate is not configured to process
+                      the penalty
+                benchmarkRateNotFound:
+                  summary: No applicable benchmark rate found for the withdrawal date
+                  value:
+                    code: EIBACC0277
+                    message: >-
+                      Benchmark Rate API - No applicable rate found for the
+                      current date
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  summary: Internal error
+                  value:
+                    code: EIBACC0007
+                    message: Internal error
+                simulationReadError:
+                  summary: Withdrawal simulation read error
+                  value:
+                    code: EIBACC0441
+                    message: >-
+                      Withdrawal simulation - failed to read the withdrawal
+                      simulation
+                simulationWriteError:
+                  summary: Withdrawal simulation write error
+                  value:
+                    code: EIBACC0440
+                    message: >-
+                      Withdrawal simulation - failed to write the withdrawal
+                      simulation
+                sendEventError:
+                  summary: Event publish error of a partial withdrawal simulation
+                  value:
+                    code: EIBACC0081
+                    message: Error on sending event to topic
+                getTotalError:
+                  summary: Capitalization total read error
+                  value:
+                    code: EIBACC0194
+                    message: Failed on get total
                 getPenaltyError:
                   summary: Get penalty error
                   value:
@@ -5651,7 +6092,7 @@ paths:
         event once calculation is complete.
       operationId: interest-bearing-calculate-average-balance
       parameters:
-        - $ref: '#/components/parameters/idempotencyHeader'
+        - $ref: '#/components/parameters/idempotencyKeyHeader'
         - $ref: '#/components/parameters/accountIdentifier'
       requestBody:
         content:
@@ -5681,7 +6122,7 @@ paths:
         Get an already calculated average balance for an account.
       operationId: interest-bearing-get-average-balance
       parameters:
-        - $ref: '#/components/parameters/idempotencyHeader'
+        - $ref: '#/components/parameters/idempotencyKeyHeader'
         - $ref: '#/components/parameters/accountIdentifier'
       responses:
         '200':
