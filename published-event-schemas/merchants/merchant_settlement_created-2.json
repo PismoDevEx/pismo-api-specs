@@ -109,9 +109,55 @@
       "type": "object",
       "title": "The payment info.",
       "description": "Additional information related to the payment.",
+      "properties": {
+        "hold": {
+          "$id": "#/properties/payment_info/properties/hold",
+          "type": [
+            "object",
+            "null"
+          ],
+          "title": "Hold information",
+          "description": "Information about the hold applied to this PIX settlement. This object will be filled only if the payment_type equals to PIX",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "$id": "#/properties/payment_info/properties/hold/properties/status",
+              "type": "string",
+              "title": "Hold status",
+              "description": "Result of the hold operation.",
+              "enum": [
+                "HELD",
+                "HOLD_FAILED"
+              ],
+              "examples": [
+                "HELD"
+              ]
+            },
+            "error_message": {
+              "$id": "#/properties/payment_info/properties/hold/properties/error_message",
+              "type": [
+                "string",
+                "null"
+              ],
+              "title": "Error message",
+              "description": "Error message when the hold fails. Absent or null when the hold succeeds.",
+              "examples": [
+                "hold denied: daily limit exceeded"
+              ]
+            }
+          }
+        }
+      },
       "examples": [
         {
           "account_id": 187191962
+        },
+        {
+          "hold": {
+            "status": "HELD"
+          }
         }
       ]
     },
