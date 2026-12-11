@@ -17,13 +17,13 @@ x-readme:
   apply-tag-changes: true
   apply-endpoint-order: true
 tags:
-  - name: System Configuration
+  - name: System configuration
     description: >-
       Platform-wide rules, reference data and controls that shape how the whole
       system behaves
-  - name: Account Configuration
+  - name: Account configuration
     description: The setup and attributes of a specific account
-  - name: Account Operations
+  - name: Account operations
     description: >-
       Operational actions and state changes applied to an account during its
       life
@@ -681,6 +681,21 @@ components:
         $ref: '#/components/schemas/ExternalId'
       required: true
       example: PSM-ACCOUNTING-SCRIPT-01
+    externalDepositProductIdPath:
+      name: externalDepositProductId
+      in: path
+      description: External deposit product ID
+      schema:
+        $ref: '#/components/schemas/ExternalDepositProductId'
+      required: true
+      example: PSM-DEPOSIT-PRODUCT-01
+    externalDepositProductIdQuery:
+      name: external_deposit_product_id
+      in: query
+      description: External deposit product ID filter
+      schema:
+        $ref: '#/components/schemas/ExternalDepositProductId'
+      example: PSM-DEPOSIT-PRODUCT-01
     externalDormancyConfigIdPath:
       name: externalDormancyConfigId
       in: path
@@ -727,21 +742,6 @@ components:
         $ref: '#/components/schemas/ExternalInterestPlanId'
       required: true
       example: PSM-INTEREST-PLAN-01
-    externalProductIdPath:
-      name: externalProductId
-      in: path
-      description: External product ID
-      schema:
-        $ref: '#/components/schemas/ExternalProductId'
-      required: true
-      example: PSM-DEPOSIT-PRODUCT-01
-    externalProductIdQuery:
-      name: external_product_id
-      in: query
-      description: External product ID filter
-      schema:
-        $ref: '#/components/schemas/ExternalProductId'
-      example: PSM-DEPOSIT-PRODUCT-01
     externalProgramIdPath:
       name: externalProgramId
       in: path
@@ -1067,7 +1067,7 @@ components:
         document_number:
           type: string
           minLength: 1
-          maxLength: 15
+          maxLength: 50
           pattern: ^[a-zA-Z0-9]+$
           description: >-
             Government document number of the account holder, with only letters
@@ -1158,7 +1158,7 @@ components:
             External interest plan ID of the product's interest plan. Returned
             always with `interest_plan_id`.
         external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
+          $ref: '#/components/schemas/ExternalDepositProductId'
           description: >-
             External product ID of the attached deposit product. Omitted for
             savings products and for deposit products created outside of the
@@ -1670,6 +1670,220 @@ components:
           $ref: '#/components/schemas/ExternalId'
         fee_model_id:
           $ref: '#/components/schemas/FeeModelId'
+    AccountInfo:
+      type: object
+      description: >-
+        Information of a transaction banking account. Each Pismo ID comes with
+        its external ID. `external_program_id` is omitted if the program was
+        created outside of the bank link workflow, and
+        `external_parent_account_id` and `external_children_ids` for the
+        accounts that have no external account ID.
+      required:
+        - account_creation_datetime
+        - account_id
+        - division_code
+        - division_id
+        - external_account_id
+        - future_dated_credits_balance
+        - future_dated_debits_balance
+        - program_id
+      properties:
+        account_creation_datetime:
+          $ref: '#/components/schemas/AccountCreationDatetime'
+        account_id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: >-
+            Pismo account ID of the account in the `x-external-account-id`
+            header
+          example: 184034550
+        division_code:
+          $ref: '#/components/schemas/DivisionCode'
+        division_id:
+          $ref: '#/components/schemas/DivisionId'
+        external_account_id:
+          $ref: '#/components/schemas/ExternalAccountId'
+        future_dated_credits_balance:
+          type: number
+          format: double
+          description: >-
+            Balance scheduled to settle on a future date, after the original
+            posting date. The account's `book_balance` is credited when the
+            settlement occurs. Always a positive value.
+          example: 0
+        future_dated_debits_balance:
+          type: number
+          format: double
+          description: >-
+            Balance scheduled to settle on a future date, after the original
+            posting date. The account's `book_balance` is debited when the
+            settlement occurs. Always a positive value.
+          example: 0
+        program_id:
+          $ref: '#/components/schemas/ProgramId'
+        available_balance:
+          type: number
+          format: double
+          description: >-
+            Available balance, calculated as `credit_balance` - `debit_balance`
+            + `overdraft_limit`
+          example: 123.45
+        book_balance:
+          type: number
+          format: double
+          description: >-
+            Book balance, calculated as `credit_balance` - `debit_balance` +
+            `earmarked_balance`
+          example: 146.9
+        children_ids:
+          type: array
+          description: List of the Pismo account IDs of the account's children
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+            description: Pismo account ID of a child account
+            example: 184034551
+        currency_alphabetic_code:
+          $ref: '#/components/schemas/CurrencyAlphabeticCode'
+        currency_numeric_code:
+          $ref: '#/components/schemas/CurrencyNumericCode'
+        document_number:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Government document number of the account owner, which is PII
+          example: '1879063'
+        earmarked_balance:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Earmark balance. Initially equal to the earmarked amount, it
+            decreases as the reserved funds are used up or decreased, and
+            increases with an increase operation.
+          example: 123.45
+        external_children_ids:
+          type: array
+          description: >-
+            List of the external account IDs of the account's children, omitted
+            when none of them has one. A child without an external account ID is
+            only in `children_ids`.
+          items:
+            $ref: '#/components/schemas/ExternalAccountId'
+        external_parent_account_id:
+          $ref: '#/components/schemas/ExternalAccountId'
+          description: >-
+            External account ID of the parent account. Omitted when the account
+            has no parent, or the parent has no external account ID.
+        external_program_id:
+          $ref: '#/components/schemas/ExternalId'
+        held_checks_balance:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Balance from checks that the bank considers available but holds to
+            earn interest. It increases when check holds are applied and
+            decreases when they are released or canceled.
+          example: 0
+        held_funds:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Total earmarked or otherwise restricted balance, temporarily
+            unavailable for transactions due to regulatory or operational
+            requirements
+          example: 0
+        ledger_balance:
+          type: number
+          format: double
+          description: Ledger balance, calculated as `book_balance` + `uncleared_funds`
+          example: 270.35
+        legal_holds:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Portion of the balance held under legal holds, such as court-ordered
+            restrictions, and not available for transactions
+          example: 0
+        overdraft_limit:
+          type: number
+          format: double
+          minimum: 0
+          description: Account overdraft limit
+          example: 123.45
+        parent_account_id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: >-
+            Pismo account ID of the parent account. The account is a child of
+            it, and the parent can be in another program or division.
+          example: 184034549
+        reason_external_id:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: External ID of the status reason of the account
+          example: DEBIT_ONLY
+        remunerative_interest_accrued:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Total interest pending capitalization. It increases as interest
+            accrues and decreases when the accrued interest is added to the
+            principal balance.
+          example: 1.23
+        restricted_funds:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Portion of the balance held under regulatory or operational
+            restrictions and not available for transactions
+          example: 0
+        status:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Account status
+          example: DORMANT
+        status_reason_description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Description of the status reason of the account
+          example: Debit Only
+        status_reason_id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Pismo ID of the status reason of the account
+          example: 1421
+        uncleared_checks_balance:
+          type: number
+          format: double
+          description: >-
+            Total value of the checks posted to the account that have not
+            cleared yet
+          example: 0
+        uncleared_funds:
+          type: number
+          format: double
+          description: Uncleared funds amount
+          example: 123.45
+        value_dated_balance:
+          type: number
+          format: double
+          description: >-
+            Credit or debit balance recalculated based on the back value date.
+            Defaults to the book balance.
+          example: 123.45
     AccountingAccount:
       type: object
       description: >-
@@ -2270,7 +2484,7 @@ components:
           $ref: '#/components/schemas/AccountTransactionAuthorization'
         card:
           $ref: '#/components/schemas/AccountTransactionCard'
-        created_at:
+        created_datetime:
           type: string
           format: date-time
           description: >-
@@ -3049,7 +3263,7 @@ components:
       required:
         - amount
         - business_date
-        - created_at
+        - created_datetime
         - settlement_id
         - tracking_id
         - type
@@ -3064,7 +3278,7 @@ components:
           format: date
           description: Business date of the operation, in `YYYY-MM-DD` format
           example: '2026-12-15'
-        created_at:
+        created_datetime:
           type: string
           format: date-time
           description: >-
@@ -3495,15 +3709,15 @@ components:
     CreateDepositProductRequest:
       type: object
       required:
-        - external_product_id
+        - external_deposit_product_id
         - external_interest_plan_id
         - name
         - term_type
       properties:
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
         external_interest_plan_id:
           $ref: '#/components/schemas/ExternalInterestPlanId'
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
         name:
           $ref: '#/components/schemas/DepositProductName'
         term_type:
@@ -3527,13 +3741,25 @@ components:
         max_amount:
           $ref: '#/components/schemas/DepositProductMaxAmount'
         max_term:
-          $ref: '#/components/schemas/DepositProductMaxTerm'
+          type: integer
+          format: int64
+          minimum: 2
+          description: >-
+            Maximum term, in days. Must be at least `2`, because a deposit can't
+            start and mature on the same day.
+          example: 1025
         metadata:
           $ref: '#/components/schemas/DepositProductMetadata'
         min_amount:
           $ref: '#/components/schemas/DepositProductMinAmount'
         min_term:
-          $ref: '#/components/schemas/DepositProductMinTerm'
+          type: integer
+          format: int64
+          minimum: 2
+          description: >-
+            Minimum term, in days. Must be at least `2`, because a deposit can't
+            start and mature on the same day.
+          example: 265
         notices:
           $ref: '#/components/schemas/DepositProductNotices'
         penalties:
@@ -3925,6 +4151,13 @@ components:
             Current calendar maturity date and time, in RFC 3339 format
             (`YYYY-MM-DDThh:mm:ss±hh:mm`, `Z` for UTC)
           example: '2026-01-26T12:00:00Z'
+        current_external_deposit_product_id:
+          allOf:
+            - $ref: '#/components/schemas/ExternalDepositProductId'
+          description: >-
+            External deposit product ID of the current cycle's deposit product.
+            Omitted when the product was created outside of the bank link
+            workflow.
         current_external_interest_plan_id:
           allOf:
             - $ref: '#/components/schemas/ExternalInterestPlanId'
@@ -3932,12 +4165,6 @@ components:
             External interest plan ID of the current cycle's interest plan.
             Omitted when the interest plan was created outside of the bank link
             workflow.
-        current_external_product_id:
-          allOf:
-            - $ref: '#/components/schemas/ExternalProductId'
-          description: >-
-            External product ID of the current cycle's deposit product. Omitted
-            when the product was created outside of the bank link workflow.
         current_first_funded_datetime:
           type: string
           format: date-time
@@ -3989,6 +4216,13 @@ components:
             (`YYYY-MM-DDThh:mm:ss±hh:mm`, `Z` for UTC). Omitted when there is
             none.
           example: '2025-12-01T00:00:00Z'
+        previous_external_deposit_product_id:
+          allOf:
+            - $ref: '#/components/schemas/ExternalDepositProductId'
+          description: >-
+            External deposit product ID of the previous cycle's deposit product.
+            Omitted when the product was created outside of the bank link
+            workflow.
         previous_external_interest_plan_id:
           allOf:
             - $ref: '#/components/schemas/ExternalInterestPlanId'
@@ -3996,12 +4230,6 @@ components:
             External interest plan ID of the previous cycle's interest plan.
             Omitted when the interest plan was created outside of the bank link
             workflow.
-        previous_external_product_id:
-          allOf:
-            - $ref: '#/components/schemas/ExternalProductId'
-          description: >-
-            External product ID of the previous cycle's deposit product. Omitted
-            when the product was created outside of the bank link workflow.
         previous_first_funded_datetime:
           type: string
           format: date-time
@@ -4114,16 +4342,16 @@ components:
           description: >-
             External account ID of the account in the `x-external-account-id`
             header. Returned always with `account_id`.
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
           description: >-
-            External product ID of the attached deposit product. Returned always
-            with `product_id`.
+            External deposit product ID of the attached deposit product.
+            Returned always with `product_id`.
         product_id:
           $ref: '#/components/schemas/ProductId'
           description: >-
             Pismo-generated ID of the attached deposit product. Returned always
-            with `external_product_id`.
+            with `external_deposit_product_id`.
     DepositAttachmentOverridesRequest:
       type: object
       description: >
@@ -4162,11 +4390,11 @@ components:
     DepositAttachRequest:
       type: object
       required:
-        - external_product_id
+        - external_deposit_product_id
       properties:
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
-          description: External product ID of the deposit product to attach
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
+          description: External deposit product ID of the deposit product to attach
         deposit_configs:
           $ref: '#/components/schemas/DepositConfigs'
         effective_date:
@@ -4254,11 +4482,11 @@ components:
     DepositDetachRequest:
       type: object
       required:
-        - external_product_id
+        - external_deposit_product_id
       properties:
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
-          description: External product ID of the deposit product to detach
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
+          description: External deposit product ID of the deposit product to detach
         metadata:
           type: object
           description: >
@@ -4443,8 +4671,9 @@ components:
       type: integer
       format: int32
       description: >-
-        Number of time units until maturity. Must be greater than `0`. Mutually
-        exclusive with `calendar_maturity_date`.
+        Number of time units until maturity. Must be greater than `0`, and the
+        term must be at least 2 days, so `DAYS` needs to be at least `2`.
+        Mutually exclusive with `calendar_maturity_date`.
       minimum: 1
       example: 6
     DepositPenaltiesOverrideRequest:
@@ -4558,9 +4787,9 @@ components:
     DepositProduct:
       type: object
       description: >-
-        `external_product_id` is omitted for deposit products created outside of
-        the bank link workflow, and `external_interest_plan_id` for interest
-        plans created outside of it.
+        `external_deposit_product_id` is omitted for deposit products created
+        outside of the bank link workflow, and `external_interest_plan_id` for
+        interest plans created outside of it.
       required:
         - product_id
       properties:
@@ -4583,10 +4812,10 @@ components:
           example: '2026-11-13T13:26:25Z'
         end_date:
           $ref: '#/components/schemas/DepositProductEndDate'
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
         external_interest_plan_id:
           $ref: '#/components/schemas/ExternalInterestPlanId'
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
         funding_duration:
           $ref: '#/components/schemas/DepositProductFundingDuration'
         interest_plan_id:
@@ -5911,7 +6140,7 @@ components:
       type: number
       format: double
       minimum: 0.01
-      maximum: 18446744073709552000
+      maximum: 100000000000000000
       description: >-
         Amount of the account's funds held in reserve, in the account's
         currency, with at most the currency's decimal places
@@ -5972,7 +6201,7 @@ components:
           example: 50
         business_date:
           $ref: '#/components/schemas/EarmarkBusinessDate'
-        created_at:
+        created_datetime:
           type: string
           format: date-time
           description: >-
@@ -6161,6 +6390,15 @@ components:
       $ref: '#/components/schemas/ExternalId'
     ExternalAccountingScriptId:
       $ref: '#/components/schemas/ExternalId'
+    ExternalDepositProductId:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[a-zA-Z0-9-]+$
+      description: >-
+        Deposit product ID provided by the client, unique per organization. It
+        cannot be changed after the deposit product is created.
+      example: PSM-DEPOSIT-PRODUCT-01
     ExternalDormancyConfigId:
       $ref: '#/components/schemas/ExternalId'
     ExternalFeeModelId:
@@ -6187,15 +6425,6 @@ components:
         Interest plan ID provided by the client, unique per organization. It
         cannot be changed after the interest plan is created.
       example: PSM-INTEREST-PLAN-01
-    ExternalProductId:
-      type: string
-      minLength: 1
-      maxLength: 60
-      pattern: ^[a-zA-Z0-9-]+$
-      description: >-
-        Deposit product ID provided by the client, unique per organization. It
-        cannot be changed after the deposit product is created.
-      example: PSM-DEPOSIT-PRODUCT-01
     ExternalProgramId:
       $ref: '#/components/schemas/ExternalId'
     ExternalTransactionFlowId:
@@ -9114,6 +9343,8 @@ components:
           - BNPL
           - LENDING
           - DEPRECATED
+          - BACS
+          - CHILE
         example: INDIA
     ProcessingCodeTranslatedLanguage:
       type: string
@@ -9171,18 +9402,31 @@ components:
           $ref: '#/components/schemas/ProgramTimezone'
         type:
           $ref: '#/components/schemas/ProgramType'
+        base_program_id:
+          $ref: '#/components/schemas/ProgramBaseProgramId'
         bin:
           $ref: '#/components/schemas/ProgramBin'
         brand:
           $ref: '#/components/schemas/ProgramBrand'
         created_datetime:
           $ref: '#/components/schemas/ProgramCreatedDatetime'
+        cycle_closing:
+          $ref: '#/components/schemas/ProgramCycleClosing'
+        holiday_calendar_id:
+          $ref: '#/components/schemas/ProgramHolidayCalendarId'
         initial_card_status:
           $ref: '#/components/schemas/ProgramInitialCardStatus'
         language:
           $ref: '#/components/schemas/ProgramLanguage'
         status:
           $ref: '#/components/schemas/ProgramStatus'
+    ProgramBaseProgramId:
+      type: integer
+      format: int64
+      description: >-
+        Pismo ID of the program this program was created from. Omitted when it
+        wasn't created from another program.
+      example: 2
     ProgramBin:
       type: object
       description: >-
@@ -9229,6 +9473,12 @@ components:
         Program creation date and time, in RFC 3339 format
         (`YYYY-MM-DDThh:mm:ss±hh:mm`, `Z` for UTC)
       example: '2026-10-26T13:11:05Z'
+    ProgramCycleClosing:
+      type: string
+      description: >-
+        Time of day the cycles of the program's accounts close, as `hh:mm:ss`.
+        Omitted when the program has none.
+      example: '12:00:00'
     ProgramFeeModelAttachment:
       type: object
       description: >-
@@ -9247,6 +9497,13 @@ components:
           $ref: '#/components/schemas/ProgramId'
         external_fee_model_id:
           $ref: '#/components/schemas/ExternalId'
+    ProgramHolidayCalendarId:
+      type: integer
+      format: int64
+      description: >-
+        Pismo ID of the program's holiday calendar. Omitted when the program has
+        none.
+      example: 8675309
     ProgramId:
       type: integer
       format: int64
@@ -9279,6 +9536,8 @@ components:
           $ref: '#/components/schemas/ExternalId'
         program_id:
           $ref: '#/components/schemas/ProgramId'
+        base_program_id:
+          $ref: '#/components/schemas/ProgramBaseProgramId'
         bin:
           $ref: '#/components/schemas/ProgramBin'
         brand:
@@ -9290,18 +9549,9 @@ components:
         currency_numeric_code:
           $ref: '#/components/schemas/CurrencyNumericCode'
         cycle_closing:
-          type: string
-          description: >-
-            Time of day the cycles of the program's accounts close, as
-            `hh:mm:ss`. Omitted when the program has none.
-          example: '12:00:00'
+          $ref: '#/components/schemas/ProgramCycleClosing'
         holiday_calendar_id:
-          type: integer
-          format: int64
-          description: >-
-            Pismo ID of the program's holiday calendar. Omitted when the program
-            has none.
-          example: 8675309
+          $ref: '#/components/schemas/ProgramHolidayCalendarId'
         initial_card_status:
           $ref: '#/components/schemas/ProgramInitialCardStatus'
         language:
@@ -9559,7 +9809,7 @@ components:
         document_number:
           type: string
           minLength: 1
-          maxLength: 15
+          maxLength: 50
           pattern: ^[A-Za-z0-9]+$
           description: >-
             Government document number of the new owner, with only letters and
@@ -9853,9 +10103,9 @@ components:
           type: string
           description: External account ID
           example: ext-acct-001
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
-          description: External product ID of the attached deposit product
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
+          description: External deposit product ID of the attached deposit product
         product_id:
           type: string
           description: Product ID of the attached deposit product
@@ -9923,12 +10173,12 @@ components:
     UnifiedOpenDepositAttachment:
       type: object
       required:
-        - external_product_id
+        - external_deposit_product_id
       description: Deposit product attachment configuration
       properties:
-        external_product_id:
-          $ref: '#/components/schemas/ExternalProductId'
-          description: External product ID of the deposit product to attach
+        external_deposit_product_id:
+          $ref: '#/components/schemas/ExternalDepositProductId'
+          description: External deposit product ID of the deposit product to attach
         deposit_configs:
           $ref: '#/components/schemas/DepositConfigs'
     UpdateAccountAttachmentRequest:
@@ -10012,7 +10262,7 @@ components:
           type: number
           format: double
           minimum: 0.01
-          maximum: 18446744073709552000
+          maximum: 100000000000000000
           description: >-
             Amount that `update_type` applies to the balance, in the account's
             currency. It can't be `0`.
@@ -10120,6 +10370,74 @@ components:
             `external_accounting_script_id` now points to
         external_accounting_script_id:
           $ref: '#/components/schemas/ExternalId'
+    UpdateAccountRequest:
+      type: object
+      minProperties: 1
+      description: >-
+        Fields of the transaction banking account to update. Send at least one
+        of `division_code`, `external_program_id` and `applicant.custom_fields`.
+      properties:
+        applicant:
+          type: object
+          description: Applicant data to update
+          properties:
+            custom_fields:
+              type: object
+              description: >-
+                Name-value fields for any account-related data your organization
+                needs to store in the platform. If the division has a custom
+                fields schema, the values are validated against it.
+              example:
+                cost_center: CC-002
+        division_code:
+          $ref: '#/components/schemas/DivisionCode'
+          description: Division code of the division to move the account to
+        external_program_id:
+          $ref: '#/components/schemas/ExternalId'
+          description: >-
+            External program ID of the program to move the account to. The
+            program must be bound to the division, and have the same type and
+            currency as the account's current program.
+    UpdateAccountStatusRequest:
+      type: object
+      description: >-
+        New status of the account, its status reason, or both. Send at least one
+        of `status` and `reason_external_id`.
+      properties:
+        metadata:
+          type: object
+          description: >
+            Key-value pairs relating to the status change, propagated in the
+            Account status changed event. This data is not persisted.
+
+
+            **Note**: This field must not be used to send Personally
+            Identifiable Information (PII), Payment Card Industry (PCI) data, or
+            any sensitive/regulated information. Metadata fields are intended
+            for operational, non-sensitive data only.
+          example:
+            key: value
+        reason_external_id:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: >-
+            External ID of the status reason, from [List account status
+            reasons](ref:apex-v1-list-account-status-reasons)
+          example: NONE
+        status:
+          type: string
+          pattern: ^[A-Z_]+$
+          minLength: 1
+          maxLength: 200
+          description: >-
+            New status of the account. It can't be a final status or a status in
+            the account's dormancy configuration.
+          example: BLOCKED
+        update_children:
+          type: boolean
+          description: Should the statuses of all the account's children be updated too?
+          example: false
     UpdateBalanceHistoryConfigurationRequest:
       type: object
       additionalProperties: false
@@ -10625,7 +10943,7 @@ paths:
   /apex/v1/programs:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programs
       summary: Create program [beta]
       description: >
@@ -10755,7 +11073,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programs
       summary: List programs [beta]
       description: >
@@ -10802,7 +11120,7 @@ paths:
   /apex/v1/programs/{externalProgramId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programs
       summary: Get program [beta]
       description: >
@@ -10840,7 +11158,7 @@ paths:
           $ref: '#/components/responses/ProgramsAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programs
       summary: Update program [beta]
       description: >
@@ -10899,7 +11217,7 @@ paths:
   /apex/v1/programs/{externalProgramId}/parameters:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programparameters
       summary: Create program parameter [beta]
       description: >
@@ -10988,7 +11306,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programparameters
       summary: List program parameters [beta]
       description: >
@@ -11063,7 +11381,7 @@ paths:
   /apex/v1/programs/{externalProgramId}/parameters/values:
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: programparameters
       summary: Update program parameter values [beta]
       description: >
@@ -11123,7 +11441,7 @@ paths:
   /apex/v1/processing-codes:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: processingcodes
       summary: Create processing code [beta]
       description: >
@@ -11246,7 +11564,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: processingcodes
       summary: List processing codes [beta]
       description: >
@@ -11287,7 +11605,7 @@ paths:
   /apex/v1/processing-codes/reversal:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: processingcodes
       summary: Create reversal processing code [beta]
       description: >
@@ -11404,7 +11722,7 @@ paths:
   /apex/v1/processing-codes/{processingCode}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: processingcodes
       summary: Get processing code [beta]
       description: >
@@ -11442,7 +11760,7 @@ paths:
           $ref: '#/components/responses/OrgsOperationTimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: processingcodes
       summary: Update processing code [beta]
       description: >
@@ -11526,7 +11844,7 @@ paths:
   /apex/v1/transaction-types:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactiontypes
       summary: Create transaction type [beta]
       description: >
@@ -11634,7 +11952,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactiontypes
       summary: List transaction types [beta]
       description: >
@@ -11686,7 +12004,7 @@ paths:
   /apex/v1/transaction-types/{transactionTypeId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactiontypes
       summary: Get transaction type [beta]
       description: >
@@ -11738,7 +12056,7 @@ paths:
           $ref: '#/components/responses/TransactionsCoreAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactiontypes
       summary: Update transaction type [beta]
       description: >
@@ -11814,7 +12132,7 @@ paths:
   /apex/v1/transaction-flows:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactionflows
       summary: Create transaction flow [beta]
       description: >
@@ -11933,7 +12251,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactionflows
       summary: List transaction flows [beta]
       description: >
@@ -11976,7 +12294,7 @@ paths:
   /apex/v1/transaction-flows/{externalTransactionFlowId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactionflows
       summary: Get transaction flow [beta]
       description: >
@@ -12017,7 +12335,7 @@ paths:
           $ref: '#/components/responses/TransactionsCoreAPITimeout'
     put:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: transactionflows
       summary: Update transaction flow [beta]
       description: >
@@ -12099,7 +12417,7 @@ paths:
   /apex/v1/fee-models:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Create fee model [beta]
       description: >
@@ -12228,7 +12546,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: List fee models [beta]
       description: >
@@ -12273,7 +12591,7 @@ paths:
   /apex/v1/fee-models/{externalFeeModelId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Get fee model [beta]
       description: >
@@ -12311,7 +12629,7 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     put:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Update fee model [beta]
       description: >
@@ -12380,7 +12698,7 @@ paths:
   /apex/v1/programs/{externalProgramId}/fee-models/attachment:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Get program fee model attachment [beta]
       description: >
@@ -12421,7 +12739,7 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     put:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Replace program fee model attachment [beta]
       description: >
@@ -12490,7 +12808,7 @@ paths:
           $ref: '#/components/responses/RatesConfigAPITimeout'
     delete:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: feemodels
       summary: Delete program fee model attachment [beta]
       description: >
@@ -12527,7 +12845,7 @@ paths:
   /apex/v1/hierarchies:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: hierarchies
       summary: Create hierarchy [beta]
       description: >
@@ -12665,7 +12983,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: hierarchies
       summary: List hierarchies [beta]
       description: >
@@ -12713,7 +13031,7 @@ paths:
   /apex/v1/hierarchies/{externalHierarchyId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: hierarchies
       summary: Get hierarchy [beta]
       description: >
@@ -12750,7 +13068,7 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: hierarchies
       summary: Update hierarchy [beta]
       description: >
@@ -12811,7 +13129,7 @@ paths:
   /apex/v1/divisions:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: divisions
       summary: Create division [beta]
       description: >
@@ -12937,7 +13255,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: divisions
       summary: List divisions [beta]
       description: >
@@ -12987,7 +13305,7 @@ paths:
   /apex/v1/divisions/{divisionCode}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: divisions
       summary: Get division [beta]
       description: >
@@ -13029,7 +13347,7 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: divisions
       summary: Update division [beta]
       description: >
@@ -13113,7 +13431,7 @@ paths:
   /apex/v1/programs/{externalProgramId}/balance-history-configuration:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Create program balance history configuration [beta]
       description: >
@@ -13230,7 +13548,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Get program balance history configuration [beta]
       description: >
@@ -13271,7 +13589,7 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Update program balance history configuration [beta]
       description: >
@@ -13337,7 +13655,7 @@ paths:
   /apex/v1/divisions/{divisionCode}/balance-history-configuration:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Create division balance history configuration [beta]
       description: >
@@ -13454,7 +13772,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Get division balance history configuration [beta]
       description: >
@@ -13495,7 +13813,7 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: balancehistory
       summary: Update division balance history configuration [beta]
       description: >
@@ -13560,7 +13878,7 @@ paths:
   /apex/v1/interest-plans:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: interestplans
       summary: Create interest plan [beta]
       description: >
@@ -13698,7 +14016,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: interestplans
       summary: List interest plans [beta]
       description: >
@@ -13738,7 +14056,7 @@ paths:
   /apex/v1/interest-plans/{externalInterestPlanId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: interestplans
       summary: Get interest plan [beta]
       description: >
@@ -13786,7 +14104,7 @@ paths:
           $ref: '#/components/responses/InterestPlanAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: interestplans
       summary: Update interest plan [beta]
       description: >
@@ -13891,7 +14209,7 @@ paths:
   /apex/v1/programs/{externalProgramId}/interest-accrual-time:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: interestaccrual
       summary: Create program interest accrual time [beta]
       description: >
@@ -14023,7 +14341,7 @@ paths:
   /apex/v1/dormancy-configs:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: dormancyconfigs
       summary: Create dormancy configuration [beta]
       description: >
@@ -14172,7 +14490,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: dormancyconfigs
       summary: List dormancy configurations [beta]
       description: >
@@ -14220,7 +14538,7 @@ paths:
   /apex/v1/dormancy-configs/{externalDormancyConfigId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: dormancyconfigs
       summary: Get dormancy configuration [beta]
       description: >
@@ -14265,7 +14583,7 @@ paths:
           $ref: '#/components/responses/CorporateAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: dormancyconfigs
       summary: Update dormancy configuration [beta]
       description: >
@@ -14346,7 +14664,7 @@ paths:
   /apex/v1/account/dormancy:
     get:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: dormancyconfigs
       summary: Get account dormancy [beta]
       description: >
@@ -14401,14 +14719,15 @@ paths:
   /apex/v1/deposit-products:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: depositproducts
       summary: Create deposit product [beta]
       description: >
-        Create a deposit product with a client-defined `external_product_id`.
-        The `external_product_id` must be unique within the organization and
-        cannot be changed after the deposit product is created. The platform
-        generates the `product_id`, and responses return both IDs.
+        Create a deposit product with a client-defined
+        `external_deposit_product_id`. The `external_deposit_product_id` must be
+        unique within the organization and cannot be changed after the deposit
+        product is created. The platform generates the `product_id`, and
+        responses return both IDs.
 
 
         This endpoint generates a [Deposit product
@@ -14427,9 +14746,9 @@ paths:
         Notes:
 
 
-        * Creating with an `external_product_id` that's already in use creates
-        nothing: the endpoint returns the response of the first creation with
-        `200`, regardless of the body. Use [Get deposit
+        * Creating with an `external_deposit_product_id` that's already in use
+        creates nothing: the endpoint returns the response of the first creation
+        with `200`, regardless of the body. Use [Get deposit
         product](ref:apex-v1-get-deposit-product) to read the deposit product's
         current state.
 
@@ -14450,7 +14769,7 @@ paths:
               fixedTerm:
                 summary: Create a fixed-term deposit product
                 value:
-                  external_product_id: PSM-DEPOSIT-PRODUCT-01
+                  external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                   external_interest_plan_id: PSM-INTEREST-PLAN-01
                   name: 12-month CD
                   term_type: FIXED
@@ -14486,8 +14805,9 @@ paths:
       responses:
         '200':
           description: >-
-            Deposit product already created with this `external_product_id`.
-            Returns the response of the first creation, regardless of the body.
+            Deposit product already created with this
+            `external_deposit_product_id`. Returns the response of the first
+            creation, regardless of the body.
           content:
             application/json:
               schema:
@@ -14503,7 +14823,7 @@ paths:
                   summary: Successful response
                   value:
                     product_id: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c
-                    external_product_id: PSM-DEPOSIT-PRODUCT-01
+                    external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                     interest_plan_id: 07d84f79-3027-47bd-b628-65528ccc8fb2
                     external_interest_plan_id: PSM-INTEREST-PLAN-01
                     name: 12-month CD
@@ -14575,7 +14895,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: depositproducts
       summary: List deposit products [beta]
       description: >
@@ -14589,17 +14909,18 @@ paths:
         `last_id`.
 
 
-        Filter by `external_product_id` to get a one-item list, or an empty list
-        if no deposit product has this external product ID. With this filter,
-        `name`, `after_id`, `per_page`, `order_by` and `order` are ignored.
+        Filter by `external_deposit_product_id` to get a one-item list, or an
+        empty list if no deposit product has this external deposit product ID.
+        With this filter, `name`, `after_id`, `per_page`, `order_by` and `order`
+        are ignored.
 
 
         Deposit products created outside of the bank link workflow are listed
-        without `external_product_id`, and those whose interest plan was created
-        outside of it without `external_interest_plan_id`.
+        without `external_deposit_product_id`, and those whose interest plan was
+        created outside of it without `external_interest_plan_id`.
       operationId: apex-v1-list-deposit-products
       parameters:
-        - $ref: '#/components/parameters/externalProductIdQuery'
+        - $ref: '#/components/parameters/externalDepositProductIdQuery'
         - $ref: '#/components/parameters/depositProductStatusQuery'
         - $ref: '#/components/parameters/depositProductNameQuery'
         - $ref: '#/components/parameters/depositProductsBeginDateQuery'
@@ -14627,19 +14948,19 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPIInternalError'
         '504':
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
-  /apex/v1/deposit-products/{externalProductId}:
+  /apex/v1/deposit-products/{externalDepositProductId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: depositproducts
       summary: Get deposit product [beta]
       description: >
-        Get a deposit product identified by an external product ID. Returns
-        `404` with the code `WAPX0001` if no deposit product has this external
-        product ID.
+        Get a deposit product identified by an external deposit product ID.
+        Returns `404` with the code `WAPX0001` if no deposit product has this
+        external deposit product ID.
       operationId: apex-v1-get-deposit-product
       parameters:
-        - $ref: '#/components/parameters/externalProductIdPath'
+        - $ref: '#/components/parameters/externalDepositProductIdPath'
       responses:
         '200':
           description: OK
@@ -14648,8 +14969,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/DepositProduct'
         '400':
-          description: |
-            * `WAPX0000`: the external product ID in the path breaks the spec
+          description: >
+            * `WAPX0000`: the external deposit product ID in the path breaks the
+            spec
+
             * `WAPX0501`: the service rejected the request
           content:
             application/json:
@@ -14657,8 +14980,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: >
-            * `WAPX0001`: no deposit product has the external product ID in the
-            path
+            * `WAPX0001`: no deposit product has the external deposit product ID
+            in the path
 
             * `WAPX0503`: the service didn't find a resource
           content:
@@ -14671,17 +14994,17 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: depositproducts
       summary: Update deposit product [beta]
       description: >
-        Update a deposit product identified by an external product ID. Only the
-        fields sent change, and the response is the deposit product after the
-        update. You can update only `status`, `reason`, `min_amount`, `notices`
-        and `accrue_during_grace_period`, and must send at least one of
-        `status`, `min_amount`, `notices` and `accrue_during_grace_period`.
-        Passing any other field, including `product_id`, `external_product_id`
-        or `name`, returns `400`.
+        Update a deposit product identified by an external deposit product ID.
+        Only the fields sent change, and the response is the deposit product
+        after the update. You can update only `status`, `reason`, `min_amount`,
+        `notices` and `accrue_during_grace_period`, and must send at least one
+        of `status`, `min_amount`, `notices` and `accrue_during_grace_period`.
+        Passing any other field, including `product_id`,
+        `external_deposit_product_id` or `name`, returns `400`.
 
 
         This endpoint generates a [Deposit product
@@ -14703,7 +15026,7 @@ paths:
         * Sending the same update again succeeds.
       operationId: apex-v1-update-deposit-product
       parameters:
-        - $ref: '#/components/parameters/externalProductIdPath'
+        - $ref: '#/components/parameters/externalDepositProductIdPath'
       requestBody:
         required: true
         content:
@@ -14738,8 +15061,8 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: >
-            * `WAPX0001`: no deposit product has the external product ID in the
-            path
+            * `WAPX0001`: no deposit product has the external deposit product ID
+            in the path
 
             * `WAPX0503`: the service didn't find a resource
           content:
@@ -14753,7 +15076,7 @@ paths:
   /apex/v1/accounting-scripts:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: Create accounting script [beta]
       description: >
@@ -14940,7 +15263,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: List accounting scripts [beta]
       description: >
@@ -14987,7 +15310,7 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: Update accounting scripts [beta]
       description: >
@@ -15086,7 +15409,7 @@ paths:
   /apex/v1/accounting-scripts/{externalAccountingScriptId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: Get accounting script [beta]
       description: >
@@ -15134,7 +15457,7 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: Update accounting script [beta]
       description: >
@@ -15238,7 +15561,7 @@ paths:
   /apex/v1/accounting-scripts/{externalAccountingScriptId}/deactivation:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingscripts
       summary: Deactivate accounting script [beta]
       description: >
@@ -15469,7 +15792,7 @@ paths:
   /apex/v1/accounting-event-types:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingeventtypes
       summary: List accounting event types [beta]
       description: >
@@ -15518,7 +15841,7 @@ paths:
   /apex/v1/accounting-event-types/{eventTypeId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingeventtypes
       summary: Get accounting event type [beta]
       description: >
@@ -15564,7 +15887,7 @@ paths:
   /apex/v1/accounting-entry-types:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingentrytypes
       summary: Create accounting entry type [beta]
       description: >
@@ -15660,7 +15983,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingentrytypes
       summary: List accounting entry types [beta]
       description: >
@@ -15695,7 +16018,7 @@ paths:
   /apex/v1/accounting-entry-types/{entryTypeId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingentrytypes
       summary: Get accounting entry type [beta]
       description: >
@@ -15735,7 +16058,7 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingentrytypes
       summary: Update accounting entry type [beta]
       description: >
@@ -15797,7 +16120,7 @@ paths:
   /apex/v1/accounting-entry-types/{entryTypeId}/deactivation:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingentrytypes
       summary: Deactivate accounting entry type [beta]
       description: >
@@ -15865,7 +16188,7 @@ paths:
   /apex/v1/accounting-accounts:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingaccounts
       summary: Create accounting account [beta]
       description: >
@@ -15979,7 +16302,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingaccounts
       summary: List accounting accounts [beta]
       description: >
@@ -16027,7 +16350,7 @@ paths:
   /apex/v1/accounting-accounts/{externalAccountingAccountId}:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingaccounts
       summary: Get accounting account [beta]
       description: >
@@ -16069,7 +16392,7 @@ paths:
           $ref: '#/components/responses/AccountingAPITimeout'
     patch:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingaccounts
       summary: Update accounting account [beta]
       description: >
@@ -16133,7 +16456,7 @@ paths:
   /apex/v1/accounting-accounts/{externalAccountingAccountId}/deactivation:
     post:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: accountingaccounts
       summary: Deactivate accounting account [beta]
       description: >
@@ -16192,7 +16515,7 @@ paths:
   /apex/v1/account/deposits/attachment:
     post:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/deposit
       summary: Attach deposit to account [beta]
       description: >
@@ -16205,7 +16528,7 @@ paths:
         Notes:
 
 
-        * Send the deposit product by its `external_product_id`, and an
+        * Send the deposit product by its `external_deposit_product_id`, and an
         `INTERNAL` payout account by its `external_account_id`. The response
         returns each external ID with its Pismo ID.
 
@@ -16231,7 +16554,7 @@ paths:
               internalPayoutAccount:
                 summary: Attach with a term and an internal payout account
                 value:
-                  external_product_id: PSM-DEPOSIT-PRODUCT-01
+                  external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                   effective_date: '2025-12-01'
                   deposit_configs:
                     maturity_period:
@@ -16254,7 +16577,7 @@ paths:
               externalPayoutAccount:
                 summary: Attach with a maturity date and an external payout account
                 value:
-                  external_product_id: PSM-DEPOSIT-PRODUCT-01
+                  external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                   deposit_configs:
                     maturity_period:
                       calendar_maturity_date: '2027-06-15'
@@ -16266,7 +16589,7 @@ paths:
               productDefaults:
                 summary: Attach with the deposit product's defaults
                 value:
-                  external_product_id: PSM-DEPOSIT-PRODUCT-01
+                  external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
       responses:
         '201':
           description: Deposit attached successfully
@@ -16281,7 +16604,7 @@ paths:
                     account_id: 102778
                     external_account_id: account-xyz-987
                     product_id: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c
-                    external_product_id: PSM-DEPOSIT-PRODUCT-01
+                    external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                     effective_date: '2025-12-01'
                     deposit_configs:
                       maturity_period:
@@ -16302,7 +16625,8 @@ paths:
 
             * `WAPX0001`: no account has the external account ID in
             `deposit_configs.payout_account.external_account_id`, or no deposit
-            product has the external product ID in `external_product_id`
+            product has the external deposit product ID in
+            `external_deposit_product_id`
 
             * `WAPX0501`: the service rejected the request
 
@@ -16366,7 +16690,7 @@ paths:
   /apex/v1/account/deposits:
     post:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/lifecycle
       summary: Open deposit account [beta]
       description: >
@@ -16416,7 +16740,7 @@ paths:
                       document_number: '12345678900'
                       name: John Doe
                   deposit_attachment:
-                    external_product_id: PSM-DEPOSIT-PRODUCT-01
+                    external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                     deposit_configs:
                       maturity_period:
                         unit: MONTHS
@@ -16428,7 +16752,7 @@ paths:
                 summary: Attach deposit to existing account
                 value:
                   deposit_attachment:
-                    external_product_id: PSM-DEPOSIT-PRODUCT-01
+                    external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                     deposit_configs:
                       maturity_period:
                         calendar_maturity_date: '2027-06-15'
@@ -16447,7 +16771,7 @@ paths:
                     account_creation_datetime: '2026-06-24T14:49:36Z'
                     external_account_id: ext-acct-001
                     product_id: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c
-                    external_product_id: PSM-DEPOSIT-PRODUCT-01
+                    external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                     deposit_configs:
                       maturity_period:
                         unit: MONTHS
@@ -16483,7 +16807,8 @@ paths:
             `deposit_attachment.deposit_configs.payout_account.external_account_id`,
             or no program has the external program ID in
             `account_creation.external_program_id`, or no deposit product has
-            the external product ID in `deposit_attachment.external_product_id`
+            the external deposit product ID in
+            `deposit_attachment.external_deposit_product_id`
 
             * `WAPX0501`: the service rejected the request
 
@@ -16576,7 +16901,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/deposit
       summary: Update deposit account attachment [beta]
       description: >
@@ -16790,10 +17115,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /apex/v1/account/close:
+    post:
+      tags:
+        - Account operations
+      x-go-package: account/lifecycle
+      summary: Close account [beta]
+      description: >
+        Close the transaction banking account in the `x-external-account-id`
+        header and all of its children. The account's `book_balance`,
+        `ledger_balance`, `uncleared_checks_balance` and `earmarked_balance`
+        must be zero, and it can't have active scheduled payments. This endpoint
+        generates an [Account status
+        changed](https://developers.pismo.io/events/docs/account-status-change-2)
+        event.
+
+
+        Payment operations update the balances asynchronously, so a close sent
+        right after a payment can fail because of a balance that isn't zero yet.
+        Check the balances with [Get account
+        balance](ref:apex-v1-get-account-balance), and send the request again
+        after a short delay.
+
+
+        Closing an account that's already closed fails with `400` and the code
+        `WAPX0601`, because the account is in a final status. An account that
+        doesn't exist also fails with `400` and the code `WAPX0601`, not `404`.
+        Use [Get transaction banking account
+        information](ref:apex-v1-get-account-info) to read the account's current
+        status.
+      operationId: apex-v1-close-account
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      responses:
+        '204':
+          description: Account closed
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an account that
+            doesn't exist, that's already closed or in a final status, that has
+            a balance that isn't zero, an earmark or active scheduled payments,
+            or whose balances are still being created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >
+            * `WAPX0600`: the service couldn't process the request, like when
+            the account hasn't completed onboarding, so it can't be closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
   /apex/v1/account/force-close:
     post:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: account/lifecycle
       summary: Force close account [beta]
       description: >
@@ -16827,10 +17211,81 @@ paths:
           $ref: '#/components/responses/CorporateAPIInternalError'
         '504':
           $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/status:
+    patch:
+      tags:
+        - Account operations
+      x-go-package: account/update
+      summary: Update account status [beta]
+      description: >
+        Update the status of the transaction banking account in the
+        `x-external-account-id` header. Provide `status`, `reason_external_id`,
+        or both. Set `update_children` to update the statuses of the account's
+        children too. `status` can't be a final status or a status in the
+        account's dormancy configuration, and the account can't be in a final
+        status: use [Roll back account
+        status](ref:apex-v1-rollback-account-status) to take it out of one. An
+        account that doesn't exist fails with `400` and the code `WAPX0601`, not
+        `404`. This endpoint generates an [Account status
+        changed](https://developers.pismo.io/events/docs/account-status-change-2)
+        event.
+      operationId: apex-v1-update-account-status
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountStatusRequest'
+            examples:
+              blockAccount:
+                summary: Block the account
+                value:
+                  status: BLOCKED
+              reverseBlock:
+                summary: Reverse the block
+                value:
+                  status: NORMAL
+      responses:
+        '204':
+          description: Account status updated
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an account that
+            doesn't exist, a request without `status` and `reason_external_id`,
+            a final `status`, a `status` in the account's dormancy
+            configuration, or an account in a final status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0603`: the service didn't find the `status` or the
+            `reason_external_id`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >
+            * `WAPX0600`: the service couldn't process the request, like when an
+            operation block on the account stops the status change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
   /apex/v1/account/status/rollback:
     post:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: account/update
       summary: Roll back account status [beta]
       description: >
@@ -16844,7 +17299,9 @@ paths:
 
 
         A rollback that's sent again fails with `400` and the code `WAPX0601`,
-        because the account isn't in a final status any more.
+        because the account isn't in a final status any more. Use [Get
+        transaction banking account information](ref:apex-v1-get-account-info)
+        to read the account's current status.
       operationId: apex-v1-rollback-account-status
       parameters:
         - $ref: '#/components/parameters/externalAccountIdHeader'
@@ -16896,7 +17353,7 @@ paths:
   /apex/v1/account/owner:
     put:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/update
       summary: Replace account owner [beta]
       description: >
@@ -16964,13 +17421,14 @@ paths:
   /apex/v1/account-status-reasons:
     get:
       tags:
-        - System Configuration
+        - System configuration
       x-go-package: account/information
       summary: List account status reasons [beta]
       description: >
         List the organization's account status reasons. A status reason's
-        `reason_external_id` is the value that [Roll back account
-        status](ref:apex-v1-rollback-account-status) takes as
+        `reason_external_id` is the value that [Update account
+        status](ref:apex-v1-update-account-status) and [Roll back account
+        status](ref:apex-v1-rollback-account-status) take as
         `reason_external_id`. Only `ACTIVE` status reasons are listed, unless
         `state` is sent.
 
@@ -17012,7 +17470,7 @@ paths:
   /apex/v1/account/products/attachment:
     get:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: inquiry/configuration
       summary: Get account attachment [beta]
       description: >
@@ -17149,7 +17607,7 @@ paths:
   /apex/v1/account/fee-models/attachment:
     get:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: inquiry/configuration
       summary: Get account fee model [beta]
       description: >
@@ -17241,7 +17699,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     put:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/configuration
       summary: Replace account fee model attachment [beta]
       description: >
@@ -17362,7 +17820,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/configuration
       summary: Delete account fee model attachment [beta]
       description: >
@@ -17442,7 +17900,7 @@ paths:
   /apex/v1/account/interest:
     get:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: inquiry/usage
       summary: Get account interest [beta]
       description: >
@@ -17568,7 +18026,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     patch:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/configuration
       summary: Update account interest [beta]
       description: >
@@ -17745,7 +18203,7 @@ paths:
   /apex/v1/account/deposits/cycle-snapshot:
     get:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: inquiry/usage
       summary: Get cycle snapshot for deposit account [beta]
       description: >
@@ -17843,7 +18301,7 @@ paths:
   /apex/v1/account/average-balance:
     post:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: inquiry/simulation
       summary: Calculate average balance [beta]
       description: >
@@ -17960,7 +18418,7 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
     get:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: inquiry/usage
       summary: Get average balance [beta]
       description: >
@@ -18038,7 +18496,7 @@ paths:
   /apex/v1/account/balance:
     get:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: inquiry/usage
       summary: Get account balance [beta]
       description: >
@@ -18076,7 +18534,7 @@ paths:
   /apex/v1/account/balance/history:
     get:
       tags:
-        - Account Operations
+        - Account operations
       x-go-package: inquiry/usage
       summary: Get account balance history [beta]
       description: >
@@ -18129,7 +18587,7 @@ paths:
   /apex/v1/account/deposits/payout-account:
     patch:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/deposit
       summary: Update payout account for deposit account [beta]
       description: >
@@ -18288,13 +18746,13 @@ paths:
   /apex/v1/account/deposits/detachment:
     post:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/deposit
       summary: Detach deposit from account [beta]
       description: >
-        Detach a time deposit product, identified by its `external_product_id`,
-        from the account identified by the `x-external-account-id` header. This
-        endpoint generates an [Account
+        Detach a time deposit product, identified by its
+        `external_deposit_product_id`, from the account identified by the
+        `x-external-account-id` header. This endpoint generates an [Account
         detached](https://developers.pismo.io/events/docs/deposit-product-account-detach-1)
         event.
 
@@ -18322,7 +18780,7 @@ paths:
               detach:
                 summary: Detach a deposit product
                 value:
-                  external_product_id: PSM-DEPOSIT-PRODUCT-01
+                  external_deposit_product_id: PSM-DEPOSIT-PRODUCT-01
                   metadata:
                     key: value
       responses:
@@ -18332,8 +18790,8 @@ paths:
           description: >
             * `WAPX0000`: the request breaks the spec
 
-            * `WAPX0001`: no deposit product has the external product ID in
-            `external_product_id`
+            * `WAPX0001`: no deposit product has the external deposit product ID
+            in `external_deposit_product_id`
 
             * `WAPX0501`: the service rejected the request
           content:
@@ -18360,10 +18818,115 @@ paths:
           $ref: '#/components/responses/InterestBearingAccountAPIInternalError'
         '504':
           $ref: '#/components/responses/InterestBearingAccountAPITimeout'
+  /apex/v1/account/deposits/penalty-simulation:
+    post:
+      tags:
+        - Account operations
+      x-go-package: inquiry/simulation
+      summary: Simulate penalty [beta]
+      description: >
+        Simulate the penalties of a withdrawal made today from the deposit
+        account in the `x-external-account-id` header, without changing any
+        data. Use it to preview the penalties before making the withdrawal.
+
+
+        The simulation evaluates the penalty rules of the account's deposit
+        product, with the account's overrides:
+
+
+        - Early withdrawal after opening
+
+
+        - Grace period
+
+
+        - Tiered interest forfeiture
+
+
+        - Withdrawal fee
+
+
+        - Subsequent withdrawal
+
+
+        Notes:
+
+
+        * The date in `withdrawal_datetime` must be today in UTC. A past or
+        future date fails with `422` and the code `WAPX0505`.
+
+        * Without `withdrawal_amount`, the whole account balance is simulated:
+        the book balance for a `DEPOSIT_BASIS` product, or the balance in the
+        product's `balance_type` for a `BALANCE_BASIS` product. A
+        `withdrawal_amount` can't be more than that balance.
+
+        * Inside the cool-off period, or when the account's penalty record is
+        inactive, `penalty_amount` is `0`, `net_amount` equals `gross_amount`,
+        and `penalty_rule_applied`, `penalty_breakdown` and
+        `currency_alphabetic_code` are omitted.
+
+        * Until the account's first capitalization, `gross_amount` is the
+        account balance.
+      operationId: apex-v1-simulate-penalty
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PenaltySimulationRequest'
+      responses:
+        '200':
+          description: Simulation completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PenaltySimulationResponse'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0501`: the service rejected the request, like a
+            `withdrawal_amount` above the account balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: |
+            * `WAPX0502`: the service refused the request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0503`: the service didn't find the account in the
+            `x-external-account-id` header, or a resource the simulation needs,
+            like the account's deposit product attachment or its interest plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >
+            * `WAPX0505`: the service can't simulate the withdrawal, like a
+            `withdrawal_datetime` that isn't today in UTC, a product that isn't
+            a deposit product or has no penalty configured, or an interest rate
+            the penalty needs that isn't configured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InterestBearingAccountAPIInternalError'
+        '504':
+          $ref: '#/components/responses/InterestBearingAccountAPITimeout'
   /apex/v1/account:
     post:
       tags:
-        - Account Configuration
+        - Account configuration
       x-go-package: account/lifecycle
       summary: Create transaction banking account [beta]
       description: >
@@ -18396,7 +18959,9 @@ paths:
 
         * If an account with this external account ID already exists, the
         request fails with `409` and the code `WAPX0604`. This includes retrying
-        a request that already succeeded or timed out.
+        a request that already succeeded or timed out: use [Get transaction
+        banking account information](ref:apex-v1-get-account-info) to read the
+        account created.
 
         * For up to 5 minutes after the platform failed (`EAPX0600`) or didn't
         confirm the creation (`EAPX0601` or `EAPX0602`), a retry can also fail
@@ -18537,6 +19102,1948 @@ paths:
 
             * `EAPX0801`: the service took too long to respond when finding the
             parent account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      tags:
+        - Account configuration
+      x-go-package: account/update
+      summary: Update transaction banking account [beta]
+      description: >
+        Update the division, the program or the custom fields of the transaction
+        banking account in the `x-external-account-id` header. Send at least one
+        of `division_code`, `external_program_id` and `applicant.custom_fields`.
+        The new program must be bound to the division, and have the same type
+        and currency as the account's current program. An account that doesn't
+        exist fails with `400` and the code `WAPX0601`, not `404`. This endpoint
+        generates a [Corporate account
+        updated](https://developers.pismo.io/events/docs/corporate-corporate-account-change-1)
+        event and an [Account status
+        changed](https://developers.pismo.io/events/docs/account-status-change-2)
+        event.
+      operationId: apex-v1-update-account
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountRequest'
+            examples:
+              updateAccount:
+                summary: Update the division, the program and the custom fields
+                value:
+                  applicant:
+                    custom_fields:
+                      cost_center: CC-002
+                  division_code: PSM-DIVISION-02
+                  external_program_id: PSM-PROGRAM-02
+      responses:
+        '204':
+          description: Account updated
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0001`: no program has the external program ID in
+            `external_program_id`
+
+            * `WAPX0601`: the service rejected the request, like an account that
+            doesn't exist, a program not bound to the division, a program with
+            another type or currency than the account's current program, or
+            `custom_fields` that don't match the division's schema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0603`: the service didn't find the division in
+            `division_code`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account-info:
+    get:
+      tags:
+        - Account configuration
+      x-go-package: account/information
+      summary: Get transaction banking account information [beta]
+      description: >
+        Get the information of the transaction banking account in the
+        `x-external-account-id` header, including its division, program, status
+        and balances. The account's `document_number` is PII. An account that
+        doesn't exist fails with `400` and the code `WAPX0601`, not `404`.
+
+
+        Every Pismo ID comes with its external ID: `program_id` with
+        `external_program_id`, `parent_account_id` with
+        `external_parent_account_id`, and `children_ids` with
+        `external_children_ids`. `external_program_id` is omitted for programs
+        created outside of the bank link workflow, and the parent's and the
+        children's external account IDs for accounts that have none.
+      operationId: apex-v1-get-account-info
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountInfo'
+              examples:
+                success:
+                  summary: Account information
+                  value:
+                    account_creation_datetime: '2026-07-14T14:58:33Z'
+                    account_id: 184034550
+                    division_code: PSM-DIVISION-01
+                    division_id: 6f8a456a-8b1a-4022-a2f8-7612595330b5
+                    external_account_id: PSM-ACCOUNT-01
+                    future_dated_credits_balance: 0
+                    future_dated_debits_balance: 0
+                    program_id: 12345
+                    available_balance: 0
+                    book_balance: 0
+                    children_ids:
+                      - 184034551
+                    currency_alphabetic_code: USD
+                    currency_numeric_code: '840'
+                    document_number: '1879063'
+                    earmarked_balance: 0
+                    external_children_ids:
+                      - PSM-ACCOUNT-02
+                    external_parent_account_id: PSM-ACCOUNT-00
+                    external_program_id: PSM-PROGRAM-01
+                    ledger_balance: 0
+                    overdraft_limit: 0
+                    parent_account_id: 184034549
+                    reason_external_id: DEBIT_ONLY
+                    remunerative_interest_accrued: 1.23
+                    restricted_funds: 0
+                    status: DORMANT
+                    status_reason_description: Debit Only
+                    status_reason_id: 1421
+                    uncleared_checks_balance: 0
+                    uncleared_funds: 0
+                    value_dated_balance: 0
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an account that
+            doesn't exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0603`: the service didn't find the account's division or
+            balances
+
+            * `WAPX0801`: the service didn't find the parent account or a child
+            account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: >
+            * `EAPX0000`: Bank link internal error
+
+            * `EAPX0001`: the service couldn't be reached when reading the
+            parent account or a child account
+
+            * `EAPX0600`: the service couldn't be reached, or returned an
+            unexpected response
+
+            * `EAPX0800`: the service returned an unexpected response when
+            reading the parent account or a child account
+
+
+            Any other status the service answers keeps its status, with the code
+            of its slot: `WAPX0601` for a `400`, `WAPX0602` for a `401` or
+            `403`, `WAPX0603` for a `404`, `WAPX0604` for a `409`, `WAPX0605`
+            for a `429`, `WAPX0606` for a `416`, `EAPX0603` for a `502` and
+            `EAPX0604` for a `503`. Any other `4xx` is `WAPX0600`, and any other
+            `5xx` `EAPX0600`. When reading the parent account or a child
+            account, any other status is `WAPX0800` for a `4xx` and `EAPX0800`
+            for a `5xx`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: >
+            * `EAPX0601`: the service took too long to respond
+
+            * `EAPX0801`: the service took too long to respond when reading the
+            parent account or a child account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /apex/v1/account/payments:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/payments
+      summary: Create account payment [beta]
+      description: >
+        Post a payment by the transaction banking account in the
+        `x-external-account-id` header: a debit to it, a credit to it, or a
+        transfer from it to another account.
+
+
+        * Debit: send only `debit`.
+
+        * Credit: send only `credit`, without `credit.external_account_id`.
+
+        * Transfer: send `debit` and `credit`, with the destination account's
+        external account ID in `credit.external_account_id`. The account in the
+        header is always the debit account of a transfer.
+
+
+        Each payment generates [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1),
+        [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1),
+        [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+        and [Accounting entry
+        created](https://developers.pismo.io/events/docs/accounting-entry-creation-1)
+        events, and a [Flex control
+        evaluated](https://developers.pismo.io/events/docs/rules-evaluation-requested-1)
+        event when flex controls are configured.
+
+
+        Notes:
+
+
+        * `tracking_id` identifies the payment: [Confirm account
+        payment](ref:apex-v1-confirm-account-payment) and [Cancel account
+        payment](ref:apex-v1-cancel-account-payment) take it in the path. It's
+        unique in the organization and can't be reused, so a request with a
+        `tracking_id` that's already in use posts nothing and fails with `409`
+        and the code `WAPX0603`. Payments have no external ID, so Apex doesn't
+        return the response of the first request.
+
+        * If the Pismo platform doesn't confirm the payment in time, the request
+        fails with `504` and the code `EAPX0602`, and the payment may have been
+        posted. Retry with the same body. A `409` with the code `WAPX0603` on
+        the retry doesn't confirm that the first request posted the payment:
+        it's also the code for a `tracking_id` in use by another account or
+        payment, and for an earmark changed by another request at the same time.
+
+        * While another request with the same `tracking_id` is in progress, the
+        request fails with `423` and the code `WAPX0606`. Retry it later.
+
+        * `soft_descriptor` and `metadata` go either at the top level or in the
+        legs, not both, and `force_post` can't be sent with `validation_rules`.
+      operationId: apex-v1-create-account-payment
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountPaymentRequest'
+            examples:
+              debit:
+                summary: Debit the account in the header
+                value:
+                  debit:
+                    processing_code: PC0002
+                  amount:
+                    currency_alphabetic_code: USD
+                    value: 100
+                  soft_descriptor: Debit operation
+                  channel: GCE
+                  tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+              credit:
+                summary: Credit the account in the header
+                value:
+                  credit:
+                    processing_code: PC0001
+                  amount:
+                    currency_alphabetic_code: USD
+                    value: 100
+                  soft_descriptor: Credit operation
+                  tracking_id: 5d7c1a52-8a3f-4c0e-9b1e-2f6f0f4a7c11
+              transfer:
+                summary: Transfer from the account in the header to another account
+                value:
+                  debit:
+                    processing_code: PC0002
+                    soft_descriptor: Transfer - Debit leg
+                    metadata:
+                      invoice: 892
+                  credit:
+                    external_account_id: ext-acct-002
+                    processing_code: PC0001
+                    soft_descriptor: Transfer - Credit leg
+                    metadata:
+                      invoice: 298
+                  amount:
+                    currency_alphabetic_code: USD
+                    value: 100
+                  tracking_id: 9b2e4f60-3c1d-4a8b-8e7f-6a5d4c3b2a19
+              earmarkDebit:
+                summary: Debit the account in the header from an earmark's balance
+                value:
+                  debit:
+                    processing_code: PC0003
+                    earmark_id: 632b378a-2248-11ee-be56-0242ac120002
+                  amount:
+                    currency_alphabetic_code: USD
+                    value: 100
+                  soft_descriptor: Debit operation from earmark balance
+                  tracking_id: c3a1e8d2-7b4f-4e6a-9d0c-1f2e3d4c5b6a
+      responses:
+        '201':
+          description: Payment posted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                    event_datetime: '2026-12-03T12:01:24Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec, like
+            `credit.external_account_id` sent without `debit`, or `debit` and
+            `credit` sent without `credit.external_account_id`
+
+            * `WAPX0601`: the service rejected the payment, such as an account
+            it doesn't find or that hasn't finished onboarding, an operations
+            block, an account status or status reason that doesn't allow it,
+            insufficient funds, an invalid processing code, a currency other
+            than the account's, a closed account, a transfer to the same
+            account, a payment on a holiday or weekend, a `payment_datetime` or
+            `business_date` out of range, an earmark that isn't active or
+            doesn't have enough balance, or a payment the flex controls deny
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like the earmark
+            in `debit.earmark_id`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like a `tracking_id`
+            that's already in use, or an earmark changed by another request at
+            the same time, which you can retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service is processing another request with this
+            `tracking_id`, or another operation locked the earmark; retry later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          description: >
+            * `EAPX0602`: the creation couldn't be confirmed, so the payment may
+            have been posted: retry with the same body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /apex/v1/account/payments/{trackingId}/confirmation:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/payments
+      summary: Confirm account payment [beta]
+      description: >
+        Confirm the payment with the `tracking_id` in the path, posted by the
+        transaction banking account in the `x-external-account-id` header. Only
+        a payment the Pismo platform hasn't settled yet, like a future-dated
+        payment, can be confirmed. For a transfer, the account in the header is
+        the debit account.
+
+
+        This endpoint generates [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1),
+        [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1)
+        and [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+        events.
+
+
+        Notes:
+
+
+        * The confirmation has its own `tracking_id`, in the body, unique in the
+        organization like a payment's. A request with a `tracking_id` that's
+        already in use fails with `409` and the code `WAPX0603`. If the request
+        times out, the payment may have been confirmed: retry it with the same
+        body. A `409` with the code `WAPX0603` on the retry doesn't confirm that
+        the first request confirmed the payment, since a `tracking_id` in use by
+        another account gets it too.
+
+        * While another request with the same `tracking_id`, or for the same
+        payment, is in progress, the request fails with `423` and the code
+        `WAPX0606`. Retry it later.
+      operationId: apex-v1-confirm-account-payment
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/paymentTrackingIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAccountPaymentRequest'
+            examples:
+              confirm:
+                summary: Confirm a payment
+                value:
+                  tracking_id: 4f3e2d1c-0b9a-4876-a5b4-c3d2e1f0a9b8
+              businessDate:
+                summary: Confirm a payment on a business date
+                value:
+                  tracking_id: 4f3e2d1c-0b9a-4876-a5b4-c3d2e1f0a9b8
+                  business_date: '2026-12-03'
+      responses:
+        '201':
+          description: Payment confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSettlement'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    original_tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                    tracking_id: 4f3e2d1c-0b9a-4876-a5b4-c3d2e1f0a9b8
+                    event_datetime: '2026-12-03T12:03:40Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the confirmation, such as a
+            payment of another account or one that can't be confirmed, an
+            operations block, a transfer confirmed by its credit account, or a
+            confirmation on a holiday or weekend, before the account's creation,
+            or with a `business_date` it doesn't accept
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a payment with the
+            `tracking_id` in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like a `tracking_id` in
+            the body that's already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service is processing another request with this
+            `tracking_id`, or for this payment; retry later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/payments/{trackingId}/cancellation:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/payments
+      summary: Cancel account payment [beta]
+      description: >
+        Cancel the payment with the `tracking_id` in the path, posted by the
+        transaction banking account in the `x-external-account-id` header. For a
+        transfer, the account in the header is the debit account.
+        `cancellation_method` sets the dates on which the cancellation changes
+        the account balance: `INSTANT` (default) the current business date, or
+        `ORIGINAL_DATES` the payment's original dates.
+
+
+        This endpoint generates [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1),
+        [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1)
+        and [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+        events.
+
+
+        Notes:
+
+
+        * The cancellation has its own `tracking_id`, in the body, unique in the
+        organization like a payment's. A request with a `tracking_id` that's
+        already in use fails with `409` and the code `WAPX0603`. If the request
+        times out, the payment may have been canceled: retry it with the same
+        body. A `409` with the code `WAPX0603` on the retry doesn't confirm that
+        the first request canceled the payment, since a `tracking_id` in use by
+        another account gets it too.
+
+        * While another request with the same `tracking_id`, or for the same
+        payment, is in progress, the request fails with `423` and the code
+        `WAPX0606`. Retry it later.
+      operationId: apex-v1-cancel-account-payment
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/paymentTrackingIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAccountPaymentRequest'
+            examples:
+              instant:
+                summary: Cancel a payment on the current business date
+                value:
+                  tracking_id: 7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918
+              originalDates:
+                summary: Cancel a payment on its original dates
+                value:
+                  tracking_id: 7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918
+                  cancellation_method: ORIGINAL_DATES
+                  metadata:
+                    reason: duplicate
+      responses:
+        '201':
+          description: Payment canceled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSettlement'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    original_tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                    tracking_id: 7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918
+                    event_datetime: '2026-12-03T12:05:10Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the cancellation, such as a
+            payment of another account or one that can't be canceled, like an
+            earmark's internal operation, an operations block, a transfer
+            canceled by its credit account, an `INSTANT` cancellation of a
+            payment whose business date is after the current date, a
+            cancellation on a holiday or weekend, or one past the retroactive
+            limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a payment with the
+            `tracking_id` in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like a `tracking_id` in
+            the body that's already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service is processing another request with this
+            `tracking_id`, or for this payment; retry later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/earmarks:
+    post:
+      tags:
+        - Account operations
+      x-go-package: account/earmarks
+      summary: Create account earmark [beta]
+      description: >
+        Create an earmark on the transaction banking account in the
+        `x-external-account-id` header: `amount` of the account's funds is held
+        in reserve. With a `release_datetime`, the Pismo platform releases the
+        funds at that date and time and settles the scheduled payout. Without
+        one, the funds stay held until the earmark is canceled.
+
+
+        This endpoint generates these events:
+
+
+        * [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+
+        * [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1)
+
+        * [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+
+        * [Transaction
+        created](https://developers.pismo.io/events/docs/transaction-creation-1)
+
+        * [Earmark created, updated, or
+        canceled](https://developers.pismo.io/events/docs/corporate-earmark-1),
+        with the `CREATED` action
+
+
+        Notes:
+
+
+        * The client chooses the `earmark_id`, which identifies the earmark in
+        every Apex earmark operation. It must be unique within the organization
+        and can't be changed.
+
+        * If an earmark with this `earmark_id` already exists, or the
+        `internal_operation.tracking_id` is already in use, the request creates
+        nothing and fails with `409` and the code `WAPX0603`. Earmarks have no
+        external ID, so Apex doesn't return the response of the first request:
+        use [Get account earmark](ref:apex-v1-get-account-earmark) to read the
+        earmark.
+
+        * If the Pismo platform doesn't confirm the creation in time, the
+        request fails with `504` and the code `EAPX0602`, and the earmark may
+        have been created. Retry with the same body. A `409` with the code
+        `WAPX0603` on the retry doesn't confirm that the first request created
+        the earmark, since an `earmark_id` or `internal_operation.tracking_id`
+        in use by another earmark or account gets it too: use [Get account
+        earmark](ref:apex-v1-get-account-earmark) to check.
+      operationId: apex-v1-create-account-earmark
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountEarmarkRequest'
+            examples:
+              scheduled:
+                summary: Hold funds until a scheduled release
+                value:
+                  earmark_id: PSM-EARMARK-01
+                  amount: 50
+                  description: Rent reserve
+                  release_datetime: '2026-12-31T15:00:00Z'
+                  internal_operation:
+                    tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+              indefinite:
+                summary: Hold funds until the earmark is canceled
+                value:
+                  earmark_id: PSM-EARMARK-02
+                  amount: 120
+                  internal_operation:
+                    tracking_id: 6b1f2d4e-8c3a-4f7b-9e21-5d0c7a8b3f64
+                    business_date: '2026-12-03'
+      responses:
+        '201':
+          description: Earmark created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earmark'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    earmark_id: PSM-EARMARK-01
+                    account_id: 102778
+                    external_account_id: a4070788-bbe3-4127-8abc-12345
+                    description: Rent reserve
+                    amount: 50
+                    balance: 50
+                    release_datetime: '2026-12-31T15:00:00Z'
+                    internal_operations:
+                      - type: HOLD_FUNDS
+                        tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                        business_date: '2026-12-03'
+                        processing_code: PC0001
+                        amount: 50
+                        created_datetime: '2026-12-03T15:00:00Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the earmark, such as insufficient
+            funds, an account that's closed, blocked for operations, in an
+            invalid status or that hasn't finished onboarding, a
+            `release_datetime` in the past, an `amount` with more decimal places
+            than the account's currency, or a `business_date` outside the
+            current business day cycle, on a weekend or on a holiday
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account, like when it doesn't find the account in the
+            `x-external-account-id` header, or the account can't be debited or
+            credited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like an `earmark_id` or
+            an `internal_operation.tracking_id` that's already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service has the operation locked, like when
+            another request with the same `internal_operation.tracking_id` is in
+            progress; retry the request later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          description: >
+            * `EAPX0602`: the creation couldn't be confirmed, so the earmark may
+            have been created: retry with the same body, or use [Get account
+            earmark](ref:apex-v1-get-account-earmark) to check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Account operations
+      x-go-package: account/earmarks
+      summary: List account earmarks [beta]
+      description: >
+        List the earmarks of the transaction banking account in the
+        `x-external-account-id` header, including the canceled and the executed
+        ones. Filter them by `balance` with `balance_gt`, `balance_ge`,
+        `balance_lt` and `balance_le`.
+
+
+        Results are paginated with a cursor: pass the previous page's
+        `pagination.cursor` as `cursor`. The last page has no
+        `pagination.cursor`. An account without earmarks, or without earmarks
+        that match the filters, returns `200` with an empty `items`.
+      operationId: apex-v1-list-account-earmarks
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/earmarkBalanceGtQuery'
+        - $ref: '#/components/parameters/earmarkBalanceGeQuery'
+        - $ref: '#/components/parameters/earmarkBalanceLtQuery'
+        - $ref: '#/components/parameters/earmarkBalanceLeQuery'
+        - $ref: '#/components/parameters/earmarksLimitQuery'
+        - $ref: '#/components/parameters/corporateCursorQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarmarkPage'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    items:
+                      - earmark_id: PSM-EARMARK-01
+                        account_id: 102778
+                        external_account_id: a4070788-bbe3-4127-8abc-12345
+                        description: Rent reserve
+                        amount: 50
+                        balance: 50
+                        release_datetime: '2026-12-31T15:00:00Z'
+                        internal_operations:
+                          - type: HOLD_FUNDS
+                            tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                            business_date: '2026-12-03'
+                            processing_code: PC0001
+                            amount: 50
+                            created_datetime: '2026-12-03T15:00:00Z'
+                    pagination:
+                      limit: 10
+                      cursor: eyJJRCI6IjBjOGVhMTA4LWNhZTYtNDA2Mi1iMmQzLTFhMTZkNmJiNGIyOCIsIk9yZ0lEIjoiVE4tMSJ9
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an invalid
+            `cursor` or filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/earmarks/{earmarkId}:
+    get:
+      tags:
+        - Account operations
+      x-go-package: account/earmarks
+      summary: Get account earmark [beta]
+      description: >
+        Get an earmark of the transaction banking account in the
+        `x-external-account-id` header, identified by its `earmark_id`. Returns
+        `404` with the code `WAPX0602` if the account has no earmark with this
+        ID.
+      operationId: apex-v1-get-account-earmark
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/earmarkIdPath'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earmark'
+              examples:
+                updated:
+                  summary: Earmark increased once
+                  value:
+                    earmark_id: PSM-EARMARK-01
+                    account_id: 102778
+                    external_account_id: a4070788-bbe3-4127-8abc-12345
+                    description: Rent reserve
+                    amount: 60
+                    balance: 60
+                    release_datetime: '2026-12-31T15:00:00Z'
+                    internal_operations:
+                      - type: HOLD_FUNDS
+                        tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                        business_date: '2026-12-03'
+                        processing_code: PC0001
+                        amount: 50
+                        created_datetime: '2026-12-03T15:00:00Z'
+                      - type: INCREASE
+                        tracking_id: 77260e09-2839-4b9e-a663-4aee4cf1568f
+                        business_date: '2026-12-04'
+                        processing_code: PC0001
+                        amount: 10
+                        created_datetime: '2026-12-04T10:30:00Z'
+        '400':
+          description: |
+            * `WAPX0000`: the request breaks the spec
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when the
+            account in the `x-external-account-id` header has no earmark with
+            the earmark ID in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+    patch:
+      tags:
+        - Account operations
+      x-go-package: account/earmarks
+      summary: Update account earmark [beta]
+      description: >
+        Update an earmark of the transaction banking account in the
+        `x-external-account-id` header, identified by its `earmark_id`. Only the
+        fields sent change. You can update only `amount`, `update_type`,
+        `description`, `release_datetime` and `force_post`, and
+        `internal_operation` is always required: its `tracking_id` identifies
+        the update. Passing any other field, including `earmark_id`, returns
+        `400`.
+
+
+        `update_type` says how `amount` changes the earmark's balance:
+        `SET_AMOUNT`, the default, sets the balance to `amount`, and `INCREASE`
+        and `DECREASE` add `amount` to it or subtract `amount` from it.
+
+
+        This endpoint generates these events:
+
+
+        * [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+
+        * [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1)
+
+        * [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+
+        * [Transaction
+        created](https://developers.pismo.io/events/docs/transaction-creation-1)
+
+        * [Earmark created, updated, or
+        canceled](https://developers.pismo.io/events/docs/corporate-earmark-1),
+        with the `UPDATED` action
+
+
+        Notes:
+
+
+        * The balance can't be reduced to `0`: use [Cancel account
+        earmark](ref:apex-v1-cancel-account-earmark) to release all the funds.
+
+        * An earmark takes at most 2,000 updates that change its amount, and
+        `force_post` can't decrease its balance.
+
+        * A `tracking_id` can't be reused, so sending the same update again
+        fails with `409` and the code `WAPX0603`. Use [Get account
+        earmark](ref:apex-v1-get-account-earmark) to check whether the first
+        request was applied.
+      operationId: apex-v1-update-account-earmark
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/earmarkIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountEarmarkRequest'
+            examples:
+              increase:
+                summary: Increase the balance
+                value:
+                  update_type: INCREASE
+                  amount: 10
+                  internal_operation:
+                    tracking_id: 77260e09-2839-4b9e-a663-4aee4cf1568f
+              reschedule:
+                summary: Change the release date and time
+                value:
+                  release_datetime: '2027-01-15T15:00:00Z'
+                  internal_operation:
+                    tracking_id: 3c9e1b7a-5f42-4d8e-a6b0-2e7f9c1d4a58
+      responses:
+        '200':
+          description: Earmark updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earmark'
+              examples:
+                increased:
+                  summary: Earmark increased
+                  value:
+                    earmark_id: PSM-EARMARK-01
+                    account_id: 102778
+                    external_account_id: a4070788-bbe3-4127-8abc-12345
+                    description: Rent reserve
+                    amount: 60
+                    balance: 60
+                    release_datetime: '2026-12-31T15:00:00Z'
+                    internal_operations:
+                      - type: HOLD_FUNDS
+                        tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                        business_date: '2026-12-03'
+                        processing_code: PC0001
+                        amount: 50
+                        created_datetime: '2026-12-03T15:00:00Z'
+                      - type: INCREASE
+                        tracking_id: 77260e09-2839-4b9e-a663-4aee4cf1568f
+                        business_date: '2026-12-04'
+                        processing_code: PC0001
+                        amount: 10
+                        created_datetime: '2026-12-04T10:30:00Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec, including a field that
+            can't be updated
+
+            * `WAPX0601`: the service rejected the update, such as a balance
+            reduced to `0` or left unchanged, a forced decrease, more than 2,000
+            updates, an account that's closed or blocked for operations, a
+            `release_datetime` in the past, an `amount` with more decimal places
+            than the account's currency, or a `business_date` before the
+            earmark's creation, outside the current business day cycle, on a
+            weekend or on a holiday
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account, like when the account can't be debited or credited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when the
+            account in the `x-external-account-id` header has no earmark with
+            the earmark ID in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like an
+            `internal_operation.tracking_id` that's already in use, or another
+            operation that changed the earmark at the same time; retry the
+            request with another `tracking_id` after reading the earmark
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service has the earmark locked by another
+            operation in progress; retry the request later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/earmarks/{earmarkId}/cancellation:
+    post:
+      tags:
+        - Account operations
+      x-go-package: account/earmarks
+      summary: Cancel account earmark [beta]
+      description: >
+        Cancel an earmark of the transaction banking account in the
+        `x-external-account-id` header, identified by its `earmark_id`: its
+        balance is released to the account, and the release scheduled for
+        `release_datetime` doesn't run. The `internal_operation.tracking_id`
+        identifies the cancellation.
+
+
+        This endpoint generates these events:
+
+
+        * [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+
+        * [Account balance
+        changed](https://developers.pismo.io/events/docs/account-balances-balance-change-1)
+
+        * [Account balance changed
+        (Availables)](https://developers.pismo.io/events/docs/availables-change-available-1)
+
+        * [Transaction
+        created](https://developers.pismo.io/events/docs/transaction-creation-1)
+
+        * [Earmark created, updated, or
+        canceled](https://developers.pismo.io/events/docs/corporate-earmark-1),
+        with the `CANCELED` action
+
+
+        Notes:
+
+
+        * Only an active earmark with a balance can be canceled. Sending the
+        cancellation again fails with `409` and the code `WAPX0603` when it has
+        the same `tracking_id`, or with `400` and the code `WAPX0601` when it
+        has another one, because the earmark isn't active any more. Use [Get
+        account earmark](ref:apex-v1-get-account-earmark) to check whether the
+        first request was applied.
+      operationId: apex-v1-cancel-account-earmark
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/earmarkIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAccountEarmarkRequest'
+            examples:
+              cancel:
+                summary: Cancel the earmark
+                value:
+                  internal_operation:
+                    tracking_id: 9d4a7e2c-1b5f-4c83-8a6e-0f3b2d9c7e15
+      responses:
+        '200':
+          description: Earmark canceled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earmark'
+              examples:
+                canceled:
+                  summary: Earmark canceled
+                  value:
+                    earmark_id: PSM-EARMARK-01
+                    account_id: 102778
+                    external_account_id: a4070788-bbe3-4127-8abc-12345
+                    description: Rent reserve
+                    amount: 50
+                    balance: 0
+                    release_datetime: '2026-12-31T15:00:00Z'
+                    internal_operations:
+                      - type: HOLD_FUNDS
+                        tracking_id: 0a50c88a-ade8-4bcc-a639-9a0b0f11e244
+                        business_date: '2026-12-03'
+                        processing_code: PC0001
+                        amount: 50
+                        created_datetime: '2026-12-03T15:00:00Z'
+                      - type: RELEASE_FUNDS
+                        tracking_id: 9d4a7e2c-1b5f-4c83-8a6e-0f3b2d9c7e15
+                        business_date: '2026-12-05'
+                        processing_code: PC0002
+                        amount: 50
+                        created_datetime: '2026-12-05T09:00:00Z'
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the cancellation, such as an
+            earmark that isn't active or has no balance, an account it doesn't
+            find or that's blocked for operations, or a `business_date` before
+            the earmark's creation, outside the current business day cycle, on a
+            weekend or on a holiday
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account, like when the account can't be credited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when the
+            account in the `x-external-account-id` header has no earmark with
+            the earmark ID in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like an
+            `internal_operation.tracking_id` that's already in use, or another
+            operation that changed the earmark at the same time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '423':
+          description: >
+            * `WAPX0606`: the service has the earmark locked by another
+            operation in progress; retry the request later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/checks:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/checks
+      summary: Create account check [beta]
+      description: >
+        Post a check to the transaction banking account in the
+        `x-external-account-id` header. The client chooses the `check_id`, which
+        identifies the check in every Apex check operation and must be unique
+        within the organization. The Pismo platform posts the check
+        asynchronously, so the response only confirms that it accepted it: use
+        [Get account check](ref:apex-v1-get-account-check) to follow its
+        `status` and amounts.
+
+
+        This endpoint generates a [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+        event and a [Check posting status
+        change](https://developers.pismo.io/events/docs/cash-management-check-status-change-1)
+        event.
+
+
+        The `settlements` split `check_amount.value` into parts, each settled on
+        its own `settlement_date`, and their `amount` must add up to it:
+
+
+        * With `settlement_type` `BEGINNING`, up to one `DEPOSIT` settlement,
+        dated today, and up to three `HOLD` settlements, dated in the future.
+
+        * With `settlement_type` `END`, one `PENDING` settlement, dated in the
+        future and at most 30 calendar days after the current business date.
+
+
+        Notes:
+
+
+        * Each settlement has its own `settlement_date` and `tracking_id`, and
+        no `settlement_date` is before `business_date`.
+
+        * A check can't be posted on a weekend or a holiday.
+
+        * If a check with this `check_id` already exists, the request fails with
+        `409` and the code `WAPX0603`. This includes retrying a request that
+        already succeeded or timed out: use [Get account
+        check](ref:apex-v1-get-account-check) to read the check posted.
+      operationId: apex-v1-create-account-check
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountCheckRequest'
+            examples:
+              beginning:
+                summary: Make part of the check available today and hold the rest
+                value:
+                  check_id: PSM-CHECK-0001
+                  check_amount:
+                    value: 2000
+                    currency_alphabetic_code: USD
+                  settlement_type: BEGINNING
+                  business_date: '2026-12-15'
+                  description: Check posting
+                  settlements:
+                    - type: DEPOSIT
+                      tracking_id: 73cc7fa5-79f1-4b85-9e13-124cc58c651f
+                      settlement_date: '2026-12-15'
+                      amount: 800
+                    - type: HOLD
+                      tracking_id: 9d7c898e-dd57-4ab4-bfe3-23a48d56851f
+                      settlement_date: '2026-12-18'
+                      amount: 1000
+                    - type: HOLD
+                      tracking_id: 953109dc-e943-454a-95b6-4b15d2c5b31d
+                      settlement_date: '2026-12-28'
+                      amount: 200
+              end:
+                summary: Keep the check uncleared until a future date
+                value:
+                  check_id: PSM-CHECK-0002
+                  check_amount:
+                    value: 500
+                    currency_alphabetic_code: USD
+                  settlement_type: END
+                  settlements:
+                    - type: PENDING
+                      tracking_id: cd593acd-a056-42a1-aec8-3ae14d427a4d
+                      settlement_date: '2026-12-22'
+                      amount: 500
+      responses:
+        '202':
+          description: Check accepted. The Pismo platform posts it asynchronously.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAccountCheckResponse'
+              examples:
+                accepted:
+                  summary: Check accepted
+                  value:
+                    check_id: PSM-CHECK-0001
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the check, such as `settlements`
+            that don't add up to `check_amount.value` or don't fit the
+            `settlement_type`, a `settlement_date` that doesn't fit its
+            settlement's `type`, repeated settlement dates or tracking IDs,
+            decimal places that don't fit the currency, an invalid
+            `business_date`, a posting on a weekend or a holiday, or an account
+            that the service doesn't find, that hasn't finished onboarding, is
+            in a final status, has its operations blocked or can't be credited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: >
+            * `WAPX0605`: the service didn't authorize the operation on the
+            account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like when a check with
+            this `check_id` already exists, or a settlement's `tracking_id` is
+            already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          description: >
+            * `EAPX0602`: the creation couldn't be confirmed, so the check may
+            have been posted: a retry with the same `check_id` then fails with
+            `409` and `WAPX0603`, and [Get account
+            check](ref:apex-v1-get-account-check) reads it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /apex/v1/account/checks/{checkId}:
+    get:
+      tags:
+        - Payments
+      x-go-package: account/checks
+      summary: Get account check [beta]
+      description: >
+        Get the check identified by its check ID, posted to the transaction
+        banking account in the `x-external-account-id` header, with its status,
+        its amounts and its settlements. Returns `404` with the code `WAPX0602`
+        if the service has no check with this ID.
+      operationId: apex-v1-get-account-check
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/checkIdPath'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+              examples:
+                partiallySettled:
+                  summary: Check with one settlement still held
+                  value:
+                    check_id: PSM-CHECK-0001
+                    account_id: 102778
+                    external_account_id: a4070788-bbe3-4127-8abc-12345
+                    check_amount:
+                      value: 2000
+                      currency_alphabetic_code: USD
+                    description: Check posting
+                    settlement_type: BEGINNING
+                    status: PARTIALLY_SETTLED
+                    available_amount: 1800
+                    uncleared_amount: 0
+                    held_amount: 200
+                    settlements:
+                      - settlement_id: 59f27b4a-3f23-42ec-9870-762cb65ea6fb
+                        type: DEPOSIT
+                        amount: 800
+                        settlement_date: '2026-12-15'
+                        status: SETTLED
+                      - settlement_id: ea77559f-5c54-4615-a8dd-ca129d1df301
+                        type: HOLD
+                        amount: 1000
+                        settlement_date: '2026-12-18'
+                        status: SETTLED
+                      - settlement_id: 82a2b73f-cb50-4bfe-8fe5-cdc94f146f33
+                        type: HOLD
+                        amount: 200
+                        settlement_date: '2026-12-28'
+                        status: UNSETTLED
+        '400':
+          description: >
+            * `WAPX0000`: the check ID in the path or the
+            `x-external-account-id` header breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an account that
+            the service doesn't find or that hasn't finished onboarding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when it has
+            no check with the check ID in the path, or the check isn't posted to
+            the account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/checks/{checkId}/release:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/checks
+      summary: Release account check [beta]
+      description: >
+        Release the check identified by its check ID, posted to the transaction
+        banking account in the `x-external-account-id` header. With a
+        `settlement_date`, only the check's settlement with that date is
+        released. Without one, the full check amount is released. The Pismo
+        platform releases the check asynchronously: use [Get account
+        check](ref:apex-v1-get-account-check) to follow its `status`.
+
+
+        This endpoint generates a [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+        event and a [Check posting status
+        change](https://developers.pismo.io/events/docs/cash-management-check-status-change-1)
+        event.
+
+
+        Notes:
+
+
+        * `settlement_date` is required when `tracking_id` is sent.
+
+        * A check can't be released on a weekend or a holiday.
+
+        * A `tracking_id` already in use fails with `409` and the code
+        `WAPX0603`, so a release retried with the same `tracking_id` isn't
+        applied twice.
+      operationId: apex-v1-release-account-check
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/checkIdPath'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseAccountCheckRequest'
+            examples:
+              settlement:
+                summary: Release one settlement of the check
+                value:
+                  tracking_id: 1624db2e-ee81-4294-bc5e-c753b2cc5eb9
+                  settlement_date: '2026-12-18'
+              full:
+                summary: Release the full check amount
+                value: {}
+      responses:
+        '202':
+          description: >-
+            Release accepted. The Pismo platform releases the check
+            asynchronously.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseAccountCheckResponse'
+              examples:
+                accepted:
+                  summary: Release accepted
+                  value:
+                    check_id: PSM-CHECK-0001
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the release, such as a
+            `tracking_id` without a `settlement_date`, a check whose status
+            doesn't allow a release, a check without settlements to release, a
+            release on a weekend or a holiday, or an account that the service
+            doesn't find, that hasn't finished onboarding, is in a final status,
+            has its operations blocked or can't be credited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when it has
+            no check with the check ID in the path, or the check isn't posted to
+            the account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like a `tracking_id`
+            already in use, or another request changing the check at the same
+            time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/checks/{checkId}/cancellation:
+    post:
+      tags:
+        - Payments
+      x-go-package: account/checks
+      summary: Cancel account check [beta]
+      description: >
+        Cancel the check identified by its check ID, posted to the transaction
+        banking account in the `x-external-account-id` header. The Pismo
+        platform cancels the check asynchronously: use [Get account
+        check](ref:apex-v1-get-account-check) to follow its `status`, which
+        becomes `CANCELING`, and then `CANCELED` or `CANCEL_FAILED`.
+
+
+        This endpoint generates a [Platform authorization
+        created](https://developers.pismo.io/events/docs/platform-authorization-platform-authorization-1)
+        event and a [Check posting status
+        change](https://developers.pismo.io/events/docs/cash-management-check-status-change-1)
+        event.
+
+
+        A check whose status doesn't allow a cancellation fails with `400` and
+        the code `WAPX0601`. If a cancellation timed out, use [Get account
+        check](ref:apex-v1-get-account-check) to see whether it was applied
+        before sending it again.
+      operationId: apex-v1-cancel-account-check
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/checkIdPath'
+      responses:
+        '202':
+          description: >-
+            Cancellation accepted. The Pismo platform cancels the check
+            asynchronously.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelAccountCheckResponse'
+              examples:
+                accepted:
+                  summary: Cancellation accepted
+                  value:
+                    check_id: PSM-CHECK-0001
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the cancellation, such as a check
+            whose status doesn't allow it, or an account that the service
+            doesn't find, that hasn't finished onboarding, is in a final status
+            or has its operations blocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0602`: the service didn't find a resource, like when it has
+            no check with the check ID in the path, or the check isn't posted to
+            the account in the `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >
+            * `WAPX0603`: the service found a conflict, like another request
+            changing the check at the same time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/checks/{checkId}/settlement-operations:
+    get:
+      tags:
+        - Payments
+      x-go-package: account/checks
+      summary: List account check settlement operations [beta]
+      description: >
+        List the settlement operations of the check identified by its check ID,
+        posted to the transaction banking account in the `x-external-account-id`
+        header. Filter by `settlement_id` to list only the operations of one of
+        the check's settlements.
+
+
+        Results are paginated with an offset: pass the previous page's `offset`
+        plus `limit` as `offset`. The last page has `has_next` `false`. A check
+        without settlement operations, a check that isn't posted to the account
+        in the `x-external-account-id` header, or a page past the end, returns
+        `200` with an empty `items`.
+      operationId: apex-v1-list-account-check-settlement-operations
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/checkIdPath'
+        - $ref: '#/components/parameters/checkSettlementIdQuery'
+        - $ref: '#/components/parameters/checkSettlementOperationsLimitQuery'
+        - $ref: '#/components/parameters/checkSettlementOperationsOffsetQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckSettlementOperationPage'
+              examples:
+                lastPage:
+                  summary: Only page of settlement operations
+                  value:
+                    items:
+                      - settlement_id: 59f27b4a-3f23-42ec-9870-762cb65ea6fb
+                        tracking_id: 73cc7fa5-79f1-4b85-9e13-124cc58c651f
+                        amount: 800
+                        type: DEPOSIT
+                        business_date: '2026-12-15'
+                        created_datetime: '2026-12-15T10:00:00Z'
+                    limit: 20
+                    offset: 0
+                    has_next: false
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0601`: the service rejected the request, like an invalid
+            query parameter, or an account that the service doesn't find or that
+            hasn't finished onboarding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/CorporateAPIInternalError'
+        '504':
+          $ref: '#/components/responses/CorporateAPITimeout'
+  /apex/v1/account/transactions:
+    get:
+      tags:
+        - Payments
+      x-go-package: inquiry/transactions
+      summary: List account transactions [beta]
+      description: >
+        List the transactions of the transaction banking account in the
+        `x-external-account-id` header, ordered by `event_date`. The listed
+        transactions don't include their `metadata`: use [Get account
+        transaction](ref:apex-v1-get-account-transaction) to read it.
+
+
+        Unless you filter by `authorization_id`, `authorization_tracking_id`,
+        `ids`, `number_of_latest_transactions` or `statement_id`, send
+        `event_date_start`, and the range from `event_date_start` to
+        `event_date_end` can't be more than 90 days.
+
+
+        Results are paginated by page number, starting from `0`: while
+        `has_next` is `true`, pass the current `page_offset` + 1 to get the next
+        page. The last page has `has_next` `false`. An account without
+        transactions that match the filters, or a page past the end, returns
+        `200` with an empty `items`.
+
+
+        Notes:
+
+
+        * `number_of_latest_transactions` returns that number of the latest
+        transactions in a single page, ignores `page_size` and `page_offset`,
+        and can't be sent with any other filter.
+
+        * `page_offset` can't be more than `5000`. To reach older transactions,
+        narrow the filters, like the `event_date_start` to `event_date_end`
+        range.
+      operationId: apex-v1-list-account-transactions
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/accountTransactionEventDateStartQuery'
+        - $ref: '#/components/parameters/accountTransactionEventDateEndQuery'
+        - $ref: '#/components/parameters/accountTransactionIdsQuery'
+        - $ref: '#/components/parameters/accountTransactionStatementIdQuery'
+        - $ref: '#/components/parameters/accountTransactionCustomerIdQuery'
+        - $ref: '#/components/parameters/accountTransactionTypeIdQuery'
+        - $ref: '#/components/parameters/accountTransactionProcessingCodeQuery'
+        - $ref: '#/components/parameters/accountTransactionCreditQuery'
+        - $ref: '#/components/parameters/accountTransactionPostedTransactionQuery'
+        - $ref: '#/components/parameters/accountTransactionAuthorizationIdQuery'
+        - $ref: '#/components/parameters/accountTransactionAuthorizationTypeQuery'
+        - $ref: '#/components/parameters/accountTransactionAuthorizationTrackingIdQuery'
+        - $ref: '#/components/parameters/accountTransactionPaymentMethodIdQuery'
+        - $ref: '#/components/parameters/accountTransactionUserCategoryQuery'
+        - $ref: '#/components/parameters/accountTransactionNumberOfLatestQuery'
+        - $ref: '#/components/parameters/accountTransactionOrderQuery'
+        - $ref: '#/components/parameters/transactionsCorePageSizeQuery'
+        - $ref: '#/components/parameters/transactionsCorePageOffsetQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountTransactionPage'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    has_next: false
+                    items:
+                      - account_id: 102778
+                        external_account_id: account-xyz-987
+                        id: 1111
+                        amount:
+                          - type: PRINCIPAL
+                            value: 240.48
+                            currency_alphabetic_code: USD
+                        authorization:
+                          id: 1
+                          type: PLATFORM
+                          tracking_id: PSM-TRACKING-01
+                        created_datetime: '2026-11-24T19:05:24Z'
+                        event_date: '2026-11-24T19:15:24Z'
+                        event_datetime: '2026-11-24T19:15:24Z'
+                        external_program_id: PSM-PROGRAM-01
+                        processing_code: PC0001
+                        processing_description: Purchase
+                        program_id: 12345
+                        soft_descriptor: PSM STORE 01
+                        transaction_type:
+                          credit: false
+                          id: 7001
+                          posted_transaction: true
+                          description: Purchase
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec
+
+            * `WAPX0802`: the service rejected the search for the account in the
+            `x-external-account-id` header
+
+            * `WAPX0901`: the service rejected the request, such as no
+            `event_date_start` without another of the filters it requires, a
+            range of more than 90 days, or `number_of_latest_transactions` sent
+            with another filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0001`: no account has the external account ID in the
+            `x-external-account-id` header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: >
+            * `EAPX0000`: Apex internal error
+
+            * `EAPX0001`: the service couldn't be reached
+
+            * `EAPX0900`: the service returned an unexpected response
+
+            * `EAPX0800`: the service returned an unexpected response when
+            finding the account
+
+
+            Any other status the service answers keeps its status, with
+            `WAPX0900` or `WAPX0800` for a `4xx` and `EAPX0900` or `EAPX0800`
+            for a `5xx`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: >
+            * `EAPX0901`: the service took too long to respond
+
+            * `EAPX0801`: the service took too long to respond when finding the
+            account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /apex/v1/account/transactions/{transactionId}:
+    get:
+      tags:
+        - Payments
+      x-go-package: inquiry/transactions
+      summary: Get account transaction [beta]
+      description: >
+        Get a transaction of the transaction banking account in the
+        `x-external-account-id` header, identified by its Pismo ID, the `id`
+        that [List account transactions](ref:apex-v1-list-account-transactions)
+        returns. Transactions have no external ID.
+
+
+        Returns `404` with the code `WAPX0902` if the account has no transaction
+        with this ID, also when the transaction belongs to another account. Set
+        `include_metadata` to `true` to include the transaction's `metadata`.
+      operationId: apex-v1-get-account-transaction
+      parameters:
+        - $ref: '#/components/parameters/externalAccountIdHeader'
+        - $ref: '#/components/parameters/accountTransactionIdPath'
+        - $ref: '#/components/parameters/accountTransactionIncludeMetadataQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountTransactionWithMetadata'
+              examples:
+                withMetadata:
+                  summary: Transaction with its metadata
+                  value:
+                    account_id: 102778
+                    external_account_id: account-xyz-987
+                    id: 1111
+                    amount:
+                      - type: PRINCIPAL
+                        value: 240.48
+                        currency_alphabetic_code: USD
+                    authorization:
+                      id: 1
+                      type: PLATFORM
+                      tracking_id: PSM-TRACKING-01
+                    created_datetime: '2026-11-24T19:05:24Z'
+                    event_date: '2026-11-24T19:15:24Z'
+                    event_datetime: '2026-11-24T19:15:24Z'
+                    external_program_id: PSM-PROGRAM-01
+                    metadata:
+                      key: value
+                    processing_code: PC0001
+                    processing_description: Purchase
+                    program_id: 12345
+                    soft_descriptor: PSM STORE 01
+                    transaction_type:
+                      credit: false
+                      id: 7001
+                      posted_transaction: true
+                      description: Purchase
+        '400':
+          description: >
+            * `WAPX0000`: the request breaks the spec, like a transaction ID in
+            the path that isn't an integer
+
+            * `WAPX0802`: the service rejected the search for the account in the
+            `x-external-account-id` header
+
+            * `WAPX0901`: the service rejected the request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: >
+            * `WAPX0001`: no account has the external account ID in the
+            `x-external-account-id` header
+
+            * `WAPX0902`: the service didn't find a resource, like when the
+            account has no transaction with the ID in the path
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: >
+            * `EAPX0000`: Apex internal error
+
+            * `EAPX0001`: the service couldn't be reached
+
+            * `EAPX0900`: the service returned an unexpected response
+
+            * `EAPX0800`: the service returned an unexpected response when
+            finding the account
+
+
+            Any other status the service answers keeps its status, with
+            `WAPX0900` or `WAPX0800` for a `4xx` and `EAPX0900` or `EAPX0800`
+            for a `5xx`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: >
+            * `EAPX0901`: the service took too long to respond
+
+            * `EAPX0801`: the service took too long to respond when finding the
+            account
           content:
             application/json:
               schema:
