@@ -1230,8 +1230,18 @@ components:
           example: false
         parent_account_id:
           type: integer
-          description: ID of parent account
+          format: int64
+          description: >-
+            ID of the parent account. Provide it only when the account belongs
+            to a centralized/shared-limit structure. Don't send it together with
+            `migration.parent_account_id`: the request is accepted, but the
+            account migration fails with `MIGR-0400` in the account outgoing
+            event.
           example: 20
+        centralizer:
+          type: boolean
+          description: Is the account a centralizer of a shared-limit structure?
+          example: false
         total_installment_credit_limit:
           type: number
           format: float
@@ -1332,6 +1342,18 @@ components:
             go-live, account rollback, and PCI go-live.
           maxLength: 60
           example: Rollout_Jan2025
+        parent_account_id:
+          type: string
+          description: >-
+            Migration ID (`migration.id`) of the parent account. Use it when the
+            parent account is migrated in the same hierarchy. When the parent
+            account already exists on the platform, use
+            `account.parent_account_id` instead. Don't send it together with
+            `account.parent_account_id`: the request is accepted, but the
+            account migration fails with `MIGR-0400` in the account outgoing
+            event. The parent must already be migrated: send its children only
+            after the parent's success outgoing event.
+          example: 7c1f3a52-e89a-11eb-9dd1-4b56d86f7a21
         status:
           type: string
           description: >-
@@ -2338,6 +2360,12 @@ components:
               example: 5a8ade4e-e89a-11eb-9dd1-4b56d86f7a21
             version_date:
               $ref: '#/components/schemas/VersionDate'
+            original_authorization_id:
+              type: string
+              description: >-
+                Pass this field if the authorization is a cancellation. The
+                value must be the cancelled purchase's original migration ID.
+              example: example_id_0123
         authorization_code:
           type: string
           description: >-
@@ -2594,12 +2622,6 @@ components:
             has VisaNet, Mastercard has BankNet, or it could be a third-party
             network.
           example: W123456
-        original_authorization_id:
-          type: string
-          description: >-
-            Pass this field if the authorization is a cancellation. The value
-            must be the cancelled purchase's original migration ID.
-          example: example_id_0123
         terminal_id:
           type: string
           description: >-
