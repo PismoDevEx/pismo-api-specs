@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Withdrawal simulation failed [Beta]",
+  "description": "This event is published when a full withdrawal simulation requested through [Simulate withdrawal](https://developers.pismo.io/pismo-docs/reference/interest-bearing-v1-simulate-withdrawal) fails after all attempts to forecast interest through the withdrawal date have been exhausted.\n\nThe event does not include any amounts. All other errors are returned directly by the request without publishing an event. Retrying the request with the same `x-idempotency-key` and request body reruns the simulation using the same `simulation_id`.\n\nThe event is delivered at least once. Use `simulation_id` to identify and deduplicate events.",
+  "examples": [
+    {
+      "simulation_id": "b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "account_id": 123456,
+      "external_account_id": "ext-001",
+      "product_id": "2c336e9d-d04f-4fd0-8f6e-25808f48d70c",
+      "withdrawal_date": "2026-11-17",
+      "status": "FAILED",
+      "error": {
+        "code": "EIBACC0430",
+        "message": "Interest forecast - all forecast attempts were exhausted without an answer from the Interest Engine"
+      }
+    }
+  ],
+  "required": [
+    "simulation_id",
+    "account_id",
+    "product_id",
+    "withdrawal_date",
+    "status",
+    "error"
+  ],
+  "properties": {
+    "simulation_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Simulation ID",
+      "description": "The `simulation_id` returned by [Simulate withdrawal](https://developers.pismo.io/pismo-docs/reference/interest-bearing-v1-simulate-withdrawal). Use it to correlate and deduplicate the result.",
+      "examples": [
+        "b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      ]
+    },
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Pismo account ID",
+      "examples": [
+        123456
+      ]
+    },
+    "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product ID",
+      "description": "Deposit product ID attached to the account. Format is UUID v4.",
+      "examples": [
+        "2c336e9d-d04f-4fd0-8f6e-25808f48d70c"
+      ]
+    },
+    "withdrawal_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Withdrawal date",
+      "description": "Simulated withdrawal date. The requested date or, when omitted, the current date in the account's division time zone. Format = YYYY-MM-DD`",
+      "examples": [
+        "2026-11-17"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "Simulation status. For this event, the status is always `FAILED`.",
+      "enum": [
+        "FAILED"
+      ],
+      "examples": [
+        "FAILED"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "title": "Error",
+      "description": "Reason for the failure.",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Error code",
+          "description": "`EIBACC0430`: every forecast attempt failed or timed out, and the last attempt timed out without an answer. `EIBACC0431`: the last answer of the interest forecast was a failure, for example when the account has no active interest configuration.",
+          "enum": [
+            "EIBACC0430",
+            "EIBACC0431"
+          ],
+          "examples": [
+            "EIBACC0430"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "title": "Error message",
+          "description": "Message describing the failure.",
+          "examples": [
+            "Interest forecast - all forecast attempts were exhausted without an answer from the Interest Engine"
+          ]
+        }
+      }
+    },
+    "external_account_id": {
+      "type": "string",
+      "title": "External account ID",
+      "description": "The client-facing external account ID. Present only when the simulation was requested with the `x-external-account-id` header.",
+      "examples": [
+        "ext-001"
+      ]
+    }
+  }
+}

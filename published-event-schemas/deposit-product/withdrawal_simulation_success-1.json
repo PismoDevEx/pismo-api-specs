@@ -1,0 +1,433 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Withdrawal simulation completed [Beta]",
+  "description": "This event is published when a withdrawal simulation requested through [Simulate withdrawal](https://developers.pismo.io/pismo-docs/reference/interest-bearing-v1-simulate-withdrawal) completes. A partial withdrawal simulation completes during request processing, while a full withdrawal simulation completes after the interest forecast through the withdrawal date becomes available.\n\nThe event includes the principal, penalty, interest capitalized during the current deposit cycle (`historical`), projected interest through the withdrawal date (`forecast`), tax, and net amount the customer would receive.\n\nAll amounts are rounded to two decimal places. All fields are always present, with `null` for values that do not apply, except `external_account_id`, which is omitted when unavailable.\n\nThe event is delivered at least once. Use `simulation_id` to identify and deduplicate events.",
+  "examples": [
+    {
+      "simulation_id": "b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "account_id": 123456,
+      "product_id": "2c336e9d-d04f-4fd0-8f6e-25808f48d70c",
+      "withdrawal_date": "2026-11-17",
+      "status": "COMPLETED",
+      "currency": "USD",
+      "withdrawal_amount": null,
+      "external_account_id": "ext-001",
+      "tax_mode": "CAPITALIZATION",
+      "principal_source": "VALUE_DATED_BALANCE",
+      "principal_amount": 1000.0,
+      "historical": {
+        "gross_interest": 120.0,
+        "tax_amount": 27.0,
+        "net_interest": 93.0
+      },
+      "forecast": {
+        "start_date": "2026-10-20",
+        "forecast_date": "2026-11-17",
+        "gross_interest": 10.5,
+        "accrued_unpaid_interest": 4.0,
+        "tax_amount": 2.36,
+        "net_interest": 8.14
+      },
+      "penalty_amount": 125.0,
+      "penalty_breakdown": {
+        "fixed_amount": 0.0,
+        "percentage_amount": 125.0
+      },
+      "penalty_rule_applied": [
+        {
+          "type": "PERCENTAGE",
+          "value": 12.5,
+          "description": "EARLY_WITHDRAWAL_AFTER_OPENING"
+        }
+      ],
+      "total_gross_interest": 130.5,
+      "total_tax_amount": 29.36,
+      "total_net_interest": 101.14,
+      "total_net_amount": 883.14,
+      "requested_at": "2026-10-20T13:26:20Z",
+      "completed_at": "2026-10-20T13:26:25Z"
+    }
+  ],
+  "required": [
+    "simulation_id",
+    "account_id",
+    "product_id",
+    "withdrawal_date",
+    "status",
+    "currency",
+    "withdrawal_amount"
+  ],
+  "properties": {
+    "simulation_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Simulation ID",
+      "description": "The `simulation_id` returned by `[Simulate withdrawal](https://developers.pismo.io/pismo-docs/reference/interest-bearing-v1-simulate-withdrawal). Use it to correlate and deduplicate the result.",
+      "examples": [
+        "b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      ]
+    },
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Pismo account ID",
+      "examples": [
+        123456
+      ]
+    },
+    "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product ID",
+      "description": "Deposit product ID attached to the account. Format is UUID v4.",
+      "examples": [
+        "2c336e9d-d04f-4fd0-8f6e-25808f48d70c"
+      ]
+    },
+    "withdrawal_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Withdrawal date",
+      "description": "Simulated withdrawal date. The requested date or, when omitted, the current date in the account's division time zone. Format = `YYYY-MM-DD`.",
+      "examples": [
+        "2026-11-17"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "Simulation status. For this event, the status is always `COMPLETED`.",
+      "enum": [
+        "COMPLETED"
+      ],
+      "examples": [
+        "COMPLETED"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "description": "The 3-letter currency code of every amount, in ISO 4217 alphabetic format, from the interest plan of the product.",
+      "examples": [
+        "USD"
+      ]
+    },
+    "withdrawal_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Withdrawal amount",
+      "description": "The requested withdrawal amount. `null` when the request omitted it (full withdrawal).",
+      "examples": [
+        400.0
+      ]
+    },
+    "external_account_id": {
+      "type": "string",
+      "title": "External account ID",
+      "description": "The client-facing external account ID. Present only when the simulation was requested with the `x-external-account-id` header.",
+      "examples": [
+        "ext-001"
+      ]
+    },
+    "tax_mode": {
+      "type": "string",
+      "title": "Tax mode",
+      "description": "Tax mode in effect on the withdrawal date. `CAPITALIZATION`: the tax is withheld at capitalization. `ACCRUAL`: the tax is withheld daily during the accrual, so only the net historical interest is known and the projected tax and net interest are `null`. `EXEMPT`: the account is tax exempt. `NONE`: no tax withholding is configured. Under `EXEMPT` and `NONE`, the tax amounts are `null` and the net interest equals the gross interest.",
+      "enum": [
+        "CAPITALIZATION",
+        "ACCRUAL",
+        "EXEMPT",
+        "NONE"
+      ],
+      "examples": [
+        "CAPITALIZATION"
+      ]
+    },
+    "principal_source": {
+      "type": "string",
+      "title": "Principal source",
+      "description": "Source of `principal_amount`. `WITHDRAWAL_AMOUNT` for a partial withdrawal. For a full withdrawal, the account balance: `BOOK_BALANCE` for `DEPOSIT_BASIS` products, or `VALUE_DATED_BALANCE` or `LEDGER_BALANCE` (the product `balance_type`) for `BALANCE_BASIS` products.",
+      "enum": [
+        "WITHDRAWAL_AMOUNT",
+        "BOOK_BALANCE",
+        "VALUE_DATED_BALANCE",
+        "LEDGER_BALANCE"
+      ],
+      "examples": [
+        "VALUE_DATED_BALANCE"
+      ]
+    },
+    "principal_amount": {
+      "type": "number",
+      "title": "Principal amount",
+      "description": "The principal of the withdrawal: the account balance for a full withdrawal, or `withdrawal_amount` for a partial withdrawal. It is the base of the penalty.",
+      "examples": [
+        1000.0
+      ]
+    },
+    "historical": {
+      "type": "object",
+      "title": "Historical interest",
+      "description": "Interest capitalized in the current deposit cycle, already credited to the account. Every amount is `0` when no interest was capitalized in the cycle. The block is the same for full and partial withdrawals.",
+      "required": [
+        "gross_interest",
+        "tax_amount",
+        "net_interest"
+      ],
+      "properties": {
+        "gross_interest": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Gross interest",
+          "description": "Gross interest capitalized in the current cycle. `null` when `tax_mode` is `ACCRUAL`.",
+          "examples": [
+            120.0
+          ]
+        },
+        "tax_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Tax amount",
+          "description": "Tax withheld from the interest capitalized in the current cycle. Present only when `tax_mode` is `CAPITALIZATION`; `null` otherwise.",
+          "examples": [
+            27.0
+          ]
+        },
+        "net_interest": {
+          "type": "number",
+          "title": "Net interest",
+          "description": "Net interest capitalized in the current cycle. Never `null`.",
+          "examples": [
+            93.0
+          ]
+        }
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "title": "Forecast interest",
+      "description": "Interest not yet capitalized up to the withdrawal date, from the interest forecast. The withdrawal day itself earns no projected interest, so a full withdrawal on the current date returns only the accrued interest. A partial withdrawal does not project interest: the dates are `null` and the amounts are `0`.",
+      "required": [
+        "start_date",
+        "forecast_date",
+        "gross_interest",
+        "accrued_unpaid_interest",
+        "tax_amount",
+        "net_interest"
+      ],
+      "properties": {
+        "start_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "title": "Start date",
+          "description": "First date of the interest projection, corresponding to the current UTC date when the forecast was calculated. Returns `null` for partial withdrawals. Format = `YYYY-MM-DD`.",
+          "examples": [
+            "2026-10-20"
+          ]
+        },
+        "forecast_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "title": "Forecast date",
+          "description": "Exclusive end date of the projection. The later of `withdrawal_date` and the current UTC date. `null` for a partial withdrawal. Format = `YYYY-MM-DD`.",
+          "examples": [
+            "2026-11-17"
+          ]
+        },
+        "gross_interest": {
+          "type": "number",
+          "title": "Gross interest",
+          "description": "Gross interest not yet capitalized up to the withdrawal date: the accrued unpaid interest plus the projected interest. `0` for a partial withdrawal.",
+          "examples": [
+            10.5
+          ]
+        },
+        "accrued_unpaid_interest": {
+          "type": "number",
+          "title": "Accrued unpaid interest",
+          "description": "Interest accrued and not yet capitalized up to the current date. Informative: it is already included in `gross_interest`. `0` for a partial withdrawal.",
+          "examples": [
+            4.0
+          ]
+        },
+        "tax_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Tax amount",
+          "description": "Projected tax on `gross_interest`: the sum of every tax rule withheld at capitalization. Present only when `tax_mode` is `CAPITALIZATION` (`0` for a partial withdrawal); `null` otherwise.",
+          "examples": [
+            2.36
+          ]
+        },
+        "net_interest": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "title": "Net interest",
+          "description": "Projected net interest: `gross_interest \u2212 tax_amount` when `tax_mode` is `CAPITALIZATION`, or `gross_interest` when it is `EXEMPT` or `NONE`. `null` when `tax_mode` is `ACCRUAL` and the withdrawal is full.",
+          "examples": [
+            8.14
+          ]
+        }
+      }
+    },
+    "penalty_amount": {
+      "type": "number",
+      "title": "Penalty amount",
+      "description": "Total penalty applied to the withdrawal: `penalty_breakdown.fixed_amount + penalty_breakdown.percentage_amount`. `0` when no penalty applies, for example during the cool-off period or when the product has no penalty configured.",
+      "examples": [
+        125.0
+      ]
+    },
+    "penalty_breakdown": {
+      "type": "object",
+      "title": "Penalty breakdown",
+      "description": "Breakdown of `penalty_amount` by calculation type. Both amounts are `0` when no penalty applies.",
+      "required": [
+        "fixed_amount",
+        "percentage_amount"
+      ],
+      "properties": {
+        "fixed_amount": {
+          "type": "number",
+          "title": "Fixed amount",
+          "description": "Sum of all `FIXED` penalties in `penalty_rule_applied`.",
+          "examples": [
+            0.0
+          ]
+        },
+        "percentage_amount": {
+          "type": "number",
+          "title": "Percentage amount",
+          "description": "Sum of all `PERCENTAGE` penalties in `penalty_rule_applied`, calculated on `principal_amount`.",
+          "examples": [
+            125.0
+          ]
+        }
+      }
+    },
+    "penalty_rule_applied": {
+      "type": "array",
+      "title": "Penalty rules applied",
+      "description": "Penalty rules applied to the withdrawal. Empty when no penalty applies.",
+      "items": {
+        "type": "object",
+        "title": "Penalty rule applied",
+        "description": "A single penalty rule applied to the withdrawal.",
+        "required": [
+          "type",
+          "value",
+          "description"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Penalty calculation type. `PERCENTAGE`: percentage of `principal_amount`. `FIXED`: fixed amount.",
+            "enum": [
+              "PERCENTAGE",
+              "FIXED"
+            ],
+            "examples": [
+              "PERCENTAGE"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Penalty value. For `PERCENTAGE`, the rate with up to 4 decimal places, for example `2.5` = 2.5%. For `FIXED`, the amount in the account currency with 2 decimal places.",
+            "examples": [
+              12.5
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Penalty rule applied: `WITHDRAWAL_FEE`, `EARLY_WITHDRAWAL_AFTER_OPENING`, `GRACE_PERIOD`, `TIERED_INTEREST_FORFEITURE` or `WITHDRAWAL`.",
+            "examples": [
+              "EARLY_WITHDRAWAL_AFTER_OPENING"
+            ]
+          }
+        }
+      }
+    },
+    "total_gross_interest": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Total gross interest",
+      "description": "`historical.gross_interest + forecast.gross_interest`. `null` when `tax_mode` is `ACCRUAL`.",
+      "examples": [
+        130.5
+      ]
+    },
+    "total_tax_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Total tax amount",
+      "description": "`historical.tax_amount + forecast.tax_amount`. Present only when `tax_mode` is `CAPITALIZATION`; `null` otherwise.",
+      "examples": [
+        29.36
+      ]
+    },
+    "total_net_interest": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Total net interest",
+      "description": "`historical.net_interest + forecast.net_interest`. `null` when `tax_mode` is `ACCRUAL` and the withdrawal is full.",
+      "examples": [
+        101.14
+      ]
+    },
+    "total_net_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Total net amount",
+      "description": "Net amount the customer would receive. Full withdrawal: `principal_amount + forecast.net_interest \u2212 penalty_amount`; `null` when `tax_mode` is `ACCRUAL`. Partial withdrawal: `withdrawal_amount \u2212 penalty_amount`, never `null`. The historical interest is already included in the account balance, so it is not added again.",
+      "examples": [
+        883.14
+      ]
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Requested at",
+      "description": "Timestamp showing when the simulation was requested. Presented in RFC3339 format.",
+      "examples": [
+        "2026-10-20T13:26:20Z"
+      ]
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Completed at",
+      "description": "Timestamp showing when the simulation completed. Presented in RFC3339 format.",
+      "examples": [
+        "2026-10-20T13:26:25Z"
+      ]
+    }
+  }
+}
