@@ -4,7 +4,7 @@
   "type": "object",
   "default": {},
   "title": "Balance control migration completed",
-  "description": "Event generated when a balance control transaction is migrated.",
+  "description": "Event generated when a balance control transaction is migrated.\n\nThe platform converts each entry in the `balance_types` array of a Migrate balances request into an independent transaction migration, and publishes one `balance_control_outgoing` event for every balance type it processes. A request carrying two balance types therefore produces two events rather than one aggregated event. All of them carry the `cid` of the original request, and each one has its own `event_id`.\n\nFor the events produced by a request with several balance types, refer to [Balance control events](https://developers.pismo.io/pismo-docs/docs/migrations-overview#balance-control-events).",
   "required": [
     "status",
     "migration"
@@ -128,8 +128,9 @@
           "$id": "#/properties/migration/properties/id",
           "type": "string",
           "title": "Migration identifier",
+          "description": "The migration ID sent in the Migrate balances request, followed by an underscore and the transaction type ID of the balance type reported by this event. Strip the suffix to recover the migration ID sent in the request. For the balance type to transaction type mapping, refer to [Balance control transaction types](https://developers.pismo.io/pismo-docs/docs/migrations-overview#balance-control-transaction-types).",
           "examples": [
-            "migration-id"
+            "fe0e6587-d6b5-4e56-a7e3-73137447bf8e_6903"
           ]
         },
         "version_date": {
@@ -144,7 +145,7 @@
         "account_id": {
           "$id": "#/properties/migration/properties/account_id",
           "type": "string",
-          "description": "An external account ID provided for a balance control.",
+          "description": "The account migration ID sent in the request, not the Pismo-generated account ID reported in `entity.account_id`.",
           "examples": [
             "23368537-3"
           ]
@@ -160,7 +161,7 @@
         "account_id": {
           "$id": "#/properties/entity/properties/account_id",
           "type": "number",
-          "description": "Balance control account ID.",
+          "description": "The Pismo-generated account ID, not the account migration ID sent in the request and reported in `migration.account_id`.",
           "examples": [
             127116016
           ]
@@ -185,7 +186,7 @@
         "balances": {
           "$id": "#/properties/entity/properties/balances",
           "type": "array",
-          "description": "Collection of balance types (accrual amount and type)",
+          "description": "The balance reported by this event. Because the platform publishes one event per migrated balance type, this array holds a single item, giving the amount, the balance type, and the ID of the transaction created for it. It never aggregates the other balance types submitted in the same request.",
           "examples": [
             [
               {
@@ -280,6 +281,28 @@
             "transaction_id": 2837694715,
             "type": "ACCRUABLE_FINEABLE",
             "amount": 1540.0
+          }
+        ]
+      }
+    },
+    {
+      "operation": "CREATION",
+      "status": "SUCCESS",
+      "code": "TRNSMIG-0000",
+      "message": "Transaction was migrated successfully.",
+      "migration": {
+        "id": "fe0e6587-d6b5-4e56-a7e3-73137447bf8e_6903",
+        "version_date": "2023-05-12T12:55:00.000Z"
+      },
+      "entity": {
+        "account_id": 149101103,
+        "calculate_retroactive_accruals": true,
+        "accrual_date_cutoff": "2024-06-01",
+        "balances": [
+          {
+            "transaction_id": 2837694716,
+            "type": "NOTACCRUABLE_FINEABLE",
+            "amount": 58.33
           }
         ]
       }
