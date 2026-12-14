@@ -22,7 +22,8 @@
         "original_transaction": {
           "end_to_end_id": "E2198371298371",
           "amount": 15.34,
-          "authorization_datetime": "2022-07-20T12:00:00Z"
+          "authorization_datetime": "2022-07-20T12:00:00Z",
+          "processing_code": "218822"
         },
         "payee": {
           "name": "Lynn Gweene",
@@ -32,7 +33,8 @@
         "additional_information": "additional information",
         "description": "description",
         "client_request_id": "22ddbf03-465e-4b9b-ae84-10ac79b0e592",
-        "internal": false
+        "internal": false,
+        "processing_code": "218823"
       }
     }
   ],
@@ -135,6 +137,14 @@
           "description": "Pix end-to-end ID of the original transaction",
           "examples": [
             "E0000000020210519134701363533333"
+          ]
+        },
+        "processing_code": {
+          "type": "string",
+          "title": "Original processing code",
+          "description": "Processing code of the original Pix-in transaction. Optional: it is absent when the original Pix-in has no stored processing code, such as a Pix-in processed before this field was introduced.",
+          "examples": [
+            "218822"
           ]
         }
       }
@@ -253,6 +263,14 @@
       "examples": [
         true,
         false
+      ]
+    },
+    "processing_code": {
+      "type": "string",
+      "title": "Processing code",
+      "description": "Processing code used in the Pix-in reversal authorization. It is the reversal processing code configured for the processing code of the original Pix-in. Optional: it is absent when the reversal processing code cannot be determined, for example when the original Pix-in has no processing code.",
+      "examples": [
+        "218823"
       ]
     },
     "reason": {

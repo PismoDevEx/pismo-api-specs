@@ -22,7 +22,8 @@
         "original_transaction": {
           "end_to_end_id": "E2198371298371",
           "amount": 15.34,
-          "authorization_datetime": "2022-07-20T12:00:00Z"
+          "authorization_datetime": "2022-07-20T12:00:00Z",
+          "processing_code": "218819"
         },
         "payer": {
           "name": "Fett Ahcheene",
@@ -31,7 +32,8 @@
         },
         "additional_information": "additional information",
         "description": "description",
-        "internal": false
+        "internal": false,
+        "processing_code": "218820"
       }
     }
   ],
@@ -124,6 +126,14 @@
           "description": "Orignal transaction's Pix-in end-to-end ID",
           "examples": [
             "E0000000020210519134701363533333"
+          ]
+        },
+        "processing_code": {
+          "type": "string",
+          "title": "Original processing code",
+          "description": "Processing code of the original Pix-out transaction. Optional: it is absent when the original Pix-out has no stored processing code.",
+          "examples": [
+            "218819"
           ]
         }
       }
@@ -243,6 +253,14 @@
       "examples": [
         true,
         false
+      ]
+    },
+    "processing_code": {
+      "type": "string",
+      "title": "Processing code",
+      "description": "Processing code used in the Pix-out reversal authorization, which credits the payer's account back. It is the reversal processing code configured for the processing code of the original Pix-out. Optional: it is absent when the reversal processing code cannot be determined, for example when the original Pix-out has no processing code.",
+      "examples": [
+        "218820"
       ]
     }
   }
