@@ -1,0 +1,182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "VAU return file summary",
+  "description": "Event that occurs after the processing of the Visa Account Updater (VAU) Daily Issuer Submission File Summary report (RPT01). Provides summary information about one issuer segment of the report. Note: if the report contains more than one segment, a summary event is generated for each segment, thus keeping the same file name for the result_file_name field. The multi-issuer line of the report and segments not configured for an org don't generate events. The event_id is the result_file_id, so an event sent again keeps the same event_id.",
+  "examples": [
+    {
+      "result_file_id": "3f9c2a71-8b4e-4d0f-a6c3-5e21b7d94f08",
+      "result_file_name": "PUA.OUT.MIS.M90004.D261208.RPT01.S00023",
+      "multi_issuer_id": "90004",
+      "issuer_id": "12670",
+      "segment_id": "17176",
+      "file_sequence": "00023",
+      "processing_date": "2026-12-08",
+      "status": "Processed",
+      "account_number_changes": 412,
+      "expiration_date_changes": 1385,
+      "closed_account_advices": 97,
+      "contact_cardholder_advices": 23,
+      "reverse_advices": 4,
+      "records_rejected": 18,
+      "records_submitted": 6240
+    }
+  ],
+  "required": [
+    "result_file_id",
+    "result_file_name",
+    "issuer_id",
+    "segment_id",
+    "file_sequence",
+    "processing_date",
+    "status",
+    "account_number_changes",
+    "expiration_date_changes",
+    "closed_account_advices",
+    "contact_cardholder_advices",
+    "reverse_advices",
+    "records_rejected",
+    "records_submitted"
+  ],
+  "properties": {
+    "result_file_id": {
+      "type": "string",
+      "title": "Result File ID",
+      "description": "References the historical record of the segment in the report. It is also the event_id.",
+      "examples": [
+        "3f9c2a71-8b4e-4d0f-a6c3-5e21b7d94f08"
+      ]
+    },
+    "result_file_name": {
+      "type": "string",
+      "title": "Return file name",
+      "description": "Visa generated report filename.",
+      "examples": [
+        "PUA.OUT.MIS.M90004.D261208.RPT01.S00023"
+      ]
+    },
+    "multi_issuer_id": {
+      "type": "string",
+      "title": "Multi-issuer ID",
+      "description": "Visa multi-issuer ID. Not present for single-issuer reports.",
+      "examples": [
+        "90004"
+      ]
+    },
+    "issuer_id": {
+      "type": "string",
+      "title": "Issuer ID",
+      "description": "Visa issuer ID.",
+      "examples": [
+        "12670"
+      ]
+    },
+    "segment_id": {
+      "type": "string",
+      "title": "Issuer segment ID",
+      "description": "Visa ID of the issuer segment.",
+      "examples": [
+        "17176"
+      ]
+    },
+    "file_sequence": {
+      "type": "string",
+      "title": "File sequence number",
+      "description": "Five-digit sequence number of the segment file.",
+      "examples": [
+        "00023"
+      ]
+    },
+    "processing_date": {
+      "type": "string",
+      "title": "Processing date",
+      "description": "Date Visa processed the segment file, in the yyyy-mm-dd format.",
+      "format": "date",
+      "examples": [
+        "2026-12-08"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "File status",
+      "description": "Segment file status: `Processed` or `Rejected`.",
+      "examples": [
+        "Processed",
+        "Rejected"
+      ]
+    },
+    "reject_reason_code": {
+      "type": "string",
+      "title": "Reject reason code",
+      "description": "Visa reason code for the rejection. Only present when status is `Rejected`: `1` = Segment header missing; `2` = Segment trailer missing; `3` = No segment data; `4` = Segment not enrolled under the multi-issuer; `5` = Segment header format error; `6` = Segment file already received; `C` = Trailer count does not match the records; `D` = Invalid or future header date; `F` = Empty or corrupted file; `H` = Header format error; `I` = Segment not enrolled; `K` = Multi-issuer trailer count does not match the records; `N` = NCN in the file name does not match the segment enrollment; `S` = Sequence out of order; `T` = Trailer format error; `V` = No detail records; `NA` = No reason given.",
+      "examples": [
+        "I"
+      ]
+    },
+    "reject_reason_description": {
+      "type": "string",
+      "title": "Reject reason description",
+      "description": "Description of the reject reason. Each description corresponds to a `reject_reason_code` value. See `reject_reason_code` for the list of codes and descriptions.",
+      "examples": [
+        "Segment not enrolled"
+      ]
+    },
+    "account_number_changes": {
+      "type": "integer",
+      "title": "Account number changes",
+      "description": "Number of account number changes. 0 when there are none.",
+      "examples": [
+        412
+      ]
+    },
+    "expiration_date_changes": {
+      "type": "integer",
+      "title": "Expiration date changes",
+      "description": "Number of expiration date changes. 0 when there are none.",
+      "examples": [
+        1385
+      ]
+    },
+    "closed_account_advices": {
+      "type": "integer",
+      "title": "Closed account advices",
+      "description": "Number of closed account advices. 0 when there are none.",
+      "examples": [
+        97
+      ]
+    },
+    "contact_cardholder_advices": {
+      "type": "integer",
+      "title": "Contact cardholder advices",
+      "description": "Number of contact cardholder advices. 0 when there are none.",
+      "examples": [
+        23
+      ]
+    },
+    "reverse_advices": {
+      "type": "integer",
+      "title": "Reverse advices",
+      "description": "Number of reverse advices. 0 when there are none.",
+      "examples": [
+        4
+      ]
+    },
+    "records_rejected": {
+      "type": "integer",
+      "title": "Records rejected",
+      "description": "Number of records rejected by Visa. 0 when there are none.",
+      "examples": [
+        18
+      ]
+    },
+    "records_submitted": {
+      "type": "integer",
+      "title": "Records submitted",
+      "description": "Number of records submitted to Visa in the segment file. 0 when there are none.",
+      "examples": [
+        6240
+      ]
+    }
+  },
+  "definitions": {}
+}

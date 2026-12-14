@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "VAU return file error by card",
+  "description": "Event that occurs during the processing of the Visa Account Updater (VAU) Daily Issuer Reject Record Detail report (RPT02). Specifies the card and the error that occurred to its record. Only records linked to a card generate events. The event_id is the ID of the historical record of the rejected record, so an event sent again keeps the same event_id.",
+  "examples": [
+    {
+      "card_id": 418275903,
+      "result_file_id": "e7240b9c-3f5d-4a6e-81c7-d9a5f03e2b14",
+      "result_file_name": "PUA.OUT.MIS.M90004.D261208.RPT02.S00023",
+      "segment_id": "17176",
+      "file_sequence": "00023",
+      "record_number": 7,
+      "error_code": "B",
+      "error_message": "BIN not enrolled for the segment",
+      "service_identifier": "A"
+    }
+  ],
+  "required": [
+    "card_id",
+    "result_file_id",
+    "result_file_name",
+    "segment_id",
+    "file_sequence",
+    "record_number",
+    "error_code",
+    "error_message"
+  ],
+  "properties": {
+    "card_id": {
+      "type": "integer",
+      "title": "Card ID",
+      "description": "Pismo Card ID.",
+      "examples": [
+        418275903
+      ]
+    },
+    "result_file_id": {
+      "type": "string",
+      "title": "Result File ID",
+      "description": "References the historical record of the segment in the report.",
+      "examples": [
+        "e7240b9c-3f5d-4a6e-81c7-d9a5f03e2b14"
+      ]
+    },
+    "result_file_name": {
+      "type": "string",
+      "title": "Result Filename",
+      "description": "Visa generated report filename.",
+      "examples": [
+        "PUA.OUT.MIS.M90004.D261208.RPT02.S00023"
+      ]
+    },
+    "segment_id": {
+      "type": "string",
+      "title": "Issuer segment ID",
+      "description": "Visa ID of the issuer segment.",
+      "examples": [
+        "17176"
+      ]
+    },
+    "file_sequence": {
+      "type": "string",
+      "title": "File sequence number",
+      "description": "Five-digit sequence number of the segment file.",
+      "examples": [
+        "00023"
+      ]
+    },
+    "record_number": {
+      "type": "integer",
+      "title": "Record number",
+      "description": "Number of the record in the file sent to Visa.",
+      "examples": [
+        7
+      ]
+    },
+    "error_code": {
+      "type": "string",
+      "title": "Error Code",
+      "description": "Reject reason code sent by Visa: `1` = Old account number has an unsupported prefix; `2` = Old account number is not numeric or has an invalid length; `3` = New account number does not start with 4; `4` = New account number is not numeric or has an invalid length; `5` = E record with different account numbers or the same expiry; `6` = Invalid old expiry; `7` = A record with the same old and new account numbers; `8` = Invalid new expiry; `9` = New expiry in the past or too far ahead; `B` = BIN not enrolled for the segment; `C` = C record with new account data; `D` = Duplicate request; `H` = History cannot be changed; `I` = Account belongs to another issuer; `J` = New account already closed; `M` = New account number no longer current; `N` = Nothing to reverse; `O` = Contradictory request; `Q` = Q record with new account data; `R` = Invalid service identifier and conversion code combination; `S` = New account number fails the check digit; `U` = Invalid detail record indicator; `V` = Old account number must start with 4 for C, E and Q records; `W` = Duplicate record; `X` = Invalid service identifier; `Y` = Invalid reverse code; `Z` = Invalid conversion code.",
+      "examples": [
+        "B"
+      ]
+    },
+    "error_message": {
+      "type": "string",
+      "title": "Error Message",
+      "description": "Error description. Each message corresponds to an `error_code` value. See `error_code` for the list of codes and messages. Empty for a code not in the list.",
+      "examples": [
+        "BIN not enrolled for the segment"
+      ]
+    },
+    "service_identifier": {
+      "type": "string",
+      "title": "Service identifier",
+      "description": "Service identifier of the record, as returned by Visa. Not present when Visa returns it empty.",
+      "examples": [
+        "A",
+        "C"
+      ]
+    }
+  },
+  "definitions": {}
+}
