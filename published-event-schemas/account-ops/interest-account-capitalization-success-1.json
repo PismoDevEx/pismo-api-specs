@@ -1,0 +1,449 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link interest capitalization succeeded [beta]",
+  "description": "This event occurs when an account's interest is capitalized. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and a `division_code` field when the account has a division.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "balance_without_interest",
+    "capitalization_date",
+    "gross_balance",
+    "gross_interest_year_to_date_amount",
+    "interest_gross_amount",
+    "interest_net_amount",
+    "net_balance",
+    "org_id",
+    "program_id",
+    "taxes"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        999999999
+      ]
+    },
+    "balance_without_interest": {
+      "title": "Balance without interest",
+      "description": "Balance of the account without interest, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "capitalization_date": {
+      "title": "Capitalization date",
+      "description": "Date of the capitalization, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2020-12-01"
+      ]
+    },
+    "gross_balance": {
+      "title": "Gross balance",
+      "description": "Gross balance of the account after the capitalization, before taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "gross_interest_year_to_date_amount": {
+      "title": "Gross interest year to date amount",
+      "description": "Gross interest capitalized on the account this year, up to and including this capitalization, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        1450.75
+      ]
+    },
+    "interest_gross_amount": {
+      "title": "Interest gross amount",
+      "description": "Gross interest of the capitalization, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "interest_net_amount": {
+      "title": "Interest net amount",
+      "description": "Net interest of the capitalization, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "net_balance": {
+      "title": "Net balance",
+      "description": "Net balance of the account after the capitalization, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "org_id": {
+      "title": "Organization ID",
+      "description": "ID of the organization the account belongs to",
+      "type": "string",
+      "examples": [
+        "TN-1234"
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        12345678
+      ]
+    },
+    "taxes": {
+      "title": "List of taxes",
+      "description": "Taxes on the capitalization",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/taxes"
+      }
+    },
+    "deposits": {
+      "title": "List of deposits",
+      "description": "Breakdown per deposit",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/deposits"
+      }
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division, or `DEFAULT_DIVISION` for the default division. Omitted when the account has no division.",
+      "type": "string",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "interest_details": {
+      "$ref": "#/definitions/interest_details"
+    },
+    "next_capitalization_date": {
+      "title": "Next capitalization date",
+      "description": "Next capitalization date of the account, in `YYYY-MM-DD` format. Omitted for an account with deposits, which carry their own.",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2026-12-30"
+      ]
+    },
+    "operation_type": {
+      "title": "Operation type",
+      "description": "Capitalization credit (`CREDIT`) or debit (`DEBIT`)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "CREDIT",
+        "DEBIT",
+        null
+      ],
+      "examples": [
+        "CREDIT"
+      ]
+    },
+    "tax_rules": {
+      "title": "Tax rules",
+      "description": "Tax rules applied to the capitalization",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/definitions/tax_rule"
+      }
+    }
+  },
+  "definitions": {
+    "interest_details": {
+      "title": "Interest details",
+      "description": "Split of the interest between the regular calculation and a backdated adjustment. Omitted when the account has no backdated adjustment waiting to be emitted.",
+      "type": "object",
+      "required": [
+        "backdated_adjustment",
+        "regular_amount"
+      ],
+      "properties": {
+        "backdated_adjustment": {
+          "$ref": "#/definitions/interest_details_backdated_adjustment"
+        },
+        "regular_amount": {
+          "$ref": "#/definitions/interest_details_regular_amount"
+        }
+      }
+    },
+    "interest_details_regular_amount": {
+      "title": "Regular amount",
+      "description": "Interest from the regular, not backdated, calculation",
+      "type": "object",
+      "required": [
+        "gross_amount",
+        "net_amount"
+      ],
+      "properties": {
+        "gross_amount": {
+          "title": "Gross amount",
+          "description": "Gross interest from the regular calculation, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "net_amount": {
+          "title": "Net amount",
+          "description": "Net interest from the regular calculation, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        }
+      }
+    },
+    "interest_details_backdated_adjustment": {
+      "title": "Backdated adjustment",
+      "description": "Accumulated change from one or more backdated corrections",
+      "type": "object",
+      "required": [
+        "delta_gross_amount",
+        "delta_net_amount"
+      ],
+      "properties": {
+        "delta_gross_amount": {
+          "title": "Delta gross amount",
+          "description": "Gross interest the backdated corrections added to `interest_gross_amount`, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            12.5
+          ]
+        },
+        "delta_net_amount": {
+          "title": "Delta net amount",
+          "description": "Net interest the backdated corrections added to `interest_net_amount`, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            12.5
+          ]
+        }
+      }
+    },
+    "deposits": {
+      "title": "Deposit",
+      "description": "Interest of one deposit",
+      "type": "object",
+      "required": [
+        "balance_without_interest",
+        "gross_balance",
+        "interest_gross_amount",
+        "interest_net_amount",
+        "net_balance",
+        "taxes",
+        "tracking_id"
+      ],
+      "properties": {
+        "balance_without_interest": {
+          "title": "Balance without interest",
+          "description": "Balance of the deposit without interest, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "gross_balance": {
+          "title": "Gross balance",
+          "description": "Gross balance of the deposit, before taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "interest_gross_amount": {
+          "title": "Interest gross amount",
+          "description": "Gross interest of the deposit's capitalization, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "interest_net_amount": {
+          "title": "Interest net amount",
+          "description": "Net interest of the deposit's capitalization, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "net_balance": {
+          "title": "Net balance",
+          "description": "Net balance of the deposit, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "taxes": {
+          "title": "List of taxes",
+          "description": "Taxes on the deposit",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/taxes"
+          }
+        },
+        "tracking_id": {
+          "title": "Tracking ID",
+          "description": "ID the client gave the deposit, which it can use to redeem it",
+          "type": "string",
+          "examples": [
+            "d0855c6b-b037-4dce-94c5-7a6ffc1800a3"
+          ]
+        },
+        "next_capitalization_date": {
+          "title": "Next capitalization date",
+          "description": "Next capitalization date of the deposit, in `YYYY-MM-DD` format",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2026-12-30"
+          ]
+        }
+      }
+    },
+    "taxes": {
+      "title": "Tax",
+      "description": "Tax on the interest",
+      "type": "object",
+      "required": [
+        "amount",
+        "name",
+        "rate"
+      ],
+      "properties": {
+        "amount": {
+          "title": "Tax amount",
+          "description": "Amount of the tax, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.15
+          ]
+        },
+        "name": {
+          "title": "Tax name",
+          "description": "Name of the tax",
+          "type": "string",
+          "examples": [
+            "IR",
+            "IOF"
+          ]
+        },
+        "rate": {
+          "title": "Tax rate",
+          "description": "Rate of the tax, as a fraction of 1 (`0.225` = 22.5%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.225
+          ]
+        }
+      }
+    },
+    "tax_rule": {
+      "title": "Tax rule",
+      "description": "Tax rule applied to the capitalization",
+      "type": "object",
+      "required": [
+        "description",
+        "fixed_percentage"
+      ],
+      "properties": {
+        "description": {
+          "title": "Description",
+          "description": "Description of the tax rule",
+          "type": "string",
+          "maxLength": 128,
+          "examples": [
+            "Federal Tax"
+          ]
+        },
+        "fixed_percentage": {
+          "title": "Fixed percentage",
+          "description": "Fixed rate of the tax rule, as a fraction of 1",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.05,
+            0.1
+          ]
+        },
+        "threshold_amount": {
+          "title": "Threshold amount",
+          "description": "Amount above which the tax rule applies, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            1500.0
+          ]
+        }
+      }
+    }
+  }
+}

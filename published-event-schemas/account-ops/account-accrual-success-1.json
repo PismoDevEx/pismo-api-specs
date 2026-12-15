@@ -1,0 +1,408 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link interest accrual succeeded [beta]",
+  "description": "This event occurs when an account's interest is accrued. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and a `division_code` field when the account has a division.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "accrual_daily_gross_amount",
+    "accrual_daily_net_amount",
+    "accrual_date",
+    "balance_without_interest",
+    "gross_balance",
+    "interest_gross_amount",
+    "interest_net_amount",
+    "net_balance",
+    "org_id"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        999999999
+      ]
+    },
+    "accrual_daily_gross_amount": {
+      "title": "Accrual daily gross amount",
+      "description": "Gross interest accrued on the day, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "accrual_daily_net_amount": {
+      "title": "Accrual daily net amount",
+      "description": "Net interest accrued on the day, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "accrual_date": {
+      "title": "Accrual date",
+      "description": "Date of the accrual, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2020-12-01"
+      ]
+    },
+    "balance_without_interest": {
+      "title": "Balance without interest",
+      "description": "Balance of the account without interest, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "gross_balance": {
+      "title": "Gross balance",
+      "description": "Gross balance of the account after the accrual, before taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "interest_gross_amount": {
+      "title": "Interest gross amount",
+      "description": "Gross interest of the accrual, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "interest_net_amount": {
+      "title": "Interest net amount",
+      "description": "Net interest of the accrual, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "net_balance": {
+      "title": "Net balance",
+      "description": "Net balance of the account after the accrual, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "org_id": {
+      "title": "Organization ID",
+      "description": "ID of the organization the account belongs to",
+      "type": "string",
+      "examples": [
+        "08102A0B-D4F8-42A2-8B0E-2052D05577D7"
+      ]
+    },
+    "deposits": {
+      "title": "List of deposits",
+      "description": "Breakdown per deposit",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/deposits"
+      }
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division, or `DEFAULT_DIVISION` for the default division. Omitted when the account has no division.",
+      "type": "string",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "interest_details": {
+      "$ref": "#/definitions/interest_details"
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "examples": [
+        1234
+      ]
+    },
+    "taxes": {
+      "title": "List of taxes",
+      "description": "Taxes on the accrual",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/taxes"
+      }
+    }
+  },
+  "definitions": {
+    "interest_details": {
+      "title": "Interest details",
+      "description": "Split of the interest between the regular calculation and a backdated adjustment. Omitted when the account has no backdated adjustment waiting to be emitted.",
+      "type": "object",
+      "required": [
+        "backdated_adjustment",
+        "regular_amount"
+      ],
+      "properties": {
+        "backdated_adjustment": {
+          "$ref": "#/definitions/interest_details_backdated_adjustment"
+        },
+        "regular_amount": {
+          "$ref": "#/definitions/interest_details_regular_amount"
+        }
+      }
+    },
+    "interest_details_regular_amount": {
+      "title": "Regular amount",
+      "description": "Interest from the regular, not backdated, calculation",
+      "type": "object",
+      "required": [
+        "gross_amount",
+        "net_amount"
+      ],
+      "properties": {
+        "gross_amount": {
+          "title": "Gross amount",
+          "description": "Gross interest from the regular calculation, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "net_amount": {
+          "title": "Net amount",
+          "description": "Net interest from the regular calculation, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        }
+      }
+    },
+    "interest_details_backdated_adjustment": {
+      "title": "Backdated adjustment",
+      "description": "Accumulated change from one or more backdated corrections",
+      "type": "object",
+      "required": [
+        "delta_gross_amount",
+        "delta_net_amount"
+      ],
+      "properties": {
+        "delta_gross_amount": {
+          "title": "Delta gross amount",
+          "description": "Gross interest the backdated corrections added to `interest_gross_amount`, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            12.5
+          ]
+        },
+        "delta_net_amount": {
+          "title": "Delta net amount",
+          "description": "Net interest the backdated corrections added to `interest_net_amount`, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            12.5
+          ]
+        }
+      }
+    },
+    "deposits": {
+      "title": "Deposit",
+      "description": "Interest of one deposit",
+      "type": "object",
+      "required": [
+        "accrual_daily_gross_amount",
+        "accrual_daily_net_amount",
+        "balance_without_interest",
+        "gross_balance",
+        "interest_gross_amount",
+        "interest_net_amount",
+        "net_balance",
+        "taxes"
+      ],
+      "properties": {
+        "accrual_daily_gross_amount": {
+          "title": "Accrual daily gross amount",
+          "description": "Gross interest of the deposit accrued on the day, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.15
+          ]
+        },
+        "accrual_daily_net_amount": {
+          "title": "Accrual daily net amount",
+          "description": "Net interest of the deposit accrued on the day, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "balance_without_interest": {
+          "title": "Balance without interest",
+          "description": "Balance of the deposit without interest, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.15
+          ]
+        },
+        "gross_balance": {
+          "title": "Gross balance",
+          "description": "Gross balance of the deposit, before taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.15
+          ]
+        },
+        "interest_gross_amount": {
+          "title": "Interest gross amount",
+          "description": "Gross interest of the deposit's accrual, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "interest_net_amount": {
+          "title": "Interest net amount",
+          "description": "Net interest of the deposit's accrual, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "net_balance": {
+          "title": "Net balance",
+          "description": "Net balance of the deposit, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "taxes": {
+          "title": "List of taxes",
+          "description": "Taxes on the deposit",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/definitions/taxes"
+          }
+        },
+        "tracking_id": {
+          "title": "Tracking ID",
+          "description": "ID the client gave the deposit, which it can use to redeem it. Omitted when the deposit has none.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "d0855c6b-b037-4dce-94c5-7a6ffc1800a3"
+          ]
+        }
+      }
+    },
+    "taxes": {
+      "title": "Tax",
+      "description": "Tax on the interest",
+      "type": "object",
+      "required": [
+        "amount",
+        "name",
+        "rate",
+        "unit_value"
+      ],
+      "properties": {
+        "amount": {
+          "title": "Tax amount",
+          "description": "Amount of the tax, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.15
+          ]
+        },
+        "name": {
+          "title": "Tax name",
+          "description": "Name of the tax",
+          "type": "string",
+          "examples": [
+            "IR",
+            "IOF"
+          ]
+        },
+        "rate": {
+          "title": "Tax rate",
+          "description": "Rate of the tax, as a fraction of 1 (`0.225` = 22.5%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.225
+          ]
+        },
+        "unit_value": {
+          "title": "Tax unit value",
+          "description": "Unit value of the tax, by rate, as a fraction of 1",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.05
+          ]
+        }
+      }
+    }
+  }
+}

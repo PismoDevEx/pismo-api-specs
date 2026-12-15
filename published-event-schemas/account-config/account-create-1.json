@@ -1,0 +1,1634 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link account application created [beta]",
+  "description": "This event occurs when the platform creates an account from an onboarding application. It carries the applicant's data, and the account, customer and entity created for them. This event includes an `external_account_id` field in `applicant.account` and `applicant.bank_account` when the account has an external ID, and an `external_program_id` field in `program` and `applicant.bank_account` when the program has one.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "acquisition_channel": {
+      "title": "Acquisition channel",
+      "description": "ID of the channel the applicant came from, such as a web app or a mobile app",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int32",
+      "minimum": 1,
+      "examples": [
+        1
+      ]
+    },
+    "applicant": {
+      "title": "Applicant",
+      "description": "Applicant of the onboarding application",
+      "type": "object",
+      "required": [
+        "account",
+        "customer",
+        "entity"
+      ],
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/account"
+        },
+        "customer": {
+          "$ref": "#/definitions/customer"
+        },
+        "entity": {
+          "title": "Entity",
+          "description": "Entity created for the applicant",
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "title": "Entity ID",
+              "description": "Pismo ID of the entity created for the applicant",
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "examples": [
+                98765
+              ]
+            }
+          }
+        },
+        "additionals": {
+          "title": "Additionals",
+          "description": "Additional applicants of the application",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "addresses": {
+          "title": "List of addresses",
+          "description": "Applicant's addresses",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/address"
+          }
+        },
+        "bank_account": {
+          "$ref": "#/definitions/bankaccount"
+        },
+        "birth_date": {
+          "title": "Birth date",
+          "description": "Applicant's birth date, in `YYYY-MM-DD` format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "examples": [
+            "2026-01-26"
+          ]
+        },
+        "card": {
+          "$ref": "#/definitions/card"
+        },
+        "company": {
+          "$ref": "#/definitions/company"
+        },
+        "custom_fields": {
+          "title": "Custom fields",
+          "description": "Key-value pairs of the applicant",
+          "type": [
+            "object",
+            "null"
+          ],
+          "examples": [
+            {
+              "cost_center": "CC-001"
+            }
+          ]
+        },
+        "document_number": {
+          "title": "Document number",
+          "description": "The company or person document. E.g: In Brazil is CPF/CNPJ, only numbers",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 50,
+          "examples": [
+            "03165757712"
+          ]
+        },
+        "personal": {
+          "$ref": "#/definitions/personal"
+        },
+        "professional": {
+          "$ref": "#/definitions/professional"
+        },
+        "token": {
+          "title": "Token",
+          "description": "Token of the applicant",
+          "type": "object",
+          "required": [
+            "id",
+            "token"
+          ],
+          "properties": {
+            "id": {
+              "title": "Token ID",
+              "description": "ID of the token",
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "examples": [
+                1
+              ]
+            },
+            "token": {
+              "title": "Token",
+              "description": "Value of the token",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "examples": [
+                "a1b2c3d4"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "due_date_id": {
+      "title": "Due date ID",
+      "description": "ID of the statement due date the applicant chose",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        10
+      ]
+    },
+    "metadata": {
+      "title": "Metadata",
+      "description": "Key-value pairs sent in the onboarding request",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "program": {
+      "title": "Program",
+      "description": "Program of the account",
+      "type": "object",
+      "required": [
+        "program_id",
+        "type"
+      ],
+      "properties": {
+        "program_id": {
+          "title": "Program ID",
+          "description": "Pismo ID of the program",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            1234
+          ]
+        },
+        "type": {
+          "title": "Program type",
+          "description": "Type of the program",
+          "type": "object",
+          "required": [
+            "description",
+            "id"
+          ],
+          "properties": {
+            "description": {
+              "title": "Program type",
+              "description": "Program type: `CREDITO`, `PRE_PAGO` and `DEBITO` for full balance credit, prepaid and debit accounts, their `_ZERO_BALANCE` versions for zero balance ones, `MERCHANT`, `CURRENT_ACCOUNTS`, `INTERNAL_ACCOUNTS`, `CORRESPONDENT_ACCOUNTS`, and `VOUCHER` for prepaid meal and food cards",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30,
+              "enum": [
+                "CREDITO",
+                "PRE_PAGO",
+                "DEBITO",
+                "MERCHANT",
+                "CREDITO_ZERO_BALANCE",
+                "PRE_PAGO_ZERO_BALANCE",
+                "DEBITO_ZERO_BALANCE",
+                "CURRENT_ACCOUNTS",
+                "INTERNAL_ACCOUNTS",
+                "CORRESPONDENT_ACCOUNTS",
+                "VOUCHER"
+              ],
+              "examples": [
+                "CREDITO"
+              ]
+            },
+            "id": {
+              "title": "Program type ID",
+              "description": "ID of the program type",
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "examples": [
+                1
+              ]
+            },
+            "pci": {
+              "title": "PCI",
+              "description": "Is the program type in a PCI context (`true`)?",
+              "type": "boolean",
+              "examples": [
+                true,
+                false
+              ]
+            }
+          }
+        },
+        "external_program_id": {
+          "title": "External program ID",
+          "description": "ID the client gave the program. Omitted when the program has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "PROGRAM-0001"
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "bankaccount": {
+      "title": "Bank account",
+      "description": "Bank account of the applicant",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "account_number",
+        "account_type",
+        "bank",
+        "branch",
+        "check_digit",
+        "id",
+        "interoperability",
+        "program_id",
+        "status"
+      ],
+      "properties": {
+        "account_number": {
+          "title": "Account number",
+          "description": "Number of the bank account",
+          "type": "string",
+          "examples": [
+            "000000001"
+          ]
+        },
+        "account_type": {
+          "title": "Account type",
+          "description": "Type of the bank account",
+          "type": "string",
+          "examples": [
+            "Payment Account"
+          ]
+        },
+        "bank": {
+          "title": "Bank code",
+          "description": "Code of the bank",
+          "type": "string",
+          "examples": [
+            "341"
+          ]
+        },
+        "branch": {
+          "title": "Branch code",
+          "description": "Code of the bank branch",
+          "type": "string",
+          "examples": [
+            "0500"
+          ]
+        },
+        "check_digit": {
+          "title": "Check digit",
+          "description": "Check digit of the bank account number",
+          "type": "string",
+          "examples": [
+            "8"
+          ]
+        },
+        "id": {
+          "title": "ID",
+          "description": "Bank ID",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            30604,
+            16864981
+          ]
+        },
+        "interoperability": {
+          "title": "Interoperability",
+          "description": "Interoperability of the bank account",
+          "type": "string",
+          "examples": [
+            "00000000000000000000"
+          ]
+        },
+        "program_id": {
+          "title": "Program ID",
+          "description": "Program ID of the source holder",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            540
+          ]
+        },
+        "status": {
+          "title": "Account status",
+          "description": "Status of the bank account",
+          "type": "string",
+          "examples": [
+            "NORMAL"
+          ]
+        },
+        "account_id": {
+          "title": "Account ID",
+          "description": "Pismo account ID of the source holder",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "examples": [
+            540
+          ]
+        },
+        "creation_datetime": {
+          "title": "Creation datetime",
+          "description": "Date and time the bank account was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "examples": [
+            "2019-10-18T18:26:28+00:00"
+          ]
+        },
+        "current_balance": {
+          "title": "Current balance",
+          "description": "Current balance of the bank account, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            100.84,
+            0
+          ]
+        },
+        "external_account_id": {
+          "title": "External account ID",
+          "description": "ID the client gave the account. Omitted when the account has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "ACCOUNT-0001"
+          ]
+        },
+        "external_program_id": {
+          "title": "External program ID",
+          "description": "ID the client gave the program. Omitted when the program has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "PROGRAM-0001"
+          ]
+        },
+        "last_update_datetime": {
+          "title": "Last update datetime",
+          "description": "Date and time the bank account was last updated, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "examples": [
+            "2019-10-18T18:26:28+00:00"
+          ]
+        }
+      }
+    },
+    "personal": {
+      "title": "Personal data",
+      "description": "Personal data of an applicant who is a person",
+      "type": "object",
+      "properties": {
+        "alias": {
+          "title": "Alias",
+          "description": "The alias for the account",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "jdoe"
+          ]
+        },
+        "assets": {
+          "title": "Assets",
+          "description": "Person's assets, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            250000.0
+          ]
+        },
+        "city_of_birth": {
+          "title": "City of birth",
+          "description": "City the person was born in",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Campo Belo"
+          ]
+        },
+        "country_of_birth": {
+          "title": "Country of birth",
+          "description": "Country the person was born in",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Brazil"
+          ]
+        },
+        "dependants": {
+          "title": "Dependants",
+          "description": "Number of the person's dependants",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "examples": [
+            2
+          ]
+        },
+        "document_issued_at": {
+          "title": "Document issued at",
+          "description": "Place where the document was issued",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "RJ",
+            "SP"
+          ]
+        },
+        "document_issued_by": {
+          "title": "Document issued by",
+          "description": "Authority that issued the document",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "SSP",
+            "PC"
+          ]
+        },
+        "document_issued_date": {
+          "title": "Document issued date",
+          "description": "Date the document was issued, in `YYYY-MM-DD` format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "examples": [
+            "2026-01-26"
+          ]
+        },
+        "document_type": {
+          "title": "Document type",
+          "description": "Type of the document in `other_id_number`, such as a driver's license",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "DRIVER_LICENSE"
+          ]
+        },
+        "education_degree": {
+          "title": "Education degree",
+          "description": "Person's education degree",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "BACHELOR"
+          ]
+        },
+        "email": {
+          "title": "Email",
+          "description": "Person's email address",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "jane.doe@example.com"
+          ]
+        },
+        "external_id": {
+          "title": "External ID",
+          "description": "A key defined by the client. It can have any format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "PERSON-0001"
+          ]
+        },
+        "fathers_name": {
+          "title": "Father's name",
+          "description": "Name of the person's father",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "John Doe"
+          ]
+        },
+        "gender": {
+          "title": "Gender",
+          "description": "Person's gender: `M` or `F`",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "M",
+            "F",
+            null
+          ],
+          "examples": [
+            "M"
+          ]
+        },
+        "income": {
+          "title": "Income",
+          "description": "Person's income, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            5000.0
+          ]
+        },
+        "marital_status": {
+          "title": "Marital status",
+          "description": "Person's marital status",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "SINGLE",
+            "MARRIED"
+          ]
+        },
+        "mothers_name": {
+          "title": "Mother's name",
+          "description": "Name of the person's mother",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Mary Doe"
+          ]
+        },
+        "name": {
+          "title": "Name",
+          "description": "Person's name",
+          "type": "string",
+          "examples": [
+            "Jane Doe"
+          ]
+        },
+        "nationality": {
+          "title": "Nationality",
+          "description": "Person's nationality",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "BRAZILIAN"
+          ]
+        },
+        "net_worth": {
+          "title": "Net worth",
+          "description": "Person's net worth, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            300000.0
+          ]
+        },
+        "nickname": {
+          "title": "Nickname",
+          "description": "Person's nickname",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Jane"
+          ]
+        },
+        "occupation": {
+          "title": "Occupation",
+          "description": "Person job",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "ENGINEER"
+          ]
+        },
+        "other_id_number": {
+          "title": "Other ID number",
+          "description": "Another document id. E.g. Driver license number",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "123456789"
+          ]
+        },
+        "pep": {
+          "title": "PEP",
+          "description": "Is the person politically exposed?",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "printed_name": {
+          "title": "Printed name",
+          "description": "The name that must be printed in the card",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "JANE DOE"
+          ]
+        },
+        "social_name": {
+          "title": "Social name",
+          "description": "Social name, can be different of the document name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Jane Doe"
+          ]
+        },
+        "state_of_birth": {
+          "title": "State of birth",
+          "description": "State the person was born in",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "SP"
+          ]
+        },
+        "statutory": {
+          "title": "Statutory",
+          "description": "Is the person statutory?",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    "partner": {
+      "title": "Partner",
+      "description": "Partner of a company",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "company": {
+      "title": "Company data",
+      "description": "Data of an applicant who is a company",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The same as the document",
+          "type": "string",
+          "examples": [
+            "Example Company Ltd"
+          ]
+        },
+        "activity": {
+          "title": "Activity",
+          "description": "Company activity",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "RETAIL"
+          ]
+        },
+        "annual_revenues": {
+          "title": "Annual revenues",
+          "description": "Company's annual revenues, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            112312.12
+          ]
+        },
+        "company_constitution_date": {
+          "title": "Company constitution date",
+          "description": "Date the company was constituted, in `YYYY-MM-DD` format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "examples": [
+            "2026-01-26"
+          ]
+        },
+        "company_format": {
+          "title": "Company format",
+          "description": "It's related to the company classification",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "ME",
+            "MEI"
+          ]
+        },
+        "company_name": {
+          "title": "Company name",
+          "description": "Trading name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Example Store"
+          ]
+        },
+        "company_type": {
+          "title": "Company type",
+          "description": "Type of the company",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "S.A",
+            "LTDA"
+          ]
+        },
+        "debt": {
+          "title": "Debt",
+          "description": "Company's debt, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            1800.0
+          ]
+        },
+        "email": {
+          "title": "Email",
+          "description": "Company's email address",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "contact@example.com"
+          ]
+        },
+        "external_id": {
+          "title": "External ID",
+          "description": "A key defined by the client. It can have any format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "COMPANY-0001"
+          ]
+        },
+        "fiscal_situation": {
+          "title": "Fiscal situation",
+          "description": "Company fiscal situation",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "REGULAR"
+          ]
+        },
+        "income": {
+          "title": "Income",
+          "description": "Company's income, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            112312.12
+          ]
+        },
+        "net_worth": {
+          "title": "Net worth",
+          "description": "Company's net worth, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            112312.12
+          ]
+        },
+        "number_of_partners": {
+          "title": "Number of partners",
+          "description": "Number of partners in the company",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "occupation": {
+          "title": "Occupation",
+          "description": "It also can be the company activity",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "RETAIL"
+          ]
+        },
+        "partner": {
+          "$ref": "#/definitions/partner"
+        },
+        "partners": {
+          "title": "Partners",
+          "description": "Company's partners",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/partner"
+          }
+        },
+        "perc_ownership": {
+          "title": "Ownership percentage",
+          "description": "Share of the company owned, as a fraction of 1 (`0.3` = 30%)",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            0.3
+          ]
+        },
+        "registration_number": {
+          "title": "Registration number",
+          "description": "Company's registration number",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "12345678000190"
+          ]
+        },
+        "type": {
+          "title": "Type",
+          "description": "Always is 2",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "2"
+          ]
+        }
+      }
+    },
+    "professional": {
+      "title": "Professional data",
+      "description": "Professional data of an applicant who is a person",
+      "type": "object",
+      "properties": {
+        "admission_date": {
+          "title": "Admission date",
+          "description": "Date the person was hired, in `YYYY-MM-DD` format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "examples": [
+            "2026-01-26"
+          ]
+        },
+        "career": {
+          "title": "Career",
+          "description": "Person's career",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "ENGINEERING"
+          ]
+        },
+        "carrer": {
+          "title": "Career",
+          "description": "Person's career, sent under the misspelled name `carrer`. The same as `career`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "ENGINEERING"
+          ]
+        },
+        "document_number": {
+          "title": "Document number",
+          "description": "Document number of the employer",
+          "type": "string",
+          "examples": [
+            "12345678000190"
+          ]
+        },
+        "extra_earnings": {
+          "title": "Extra earnings",
+          "description": "Person's extra earnings, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            1000.0
+          ]
+        },
+        "extra_earnings_source": {
+          "title": "Extra earnings source",
+          "description": "Source of the person's extra earnings",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "RENTAL"
+          ]
+        },
+        "occupation": {
+          "title": "Occupation",
+          "description": "Person's occupation",
+          "type": "string",
+          "examples": [
+            "ENGINEER"
+          ]
+        },
+        "previous_admission_date": {
+          "title": "Previous admission date",
+          "description": "Date the person was hired by the previous employer, in `YYYY-MM-DD` format",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "examples": [
+            "2026-01-26"
+          ]
+        },
+        "previous_employer": {
+          "title": "Previous employer",
+          "description": "Person's previous employer",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Previous Company Ltd"
+          ]
+        },
+        "role": {
+          "title": "Role",
+          "description": "Person's role at work",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "MANAGER"
+          ]
+        },
+        "salary": {
+          "title": "Salary",
+          "description": "Person's salary, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            5000.0
+          ]
+        }
+      }
+    },
+    "address": {
+      "title": "Address",
+      "description": "Address of the applicant",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "address": {
+          "title": "Address",
+          "description": "The street/avenue/etc name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Avenida Paulista"
+          ]
+        },
+        "address_external_id": {
+          "title": "Address external ID",
+          "description": "ID the client gave the address",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "ADDRESS-0001"
+          ]
+        },
+        "address_type": {
+          "title": "Address type",
+          "description": "Type of the address",
+          "type": "string",
+          "examples": [
+            "COMMERCIAL",
+            "OTHER",
+            "RESIDENTIAL"
+          ]
+        },
+        "city": {
+          "title": "City",
+          "description": "City of the address",
+          "type": "string",
+          "examples": [
+            "S\u00e3o Paulo"
+          ]
+        },
+        "complementary_address": {
+          "title": "Complementary address",
+          "description": "Complement of the address, such as the apartment",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Apt 12"
+          ]
+        },
+        "country": {
+          "title": "Country",
+          "description": "Country of the address",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Brasil"
+          ]
+        },
+        "custom_fields": {
+          "title": "Custom fields",
+          "description": "CustomFields field with any key-value pairs.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "examples": [
+            {
+              "value_1": 800,
+              "value_2": "17f43184-f1b5-4bac-9fba-49e2d178d1a4"
+            }
+          ]
+        },
+        "date": {
+          "title": "Date",
+          "description": "Datetime of creation",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "2018-06-30 17:25:57"
+          ]
+        },
+        "mailing_address": {
+          "title": "Mailing address",
+          "description": "Indicates if is the mailing address",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true
+          ]
+        },
+        "neighborhood": {
+          "title": "Neighborhood",
+          "description": "Neighborhood of the address",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Bela Vista"
+          ]
+        },
+        "number": {
+          "title": "Number",
+          "description": "The number of the address. Accepts only numbers",
+          "type": [
+            "string",
+            "null",
+            "integer"
+          ]
+        },
+        "phones": {
+          "title": "Phones",
+          "description": "Phone numbers of the address",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/definitions/phone"
+          }
+        },
+        "state": {
+          "title": "State",
+          "description": "State of the address",
+          "type": "string",
+          "examples": [
+            "SP",
+            "AC",
+            "RJ"
+          ]
+        },
+        "zip_code": {
+          "title": "Zip code",
+          "description": "Zipcode. Depends on the region. E.g. In Brasil it's CEP",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "01310-100"
+          ]
+        }
+      }
+    },
+    "phone": {
+      "title": "Phone",
+      "description": "Phone number of an address",
+      "type": "object",
+      "required": [
+        "phone",
+        "phone_type"
+      ],
+      "properties": {
+        "phone": {
+          "title": "Phone",
+          "description": "Phone number",
+          "type": "string",
+          "examples": [
+            "999618921"
+          ]
+        },
+        "phone_type": {
+          "title": "Phone type",
+          "description": "Indicates the phone type",
+          "type": "string",
+          "examples": [
+            "MOBILE",
+            "RESIDENTIAL",
+            "COMMERCIAL"
+          ]
+        },
+        "area_code": {
+          "title": "Area code",
+          "description": "Indicates the  phone area code",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "11",
+            "61"
+          ]
+        },
+        "extension": {
+          "title": "Extension",
+          "description": "Phone's extension",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Ramal 32"
+          ]
+        },
+        "id": {
+          "title": "Phone ID",
+          "description": "Pismo ID of the phone",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "account": {
+      "title": "Account",
+      "description": "Account created for the applicant",
+      "type": "object",
+      "required": [
+        "account_id",
+        "creation_datetime",
+        "exchange_mode"
+      ],
+      "properties": {
+        "account_id": {
+          "title": "Account ID",
+          "description": "Pismo ID of the account created for the applicant",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            102778
+          ]
+        },
+        "creation_datetime": {
+          "title": "Creation datetime",
+          "description": "Date and time the account was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2019-10-18T18:26:28+00:00"
+          ]
+        },
+        "exchange_mode": {
+          "title": "Exchange mode",
+          "description": "Whether foreign transactions are charged at the exchange rate of the day they occurred (`SAME_DAY`) or of the statement's closing date (`CLOSING`)",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "enum": [
+            "SAME_DAY",
+            "CLOSING"
+          ],
+          "examples": [
+            "SAME_DAY"
+          ]
+        },
+        "account_status": {
+          "title": "Account status",
+          "description": "Current status of the account",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "BLOCKED",
+            "CANCELLED",
+            "NORMAL",
+            "STAND-BY"
+          ]
+        },
+        "administrative_division_id": {
+          "title": "Administrative division ID",
+          "description": "Pismo ID of the account's administrative division",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            2856813
+          ]
+        },
+        "centralizer": {
+          "title": "Centralizer",
+          "description": "Indicates if the account is centralizer",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true
+          ]
+        },
+        "collection_status": {
+          "title": "Collection status",
+          "description": "Financial status of the account",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "NORMAL",
+            "OVERDUE",
+            "STATEMENT_AGREEMENT"
+          ]
+        },
+        "currency_alphabetic_code": {
+          "title": "Currency alphabetic code",
+          "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the account's currency",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "minLength": 1,
+          "maxLength": 3,
+          "examples": [
+            "BRL"
+          ]
+        },
+        "currency_id": {
+          "title": "Currency ID",
+          "description": "Currency ID related to the currency.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            1
+          ]
+        },
+        "currency_numeric_code": {
+          "title": "Currency numeric code",
+          "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) numeric code of the account's currency",
+          "type": "string",
+          "pattern": "^[0-9]{3}$",
+          "minLength": 1,
+          "maxLength": 3,
+          "examples": [
+            "986"
+          ]
+        },
+        "email": {
+          "title": "Email",
+          "description": "Email address of the account",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 255,
+          "examples": [
+            "jane.doe@example.com"
+          ]
+        },
+        "external_account_id": {
+          "title": "External account ID",
+          "description": "ID the client gave the account. Omitted when the account has no external ID.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "ACCOUNT-0001"
+          ]
+        },
+        "limit": {
+          "title": "Limit",
+          "description": "Limit of the account, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            3000.0
+          ]
+        },
+        "max_limit": {
+          "title": "Maximum limit",
+          "description": "Maximum limit of the account, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            5000.0
+          ]
+        },
+        "password": {
+          "title": "Password",
+          "description": "Always empty",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            ""
+          ]
+        },
+        "total_overdraft_limit": {
+          "title": "Total overdraft limit",
+          "description": "Total overdraft limit of the account, in major units of the account's currency",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "examples": [
+            500.0
+          ]
+        },
+        "withdraw_credit_limit": {
+          "title": "Withdraw credit limit",
+          "description": "Withdrawal credit limit of the account, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            600.0
+          ]
+        }
+      }
+    },
+    "customer": {
+      "title": "Customer",
+      "description": "Customer created for the applicant",
+      "type": "object",
+      "required": [
+        "id",
+        "printed_name"
+      ],
+      "properties": {
+        "id": {
+          "title": "Customer ID",
+          "description": "Pismo ID of the customer created for the applicant",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            8675309
+          ]
+        },
+        "printed_name": {
+          "title": "Printed name",
+          "description": "The name that must be printed in the card",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 25,
+          "examples": [
+            "JANE DOE"
+          ]
+        },
+        "nickname": {
+          "title": "Nickname",
+          "description": "Customer's nickname",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "Jane"
+          ]
+        },
+        "send_password_to_phone": {
+          "title": "Send password to phone",
+          "description": "Phone that will receive the password",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "examples": [
+            "00 00000000000"
+          ]
+        },
+        "social_name": {
+          "title": "Social name",
+          "description": "Person social name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "examples": [
+            "Jane Doe"
+          ]
+        }
+      }
+    },
+    "card": {
+      "title": "Card",
+      "description": "Card of the applicant",
+      "type": "object",
+      "required": [
+        "password"
+      ],
+      "properties": {
+        "password": {
+          "title": "Password",
+          "description": "Password of the card",
+          "type": "string",
+          "examples": [
+            "****"
+          ]
+        }
+      }
+    }
+  }
+}

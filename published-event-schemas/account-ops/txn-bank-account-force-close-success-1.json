@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link force account closure processed [beta]",
+  "description": "This event occurs when an account is force closed. It carries the result of the operation: on success the account's resulting status, on failure the error. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and a `division_code` field when the account has a division.",
+  "type": "object",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "FAILED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error_code",
+          "error_message"
+        ],
+        "properties": {
+          "error_code": {
+            "title": "Error code",
+            "description": "Code of the error that made the force closure fail",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "error_message": {
+            "title": "Error message",
+            "description": "Message of the error that made the force closure fail",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCESS"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "account_id",
+          "account_status"
+        ]
+      }
+    }
+  ],
+  "required": [
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "title": "Operation status",
+      "description": "Status of the force account closure operation.",
+      "type": "string",
+      "enum": [
+        "SUCCESS",
+        "FAILED"
+      ],
+      "examples": [
+        "SUCCESS",
+        "FAILED"
+      ]
+    },
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        327729187
+      ]
+    },
+    "account_status": {
+      "title": "Account status",
+      "description": "The resulting account status after the force closure operation.",
+      "type": "string",
+      "examples": [
+        "CANCELLED"
+      ]
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "error_code": {
+      "title": "Error code",
+      "description": "Code of the error that made the force closure fail. Omitted when `status` is `SUCCESS`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "examples": [
+        "WCPFCL-0003",
+        "WCPFCL-0010"
+      ]
+    },
+    "error_message": {
+      "title": "Error message",
+      "description": "Message of the error that made the force closure fail. Omitted when `status` is `SUCCESS`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "examples": [
+        "account has uncleared checks"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        10768
+      ]
+    }
+  }
+}

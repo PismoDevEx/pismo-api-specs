@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link transaction banking account created [beta]",
+  "description": "This event occurs when a transaction banking account is created. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and an `external_parent_account_id` field when its parent account has one.",
+  "type": "object",
+  "required": [
+    "account_creation_datetime",
+    "account_id",
+    "applicant",
+    "overdraft_limit",
+    "program_id"
+  ],
+  "properties": {
+    "account_creation_datetime": {
+      "title": "Account creation datetime",
+      "description": "Date and time the account was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2025-02-01T22:07:58+00:00"
+      ]
+    },
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        100602614
+      ]
+    },
+    "applicant": {
+      "$ref": "#/definitions/applicant"
+    },
+    "overdraft_limit": {
+      "title": "Overdraft limit",
+      "description": "Overdraft limit of the account, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        20
+      ]
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_parent_account_id": {
+      "title": "External parent account ID",
+      "description": "ID the client gave the parent account. Omitted when there's no parent account or it has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0002"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "parent_account_id": {
+      "title": "Parent account ID",
+      "description": "Pismo ID of the parent account. Omitted when the account has no parent.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "examples": [
+        20
+      ]
+    },
+    "target_balance": {
+      "title": "Target balance",
+      "description": "Target balance of the account, in major units of the account's currency",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    }
+  },
+  "definitions": {
+    "applicant": {
+      "title": "Applicant",
+      "description": "Person or company that holds the account",
+      "type": "object",
+      "required": [
+        "document_number",
+        "name"
+      ],
+      "properties": {
+        "document_number": {
+          "title": "Document number",
+          "description": "Document number used to identify the account holder. The value for this field is usually a government-issued tax ID number.",
+          "type": [
+            "string"
+          ],
+          "minLength": 1,
+          "maxLength": 50,
+          "examples": [
+            "03165757712"
+          ]
+        },
+        "name": {
+          "title": "Name",
+          "description": "Person's or company's name.",
+          "type": [
+            "string"
+          ],
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "Company name"
+          ]
+        },
+        "custom_fields": {
+          "title": "Custom fields",
+          "description": "Metadata field containing key-value pairs.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "examples": [
+            {
+              "custom_info": "value"
+            }
+          ]
+        },
+        "external_id": {
+          "title": "External ID",
+          "description": "Custom entity ID string used to identify the entity within your organization",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "examples": [
+            "df8d5b61-3cc0-4ec1-a72d-61860bff8fed"
+          ]
+        }
+      }
+    }
+  }
+}

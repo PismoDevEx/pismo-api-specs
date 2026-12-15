@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link account owner changed [beta]",
+  "description": "This event occurs when the owner of an account changes. This event includes an `external_account_id` field when the account has an external ID.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "new_account_owner",
+    "old_account_owner"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        100602614
+      ]
+    },
+    "new_account_owner": {
+      "title": "New account owner",
+      "description": "New owner of the account",
+      "type": "object",
+      "properties": {
+        "email": {
+          "title": "New account owner email address",
+          "description": "Email address of the new account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "examples": [
+            "customer@domain.com"
+          ]
+        },
+        "is_active": {
+          "title": "New account owner active flag",
+          "description": "Is customer active?",
+          "type": "boolean",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "nickname": {
+          "title": "New account owner nickname",
+          "description": "Nickname of the new account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128,
+          "examples": [
+            "Mari"
+          ]
+        },
+        "printed_name": {
+          "title": "New account owner printed name",
+          "description": "New account owner name printed on a card. If `printed_name` is not provided, the platform uses the `social_name` or `name` to create the `printed_name`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 25,
+          "examples": [
+            "Maria M Silva"
+          ]
+        },
+        "social_name": {
+          "title": "New account owner social name",
+          "description": "Social name of the new account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "examples": [
+            "Maria"
+          ]
+        }
+      }
+    },
+    "old_account_owner": {
+      "title": "Old account owner",
+      "description": "Old owner of the account",
+      "type": "object",
+      "properties": {
+        "email": {
+          "title": "Old account owner email address",
+          "description": "Email address of the old account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "examples": [
+            "customer@domain.com"
+          ]
+        },
+        "is_active": {
+          "title": "Old account owner active flag",
+          "description": "Old flag that indicates whether the account owner is active.",
+          "type": "boolean",
+          "examples": [
+            false,
+            true
+          ]
+        },
+        "nickname": {
+          "title": "Old account owner nickname",
+          "description": "Nickname of the old account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128,
+          "examples": [
+            "Mari"
+          ]
+        },
+        "printed_name": {
+          "title": "Old account owner printed name",
+          "description": "Old customer name printed on a card. If `printed_name` is not specified, the platform uses the `social_name` or `name` to create the `printed_name`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 25,
+          "examples": [
+            "Maria M Silva"
+          ]
+        },
+        "social_name": {
+          "title": "Old account owner social name",
+          "description": "Social name of the old account owner",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "examples": [
+            "Maria"
+          ]
+        }
+      }
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    }
+  }
+}

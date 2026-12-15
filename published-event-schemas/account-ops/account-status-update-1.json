@@ -1,0 +1,203 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link account status changed [beta]",
+  "description": "This event occurs when an account's status changes, such as with Update account status, Roll back account status or Close account. This event includes an `external_account_id` field when the account has an external ID, and an `external_program_id` field when its program has one.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "new_status",
+    "old_status",
+    "program_id"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "maximum": 99999999999,
+      "examples": [
+        100602614
+      ]
+    },
+    "new_status": {
+      "title": "New status",
+      "description": "New status of the account, with its reason",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "title": "Status",
+          "description": "New status of the account. The predefined statuses are `NORMAL`, `BLOCKED`, `DEBIT_ONLY` and `CANCELLED`, and the organization can create its own.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": [
+            "BLOCKED",
+            "NORMAL"
+          ]
+        },
+        "reason_code": {
+          "title": "Reason code",
+          "description": "Reason code for account status change.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "LEGAL"
+          ]
+        },
+        "reason_description": {
+          "title": "Reason description",
+          "description": "Reason for account status change.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "examples": [
+            "Legal / Judicial"
+          ]
+        },
+        "reason_external_id": {
+          "title": "External reason ID",
+          "description": "ID the client gave the reason for the status change",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "examples": [
+            "REASON-0001"
+          ]
+        },
+        "reason_id": {
+          "title": "Reason ID",
+          "description": "Pismo ID of the reason for the status change",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "old_status": {
+      "title": "Old status",
+      "description": "Previous status of the account, with its reason",
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "title": "Status",
+          "description": "Previous status of the account",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": [
+            "BLOCKED",
+            "NORMAL"
+          ]
+        },
+        "reason_code": {
+          "title": "Reason code",
+          "description": "Reason code for the account status change",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "LEGAL"
+          ]
+        },
+        "reason_description": {
+          "title": "Reason description",
+          "description": "Reason description for the account status change.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "examples": [
+            "Legal/Judicial",
+            "Commercial"
+          ]
+        },
+        "reason_external_id": {
+          "title": "External reason ID",
+          "description": "ID the client gave the reason for the status change",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "examples": [
+            "REASON-0001"
+          ]
+        },
+        "reason_id": {
+          "title": "Reason ID",
+          "description": "Pismo ID of the reason for the status change",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            5
+          ]
+        }
+      }
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "maximum": 99999999999,
+      "examples": [
+        1234
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "metadata": {
+      "title": "Metadata",
+      "description": "Key-value pairs sent in the `metadata` of the status change request. Omitted when the request had none.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "key": "value"
+        }
+      ]
+    }
+  }
+}

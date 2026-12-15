@@ -1,0 +1,285 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link interest account maturity [beta]",
+  "description": "This event occurs when an interest account reaches its maturity date. It carries the account's balances and interest at maturity, and a breakdown per deposit. This event includes an `external_account_id` field when the account has an external ID, and an `external_program_id` field when its program has one.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "balance_without_interest",
+    "gross_balance",
+    "interest_gross_amount",
+    "interest_net_amount",
+    "maturity_date",
+    "net_balance",
+    "org_id",
+    "program_id",
+    "status",
+    "updated_datetime"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        123456
+      ]
+    },
+    "balance_without_interest": {
+      "title": "Balance without interest",
+      "description": "Balance of the account without interest, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "gross_balance": {
+      "title": "Gross balance",
+      "description": "Balance of the account at maturity, before taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.15
+      ]
+    },
+    "interest_gross_amount": {
+      "title": "Interest gross amount",
+      "description": "Gross interest of the account at maturity, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        0.15
+      ]
+    },
+    "interest_net_amount": {
+      "title": "Interest net amount",
+      "description": "Net interest of the account at maturity, after taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        0.1
+      ]
+    },
+    "maturity_date": {
+      "title": "Maturity date",
+      "description": "Date the account's interest period ends, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2022-12-01"
+      ]
+    },
+    "net_balance": {
+      "title": "Net balance",
+      "description": "Balance of the account at maturity, after interest and taxes, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.1
+      ]
+    },
+    "org_id": {
+      "title": "Organization ID",
+      "description": "ID of the organization the account belongs to",
+      "type": "string",
+      "examples": [
+        "08102A0B-D4F8-42A2-8B0E-2052D05577D7"
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        1234
+      ]
+    },
+    "status": {
+      "title": "Account status",
+      "description": "Status of the account at maturity",
+      "type": "string",
+      "enum": [
+        "MATURED"
+      ],
+      "examples": [
+        "MATURED"
+      ]
+    },
+    "updated_datetime": {
+      "title": "Updated datetime",
+      "description": "Date and time the account was last updated, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2020-12-29T19:48:25+00:00"
+      ]
+    },
+    "deposits": {
+      "title": "Deposits",
+      "description": "Deposit-level maturity breakdown.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/deposit"
+      }
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division. Omitted when the account has no division.",
+      "type": "string",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "taxes": {
+      "$ref": "#/definitions/tax"
+    }
+  },
+  "definitions": {
+    "deposit": {
+      "title": "Deposit",
+      "description": "Deposit-level maturity balances.",
+      "type": "object",
+      "required": [
+        "balance_without_interest",
+        "gross_balance",
+        "interest_gross_amount",
+        "interest_net_amount",
+        "net_balance",
+        "tracking_id"
+      ],
+      "properties": {
+        "balance_without_interest": {
+          "title": "Balance without interest",
+          "description": "Balance of the deposit without interest, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.0
+          ]
+        },
+        "gross_balance": {
+          "title": "Gross balance",
+          "description": "Balance of the deposit at maturity, before taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.15
+          ]
+        },
+        "interest_gross_amount": {
+          "title": "Interest gross amount",
+          "description": "Gross interest of the deposit at maturity, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.15
+          ]
+        },
+        "interest_net_amount": {
+          "title": "Interest net amount",
+          "description": "Net interest of the deposit at maturity, after taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.1
+          ]
+        },
+        "net_balance": {
+          "title": "Net balance",
+          "description": "Balance of the deposit at maturity, after interest and taxes, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            100.1
+          ]
+        },
+        "tracking_id": {
+          "title": "Tracking ID",
+          "description": "ID the client gave the deposit",
+          "type": "string",
+          "examples": [
+            "d0855c6b-b037-4dce-94c5-7a6ffc1800a3"
+          ]
+        },
+        "taxes": {
+          "$ref": "#/definitions/tax"
+        }
+      }
+    },
+    "tax": {
+      "title": "Tax",
+      "description": "Tax applied to the balance. Omitted when no tax applies.",
+      "type": "object",
+      "required": [
+        "amount",
+        "name",
+        "rate"
+      ],
+      "properties": {
+        "amount": {
+          "title": "Tax amount",
+          "description": "Amount of the tax, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.05
+          ]
+        },
+        "name": {
+          "title": "Tax name",
+          "description": "Name of the tax",
+          "type": "string",
+          "examples": [
+            "IR",
+            "IOF"
+          ]
+        },
+        "rate": {
+          "title": "Tax rate",
+          "description": "Rate of the tax, as a fraction of 1 (`0.225` = 22.5%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.225
+          ]
+        }
+      }
+    }
+  }
+}

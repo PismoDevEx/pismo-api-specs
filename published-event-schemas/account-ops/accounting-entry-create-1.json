@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link accounting entry created [beta]",
+  "description": "This event occurs when an accounting entry is created, from the accounting script configuration or with Create accounting entry. This event includes an `external_account_id` field when the account has an external ID, and an `external_program_id` field when its program has one. The accounting accounts are identified by their numbers in the program.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "accounting_entry_id",
+    "accounting_event_id",
+    "amount",
+    "created_datetime",
+    "credit_accounting_account_number",
+    "debit_accounting_account_number",
+    "description",
+    "entry_type_id",
+    "event_date",
+    "program_id",
+    "transaction_id"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        1000001
+      ]
+    },
+    "accounting_entry_id": {
+      "title": "Accounting entry ID",
+      "description": "Pismo ID of the accounting entry",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        15335085
+      ]
+    },
+    "accounting_event_id": {
+      "title": "Accounting event ID",
+      "description": "Pismo ID of the accounting event that created the entry",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        15335085
+      ]
+    },
+    "amount": {
+      "title": "Amount",
+      "description": "Total amount of the accounting entry, in major units of the account's currency",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        240.48
+      ]
+    },
+    "created_datetime": {
+      "title": "Created datetime",
+      "description": "Date and time the accounting entry was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2020-07-06T05:09:33-03:00"
+      ]
+    },
+    "credit_accounting_account_number": {
+      "title": "Credit accounting account number",
+      "description": "Number of the accounting account credited, as the accounting API identifies it in the program",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "examples": [
+        "1000003"
+      ]
+    },
+    "debit_accounting_account_number": {
+      "title": "Debit accounting account number",
+      "description": "Number of the accounting account debited, as the accounting API identifies it in the program",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "examples": [
+        "1000002"
+      ]
+    },
+    "description": {
+      "title": "Description",
+      "description": "Description of the accounting entry",
+      "type": "string",
+      "examples": [
+        "ENCARGOS ROTATIVO"
+      ]
+    },
+    "entry_type_id": {
+      "title": "Entry type ID",
+      "description": "ID of the accounting entry's type",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        2020
+      ]
+    },
+    "event_date": {
+      "title": "Event date",
+      "description": "Date of the event, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2020-07-06"
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        252
+      ]
+    },
+    "transaction_id": {
+      "title": "Transaction ID",
+      "description": "Pismo ID of the transaction of the accounting entry",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        15335085
+      ]
+    },
+    "authorization_date": {
+      "title": "Authorization date",
+      "description": "Date of the authorization, in `YYYY-MM-DD` format",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "examples": [
+        "2020-07-06"
+      ]
+    },
+    "credit_cost_center": {
+      "title": "Credit cost center",
+      "description": "Number of the cost center of the credit accounting account. Omitted when the entry has none.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "CC-2001"
+      ]
+    },
+    "debit_cost_center": {
+      "title": "Debit cost center",
+      "description": "Number of the cost center of the debit accounting account. Omitted when the entry has none.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "CC-1001"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "installment_number": {
+      "title": "Installment number",
+      "description": "Number of the installment, starting at 1",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int32",
+      "minimum": 1,
+      "maximum": 2147483647,
+      "examples": [
+        1,
+        12
+      ]
+    }
+  }
+}

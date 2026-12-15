@@ -1,0 +1,332 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link interest account updated [beta]",
+  "description": "This event occurs when an account's interest configuration is updated. This event includes an `external_account_id` field when the account has an external ID.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "updated_datetime"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        123456
+      ]
+    },
+    "updated_datetime": {
+      "title": "Updated datetime",
+      "description": "Date and time the interest configuration was updated, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2024-01-15T14:32:00+00:00"
+      ]
+    },
+    "benchmark": {
+      "title": "Benchmark",
+      "description": "Market index the interest is measured against: `BOE` (Bank of England, UK), `DI` (Interbank Deposit Contract, Brazil), `FED` (Federal Reserve System, USA), `FIXED` (no benchmark, the change has a `fixed_interest_rate`), `RBA` (Reserve Bank of Australia), `RBI` (Reserve Bank of India) or `TO` (Overnight Interbank Target Rate, Mexico)",
+      "type": "string",
+      "enum": [
+        "BOE",
+        "DI",
+        "FED",
+        "FIXED",
+        "RBA",
+        "RBI",
+        "TO"
+      ],
+      "examples": [
+        "DI",
+        "FED",
+        "FIXED"
+      ]
+    },
+    "capitalization_day": {
+      "title": "Capitalization day",
+      "description": "Calendar day of the month capitalization occurs: an integer from 1 to 28, or `LAST_DAY` for the last day of the month. Omitted when the account uses interval-based capitalization.",
+      "type": "string",
+      "examples": [
+        "15",
+        "LAST_DAY"
+      ]
+    },
+    "capitalization_frequency": {
+      "title": "Capitalization frequency",
+      "description": "This determines when the clients will have their interest paid. It can be daily, monthly, quarterly, half yearly, yearly or at maturity.",
+      "type": "string",
+      "enum": [
+        "DAILY",
+        "MONTHLY",
+        "QUARTERLY",
+        "HALF_YEARLY",
+        "YEARLY",
+        "MATURITY"
+      ],
+      "examples": [
+        "DAILY",
+        "MONTHLY"
+      ]
+    },
+    "capitalization_period_position": {
+      "title": "Capitalization period position",
+      "description": "Which month within a multi-month capitalization frequency the capitalization day applies to. Omitted when it isn't configured.",
+      "type": "string",
+      "enum": [
+        "PERIOD_START",
+        "PERIOD_END"
+      ],
+      "examples": [
+        "PERIOD_START",
+        "PERIOD_END"
+      ]
+    },
+    "effective_date": {
+      "title": "Effective date",
+      "description": "First day on which the change applies, in `YYYY-MM-DD` format. Present only for changes made with Update account interest.",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2026-10-28"
+      ]
+    },
+    "end_date": {
+      "title": "End date",
+      "description": "Last day on which the change applies, inclusive, in `YYYY-MM-DD` format. Omitted when the change has no end.",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2026-11-28"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "fixed_interest_rate": {
+      "title": "Fixed interest rate",
+      "description": "Nominal annual interest rate, as a fraction of 1 (`0.1` = 10% a year)",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        0.05
+      ]
+    },
+    "interest_by_tiers": {
+      "title": "Interest by tiers",
+      "description": "Configuration for tiered interest calculation",
+      "type": "object",
+      "properties": {
+        "tier_calculation": {
+          "title": "Tier calculation method",
+          "description": "Method used for tier calculation",
+          "type": "string",
+          "enum": [
+            "RETROACTIVE",
+            "NON_RETROACTIVE"
+          ],
+          "examples": [
+            "RETROACTIVE"
+          ]
+        },
+        "tiers": {
+          "title": "Tiers",
+          "description": "List of interest tiers, 1 to 100",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/tier"
+          }
+        },
+        "type": {
+          "title": "Tier type",
+          "description": "Type of tier calculation",
+          "type": "string",
+          "enum": [
+            "AMOUNT",
+            "TERM"
+          ],
+          "examples": [
+            "AMOUNT",
+            "TERM"
+          ]
+        }
+      }
+    },
+    "margin": {
+      "title": "Margin",
+      "description": "Spread added to the benchmark rate, nominal annual, as a fraction of 1 (a `benchmark` of 0.025 with a `margin` of 0.02 is 0.045 a year)",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        0.02
+      ]
+    },
+    "margin_rate": {
+      "title": "Margin rate",
+      "description": "Multiplier of the benchmark rate, as a fraction of 1 (`1.1` = 110% of the benchmark)",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        1.1
+      ]
+    },
+    "metadata": {
+      "title": "Metadata",
+      "description": "Key-value pairs sent with the change, up to 4096 bytes as JSON. An empty object when the change was sent without them.",
+      "type": "object",
+      "examples": [
+        {
+          "change_reference": "EXAMPLE-001"
+        }
+      ]
+    },
+    "tax_config_affected": {
+      "title": "Tax config affected",
+      "description": "Whether the change adds, changes or removes `tax_withholding` or `taxes_exemption`, compared with the configuration in force on its `effective_date`, including a change of only the `effective_date` or `end_date` of that configuration. It doesn't mean that tax was calculated, charged, withheld or posted. Present for changes made with Update account interest, and omitted for changes made in other ways, where its absence means unknown, not `false`.",
+      "type": "boolean",
+      "examples": [
+        true,
+        false
+      ]
+    },
+    "tax_withholding": {
+      "title": "Tax withholding",
+      "description": "Configuration for tax withholding rules",
+      "type": "object",
+      "properties": {
+        "fee_processing_code": {
+          "title": "Fee processing code",
+          "description": "Processing code configured in the fee model in order to charge a tax, penalty or fee",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "123456"
+          ]
+        },
+        "tax_rules": {
+          "title": "Tax rules",
+          "description": "Array of tax rule configurations",
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/tax_rule"
+          }
+        },
+        "withholding_moment": {
+          "title": "Withholding moment",
+          "description": "When tax withholding occurs",
+          "type": "string",
+          "enum": [
+            "ACCRUAL",
+            "CAPITALIZATION"
+          ],
+          "examples": [
+            "ACCRUAL",
+            "CAPITALIZATION"
+          ]
+        }
+      }
+    },
+    "taxes_exemption": {
+      "title": "Taxes exemption",
+      "description": "Indicates if the account is exempt from taxes",
+      "type": "boolean",
+      "examples": [
+        false
+      ]
+    }
+  },
+  "definitions": {
+    "tier": {
+      "title": "Tier",
+      "description": "Individual tier configuration for tiered interest calculation",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "title": "Tier amount",
+          "description": "Amount of an `AMOUNT` tier, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            1000
+          ]
+        },
+        "days": {
+          "title": "Days",
+          "description": "Number of days for this tier",
+          "type": "integer",
+          "format": "int32",
+          "examples": [
+            30
+          ]
+        },
+        "fixed_interest_rate": {
+          "title": "Fixed interest rate",
+          "description": "The tier's nominal annual interest rate, as a fraction of 1 (`0.045` = 4.5% a year)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.045
+          ]
+        },
+        "margin_rate": {
+          "title": "Margin rate",
+          "description": "The tier's multiplier of the benchmark rate, as a fraction of 1 (`1.1` = 110% of the benchmark)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            1.1
+          ]
+        }
+      }
+    },
+    "tax_rule": {
+      "title": "Tax rule",
+      "description": "Individual tax rule configuration",
+      "type": "object",
+      "properties": {
+        "description": {
+          "title": "Description",
+          "description": "Description of the tax rule",
+          "type": "string",
+          "maxLength": 128,
+          "examples": [
+            "Federal Tax",
+            "Tax Above Threshold"
+          ]
+        },
+        "fixed_percentage": {
+          "title": "Fixed percentage",
+          "description": "Fixed rate the tax rule applies, as a fraction of 1 (`0.0038` = 0.38%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.0038
+          ]
+        },
+        "threshold_amount": {
+          "title": "Threshold amount",
+          "description": "Amount above which the tax rule applies, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            1500.0
+          ]
+        }
+      }
+    }
+  }
+}

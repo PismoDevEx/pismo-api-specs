@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link cycle closing completed [beta]",
+  "description": "This event occurs when the cycle closing of an organization, a program or a division is completed. This event includes an `external_program_id` field when the target program has an external ID, and the `division_code` of a target division.",
+  "type": "object",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "target_type": {
+            "const": "PROGRAM"
+          }
+        },
+        "required": [
+          "target_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "program_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "target_type": {
+            "const": "DIVISION"
+          }
+        },
+        "required": [
+          "target_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "division_id"
+        ]
+      }
+    }
+  ],
+  "required": [
+    "business_date",
+    "cycle_closing_datetime",
+    "next_business_date",
+    "target_type"
+  ],
+  "properties": {
+    "business_date": {
+      "title": "Cycle closing business date",
+      "description": "Business date the cycle closing ran for, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2025-04-26"
+      ]
+    },
+    "cycle_closing_datetime": {
+      "title": "Cycle closing datetime",
+      "description": "Date and time the cycle closing event was issued, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2025-04-27T21:59:59+00:00"
+      ]
+    },
+    "next_business_date": {
+      "title": "Next business date",
+      "description": "Next business date, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2025-04-28"
+      ]
+    },
+    "target_type": {
+      "title": "Target type",
+      "description": "Level of the cycle closing: an organization (`ORGANIZATION`), a program (`PROGRAM`) or a division (`DIVISION`)",
+      "type": "string",
+      "enum": [
+        "ORGANIZATION",
+        "PROGRAM",
+        "DIVISION"
+      ],
+      "examples": [
+        "DIVISION"
+      ]
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the target division, unique within the organization. Only when `target_type` is `DIVISION`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the target division. Only when `target_type` is `DIVISION`.",
+      "type": "string",
+      "format": "uuid",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the target program, when `target_type` is `PROGRAM`. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "is_holiday": {
+      "title": "Is holiday",
+      "description": "Is the business date a holiday?",
+      "type": "boolean",
+      "examples": [
+        true
+      ]
+    },
+    "is_weekend": {
+      "title": "Is weekend",
+      "description": "Does the business date fall on a weekend?",
+      "type": "boolean",
+      "examples": [
+        false
+      ]
+    },
+    "org_id": {
+      "title": "Organization ID",
+      "description": "ID of the target organization. Only when `target_type` is `ORGANIZATION`.",
+      "type": "string",
+      "examples": [
+        "TN-00000000-0000-0000-0000-000000000001"
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the target program. Only when `target_type` is `PROGRAM`.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        1234
+      ]
+    }
+  }
+}

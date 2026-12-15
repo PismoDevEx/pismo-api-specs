@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link average balance calculated [beta]",
+  "description": "This event occurs when an account's average balance is calculated for a period. This event includes an `external_account_id` field when the account has an external ID.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "average_balance",
+    "balance_types_to_calculate",
+    "begin_date_datetime",
+    "created_datetime",
+    "end_date_datetime"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        118245087
+      ]
+    },
+    "average_balance": {
+      "title": "Average balance",
+      "description": "Average balance for the period, in major units of `currency_numeric_code`",
+      "type": "number",
+      "format": "double",
+      "examples": [
+        100.0
+      ]
+    },
+    "balance_types_to_calculate": {
+      "title": "Balance types to calculate",
+      "description": "List of the balance types of the calculation. With more than one, the average is of their sum.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/balance_types"
+      }
+    },
+    "begin_date_datetime": {
+      "title": "Begin date datetime",
+      "description": "Start of the period, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2021-06-01T00:00:00+00:00"
+      ]
+    },
+    "created_datetime": {
+      "title": "Created datetime",
+      "description": "Date and time the calculation started, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2021-07-01T00:00:00+00:00"
+      ]
+    },
+    "end_date_datetime": {
+      "title": "End date datetime",
+      "description": "End of the period, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2021-06-30T23:59:59+00:00"
+      ]
+    },
+    "currency_numeric_code": {
+      "title": "Currency numeric code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) numeric code of the average balance's currency",
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
+      "examples": [
+        "986"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "updated_datetime": {
+      "title": "Updated datetime",
+      "description": "Date and time the calculation was completed, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2021-07-01T00:00:00+00:00"
+      ]
+    }
+  },
+  "definitions": {
+    "balance_types": {
+      "title": "Balance type",
+      "description": "Balance type the average balance was calculated for",
+      "type": "string",
+      "enum": [
+        "AVAILABLE",
+        "SAVINGS",
+        "HELD_FUNDS"
+      ],
+      "examples": [
+        "AVAILABLE"
+      ]
+    }
+  }
+}

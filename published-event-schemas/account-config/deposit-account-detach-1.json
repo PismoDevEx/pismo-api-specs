@@ -1,0 +1,1051 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link account detached [beta]",
+  "description": "This event occurs when a deposit product is detached from an account. This event includes an `external_account_id` field when the account has an external ID, an `external_deposit_product_id` field when the product has one, and an `external_interest_plan_id` field when its interest plan has one.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "attached_datetime",
+    "deposit",
+    "detach_tracking_id",
+    "detached_datetime"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account the deposit product was attached to",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        123456
+      ]
+    },
+    "attached_datetime": {
+      "title": "Attached datetime",
+      "description": "Date and time the deposit product was attached, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-10-01T12:00:00+00:00"
+      ]
+    },
+    "deposit": {
+      "$ref": "#/definitions/deposit"
+    },
+    "detach_tracking_id": {
+      "title": "Detach tracking ID",
+      "description": "Tracking ID of the detach request",
+      "type": "string",
+      "examples": [
+        "1b0bf6a1-4c2d-4e8f-9a3b-5d7c9e1e63d2"
+      ]
+    },
+    "detached_datetime": {
+      "title": "Detached datetime",
+      "description": "Date and time the deposit product was detached, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-10-01T12:00:00+00:00"
+      ]
+    },
+    "effective_date": {
+      "title": "Effective date",
+      "description": "Date the attachment is valid from, in `YYYY-MM-DD` format. The maturity is counted from it.",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2026-05-28"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "interest_capitalization_mode": {
+      "title": "Interest capitalization mode",
+      "description": "Capitalization mode of the attachment when it was detached: the capitalized amount was added to the principal (`REINVEST`, the default) or sent to the payout account (`PAYOUT`)",
+      "type": "string",
+      "enum": [
+        "PAYOUT",
+        "REINVEST"
+      ],
+      "examples": [
+        "REINVEST"
+      ]
+    },
+    "maturity_period": {
+      "$ref": "#/definitions/maturity_period"
+    },
+    "metadata": {
+      "title": "Custom fields",
+      "description": "Key-value pairs of the attachment",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "custom_info": "value"
+        }
+      ]
+    },
+    "overrides": {
+      "$ref": "#/definitions/overrides"
+    }
+  },
+  "definitions": {
+    "maturity_instructions": {
+      "title": "Maturity instructions",
+      "description": "Instructions for what to do with funds once maturity date is reached",
+      "type": "object",
+      "required": [
+        "interest",
+        "principal"
+      ],
+      "properties": {
+        "interest": {
+          "title": "Interest",
+          "description": "How interest funds are processed once the maturity date is reached, it can be either `PAY` or `ROLLOVER`",
+          "type": "string",
+          "enum": [
+            "PAY",
+            "ROLLOVER"
+          ],
+          "examples": [
+            "PAY",
+            "ROLLOVER"
+          ]
+        },
+        "principal": {
+          "title": "Principal",
+          "description": "How principal (initial investment) funds are processed once the maturity date is reached, it can be either `PAY` or `ROLLOVER`",
+          "type": "string",
+          "enum": [
+            "PAY",
+            "ROLLOVER"
+          ],
+          "examples": [
+            "PAY",
+            "ROLLOVER"
+          ]
+        }
+      }
+    },
+    "processing_codes": {
+      "title": "Processing codes",
+      "description": "Processing codes used for accounting",
+      "type": "object",
+      "required": [
+        "detach_processing_code",
+        "interest_processing_code"
+      ],
+      "properties": {
+        "detach_processing_code": {
+          "title": "Detach processing code",
+          "description": "Processing code for detach processing",
+          "type": "string",
+          "examples": [
+            "202528"
+          ]
+        },
+        "interest_processing_code": {
+          "title": "Interest processing code",
+          "description": "Processing code of the transactions that pay the deposit's interest",
+          "type": "string",
+          "examples": [
+            "202526"
+          ]
+        }
+      }
+    },
+    "deposit": {
+      "title": "Deposit product",
+      "description": "Deposit product information",
+      "type": "object",
+      "required": [
+        "created_datetime",
+        "interest_plan_id",
+        "maturity_instructions",
+        "name",
+        "processing_codes",
+        "product_id",
+        "status",
+        "term_type"
+      ],
+      "properties": {
+        "created_datetime": {
+          "title": "Created datetime",
+          "description": "Date and time the deposit product was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2024-01-23T13:26:25+00:00"
+          ]
+        },
+        "interest_plan_id": {
+          "title": "Interest plan ID",
+          "description": "ID of the deposit product's interest plan, generated by the platform",
+          "type": "string",
+          "format": "uuid",
+          "examples": [
+            "b935acaf-886c-4817-8f7c-c2cc3ce4d509"
+          ]
+        },
+        "maturity_instructions": {
+          "$ref": "#/definitions/maturity_instructions"
+        },
+        "name": {
+          "title": "Product name",
+          "description": "Name given to the product by the customer",
+          "type": "string",
+          "examples": [
+            "My product"
+          ]
+        },
+        "processing_codes": {
+          "$ref": "#/definitions/processing_codes"
+        },
+        "product_id": {
+          "title": "Product ID",
+          "description": "ID of the deposit product, generated by the platform",
+          "type": "string",
+          "format": "uuid",
+          "examples": [
+            "2c336e9d-d04f-4fd0-8f6e-25808f48d70c"
+          ]
+        },
+        "status": {
+          "title": "Status",
+          "description": "Deposit product status",
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "ACTIVE",
+            "INACTIVE",
+            "EXPIRED"
+          ],
+          "examples": [
+            "ACTIVE"
+          ]
+        },
+        "term_type": {
+          "title": "Term type",
+          "description": "Type of deposit product term: `FIXED` or `FLEXIBLE`",
+          "type": "string",
+          "enum": [
+            "FIXED",
+            "FLEXIBLE"
+          ],
+          "examples": [
+            "FIXED",
+            "FLEXIBLE"
+          ]
+        },
+        "cool_off_period": {
+          "title": "Cool-off period",
+          "description": "Period in days during which withdrawals are allowed without penalties",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            3
+          ]
+        },
+        "end_date": {
+          "title": "End date",
+          "description": "Deposit product end date. The format is `YYYY-MM-DD`.",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2025-01-23"
+          ]
+        },
+        "external_deposit_product_id": {
+          "title": "External deposit product ID",
+          "description": "ID the client gave the deposit product. Omitted when the product has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "DEPOSIT-PRODUCT-0001"
+          ]
+        },
+        "external_interest_plan_id": {
+          "title": "External interest plan ID",
+          "description": "ID the client gave the interest plan. Omitted when the plan has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "INTEREST-PLAN-0001"
+          ]
+        },
+        "funding_duration": {
+          "title": "Funding duration",
+          "description": "Period in days during which funds can be deposited into the account before operations are blocked",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            5
+          ]
+        },
+        "max_amount": {
+          "title": "Maximum amount",
+          "description": "Maximum deposit amount, in major units of the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            20.7,
+            30
+          ]
+        },
+        "max_term": {
+          "title": "Maximum term",
+          "description": "Maximum term duration, in days",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            10
+          ]
+        },
+        "metadata": {
+          "title": "Custom fields",
+          "description": "Key-value pair metadata field.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "examples": [
+            {
+              "custom_info": "value"
+            }
+          ]
+        },
+        "min_amount": {
+          "title": "Minimum amount",
+          "description": "Minimum balance to earn interest, in major units of the account's currency. Below it, no interest is calculated.",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            10.2,
+            20
+          ]
+        },
+        "min_term": {
+          "title": "Minimum term",
+          "description": "Minimum term duration, in days",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            5
+          ]
+        },
+        "notices": {
+          "$ref": "#/definitions/notices"
+        },
+        "penalties": {
+          "$ref": "#/definitions/deposit_penalties"
+        },
+        "product_type": {
+          "title": "Product type",
+          "description": "Product type. Always `DEPOSIT` for a deposit product.",
+          "type": "string",
+          "enum": [
+            "DEPOSIT"
+          ],
+          "examples": [
+            "DEPOSIT"
+          ]
+        },
+        "start_date": {
+          "title": "Start date",
+          "description": "Deposit product start date. The format is `YYYY-MM-DD`.",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2024-01-23"
+          ]
+        },
+        "updated_datetime": {
+          "title": "Updated datetime",
+          "description": "Date and time the deposit product was last updated, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when it was never updated.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2024-01-24T10:15:00+00:00"
+          ]
+        }
+      }
+    },
+    "maturity_period": {
+      "title": "Maturity period",
+      "description": "Maturity period of the attachment, with its `unit`, `value` and `calendar_maturity_date`. When the request has no maturity period, the product's default applies.",
+      "type": "object",
+      "required": [
+        "calendar_maturity_date",
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "calendar_maturity_date": {
+          "title": "Calendar maturity date",
+          "description": "Effective maturity date. The format is `YYYY-MM-DD`.",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2026-05-28"
+          ]
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Time unit of the maturity period",
+          "type": "string",
+          "enum": [
+            "DAYS",
+            "WEEKS",
+            "MONTHS",
+            "YEARS"
+          ],
+          "examples": [
+            "DAYS",
+            "MONTHS"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "description": "Number of time units until maturity, 1 or more",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "examples": [
+            365,
+            6
+          ]
+        }
+      }
+    },
+    "overrides": {
+      "title": "Attachment overrides",
+      "description": "A saved record of the per\u2011attachment overrides applied on top of the product defaults. This object appears only when at least one override was provided, and each field is included only if it was explicitly set.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "maturity_instructions": {
+          "$ref": "#/definitions/maturity_instructions_override"
+        },
+        "penalties": {
+          "$ref": "#/definitions/penalties_override"
+        },
+        "renewal_term": {
+          "$ref": "#/definitions/renewal_term_override"
+        }
+      }
+    },
+    "maturity_instructions_override": {
+      "title": "Maturity instructions override",
+      "description": "Override that controls the deposit's behavior at maturity. Any field you omit follows the normal fallback sequence, moving from the account level to the program and then to the product defaults.",
+      "type": "object",
+      "properties": {
+        "interest": {
+          "title": "Interest",
+          "description": "Specifies how the interest is handled once the deposit matures.",
+          "type": "string",
+          "enum": [
+            "ROLLOVER",
+            "PAY"
+          ],
+          "examples": [
+            "PAY"
+          ]
+        },
+        "principal": {
+          "title": "Principal",
+          "description": "Specifies how the principal is handled once the deposit matures.",
+          "type": "string",
+          "enum": [
+            "ROLLOVER",
+            "PAY"
+          ],
+          "examples": [
+            "ROLLOVER"
+          ]
+        },
+        "reason": {
+          "title": "Reason",
+          "description": "Optional audit-trail reason.",
+          "type": "string",
+          "maxLength": 100,
+          "examples": [
+            "Customer preference at onboarding"
+          ]
+        }
+      }
+    },
+    "renewal_term_override": {
+      "title": "Renewal term override",
+      "description": "Recurring rollover term, not the same as the initial `maturity_period`. The response reflects the structure of the request. If the client supplies `unit` and `value`, those fields appear in the response. If the client supplies `renewal_calendar_maturity_date`, the response returns that date as a string.",
+      "type": "object",
+      "properties": {
+        "renewal_calendar_maturity_date": {
+          "title": "Renewal calendar maturity date",
+          "description": "Returned only when the request uses the calendar format. Format = `YYYY-MM-DD`.",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2027-05-22"
+          ]
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Time unit of the renewal term.",
+          "type": "string",
+          "enum": [
+            "DAYS",
+            "WEEKS",
+            "MONTHS",
+            "YEARS"
+          ],
+          "examples": [
+            "MONTHS"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "description": "Number of units (>= 1).",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "examples": [
+            6
+          ]
+        }
+      }
+    },
+    "penalties_override": {
+      "title": "Penalties override",
+      "description": "Saved overrides for each penalty type. Only types with configured overrides appear. Each entry includes `waived`, the relevant type-specific fields, and an optional `valid_until_datetime` for the scheduled revert.",
+      "type": "object",
+      "properties": {
+        "early_withdrawal_after_opening": {
+          "$ref": "#/definitions/early_withdrawal_after_opening_override"
+        },
+        "grace_period": {
+          "$ref": "#/definitions/grace_period_override"
+        },
+        "reason": {
+          "title": "Reason",
+          "description": "Optional audit-trail reason for the entire penalties block.",
+          "type": "string",
+          "maxLength": 100,
+          "examples": [
+            "Q4 2026 VIP retention package"
+          ]
+        },
+        "subsequent_withdrawals": {
+          "$ref": "#/definitions/subsequent_withdrawals_override"
+        },
+        "tiered_interest_forfeiture": {
+          "$ref": "#/definitions/tiered_interest_forfeiture_override"
+        },
+        "withdrawal_fee": {
+          "$ref": "#/definitions/withdrawal_fee_override"
+        }
+      }
+    },
+    "grace_period_override": {
+      "title": "Grace period override",
+      "description": "Grace\u2011period override. Type\u2011specific fields are optional, and any field you omit follows the normal fallback sequence.",
+      "type": "object",
+      "required": [
+        "waived"
+      ],
+      "properties": {
+        "waived": {
+          "title": "Waived",
+          "description": "`true` = fully exempt; `false` = penalty active (customized via the fields below).",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "duration_days": {
+          "title": "Duration days",
+          "description": "Grace period duration, in days.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            7
+          ]
+        },
+        "penalty_interest_days": {
+          "title": "Penalty interest days",
+          "description": "Number of interest days to forfeit as penalty.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            30
+          ]
+        },
+        "valid_until_datetime": {
+          "title": "Valid until datetime",
+          "description": "Date and time the override is reverted, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when no revert is scheduled.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2026-12-31T23:59:59+00:00"
+          ]
+        }
+      }
+    },
+    "early_withdrawal_after_opening_override": {
+      "title": "Early withdrawal after opening override",
+      "description": "Override of the early withdrawal after opening penalty",
+      "type": "object",
+      "required": [
+        "waived"
+      ],
+      "properties": {
+        "waived": {
+          "title": "Waived",
+          "description": "`true` = fully exempt; `false` = penalty active.",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "applicable_within_days": {
+          "title": "Applicable within days",
+          "description": "Defines how many days after opening the penalty becomes applicable.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            30
+          ]
+        },
+        "penalty_interest_days": {
+          "title": "Penalty interest days",
+          "description": "Number of days multiplied by the applicable interest rate to determine the penalty.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            90
+          ]
+        },
+        "valid_until_datetime": {
+          "title": "Valid until datetime",
+          "description": "Date and time the override is reverted, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when no revert is scheduled.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2026-12-31T23:59:59+00:00"
+          ]
+        }
+      }
+    },
+    "withdrawal_fee_override": {
+      "title": "Withdrawal fee override",
+      "description": "Override of the withdrawal fee penalty",
+      "type": "object",
+      "required": [
+        "waived"
+      ],
+      "properties": {
+        "waived": {
+          "title": "Waived",
+          "description": "`true` = fully exempt; `false` = penalty active.",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "type": {
+          "title": "Type",
+          "description": "Withdrawal fee type.",
+          "type": "string",
+          "enum": [
+            "PERCENTAGE",
+            "FIXED"
+          ],
+          "examples": [
+            "PERCENTAGE"
+          ]
+        },
+        "valid_until_datetime": {
+          "title": "Valid until datetime",
+          "description": "Date and time the override is reverted, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when no revert is scheduled.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2026-12-31T23:59:59+00:00"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "description": "Value of the withdrawal fee override, greater than 0: for `PERCENTAGE`, a fraction of the withdrawal amount (`0.015` = 1.5%); for `FIXED`, an amount in the account's currency",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.015
+          ]
+        }
+      }
+    },
+    "tiered_interest_forfeiture_override": {
+      "title": "Tiered interest forfeiture override",
+      "description": "Tiered interest forfeiture override. Tiers replace the product's tiers when provided.",
+      "type": "object",
+      "required": [
+        "waived"
+      ],
+      "properties": {
+        "waived": {
+          "title": "Waived",
+          "description": "`true` = fully exempt; `false` = penalty active.",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "tiers": {
+          "title": "Tiers",
+          "description": "List of tier definitions. Each tier replaces the product's tier configuration.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/tiered_interest_forfeiture_tier"
+          }
+        },
+        "valid_until_datetime": {
+          "title": "Valid until datetime",
+          "description": "Date and time the override is reverted, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when no revert is scheduled.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2026-12-31T23:59:59+00:00"
+          ]
+        }
+      }
+    },
+    "tiered_interest_forfeiture_tier": {
+      "title": "Tiered interest forfeiture tier",
+      "description": "Single tier in a tiered interest forfeiture override.",
+      "type": "object",
+      "required": [
+        "forfeited_interest_days",
+        "min_days_held"
+      ],
+      "properties": {
+        "forfeited_interest_days": {
+          "title": "Forfeited interest days",
+          "description": "Number of interest days to forfeit as penalty for this tier",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            30
+          ]
+        },
+        "min_days_held": {
+          "title": "Minimum days held",
+          "description": "Minimum number of days the deposit must be held for this tier to apply.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            1
+          ]
+        },
+        "max_days_held": {
+          "title": "Maximum days held",
+          "description": "Maximum number of days the deposit can remain in this tier. If omitted, the tier has no maximum duration.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "examples": [
+            90
+          ]
+        }
+      }
+    },
+    "subsequent_withdrawals_override": {
+      "title": "Subsequent withdrawals override",
+      "description": "Subsequent withdrawals (Regulation D) override.",
+      "type": "object",
+      "required": [
+        "waived"
+      ],
+      "properties": {
+        "waived": {
+          "title": "Waived",
+          "description": "`true` = fully exempt; `false` = penalty active.",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        },
+        "applicable_within_days": {
+          "title": "Applicable within days",
+          "description": "Specifies how many days after a withdrawal the Pismo platform continues to treat a new withdrawal as penalty\u2011eligible.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "examples": [
+            30
+          ]
+        },
+        "penalty_interest_days": {
+          "title": "Penalty interest days",
+          "description": "Number of interest days to forfeit as the penalty amount.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "examples": [
+            7
+          ]
+        },
+        "valid_until_datetime": {
+          "title": "Valid until datetime",
+          "description": "Date and time the override is reverted, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when no revert is scheduled.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2026-12-31T23:59:59+00:00"
+          ]
+        },
+        "window_behavior": {
+          "title": "Window behavior",
+          "description": "Controls how the penalty window behaves after each withdrawal. `ROLLING` resets the window on every withdrawal, and `FIXED` sets it on the first withdrawal and keeps it unchanged.",
+          "type": "string",
+          "enum": [
+            "ROLLING",
+            "FIXED"
+          ],
+          "examples": [
+            "ROLLING"
+          ]
+        }
+      }
+    },
+    "deposit_penalties": {
+      "title": "Penalties",
+      "description": "Product-level penalty configuration.",
+      "type": "object",
+      "properties": {
+        "early_withdrawal_after_opening": {
+          "title": "Early withdrawal after opening",
+          "description": "Penalty applied when withdrawing shortly after opening.",
+          "type": "object",
+          "properties": {
+            "applicable_within_days": {
+              "title": "Applicable within days",
+              "description": "How many days after opening the penalty becomes applicable.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                30
+              ]
+            },
+            "penalty_interest_days": {
+              "title": "Penalty interest days",
+              "description": "Number of interest days to forfeit as penalty.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                90
+              ]
+            }
+          }
+        },
+        "grace_period": {
+          "title": "Grace period",
+          "description": "Grace period configuration.",
+          "type": "object",
+          "properties": {
+            "duration_days": {
+              "title": "Duration days",
+              "description": "Grace period duration, in days.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                7
+              ]
+            },
+            "penalty_interest_days": {
+              "title": "Penalty interest days",
+              "description": "Number of interest days to forfeit as penalty.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                30
+              ]
+            }
+          }
+        },
+        "subsequent_withdrawals": {
+          "title": "Subsequent withdrawals",
+          "description": "Subsequent withdrawals (Regulation D) configuration.",
+          "type": "object",
+          "properties": {
+            "applicable_within_days": {
+              "title": "Applicable within days",
+              "description": "How many days after a withdrawal a new withdrawal is treated as penalty-eligible.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                30
+              ]
+            },
+            "penalty_interest_days": {
+              "title": "Penalty interest days",
+              "description": "Number of interest days to forfeit as the penalty amount.",
+              "type": "integer",
+              "format": "int64",
+              "examples": [
+                7
+              ]
+            },
+            "window_behavior": {
+              "title": "Window behavior",
+              "description": "Controls how the penalty window behaves after each withdrawal.",
+              "type": "string",
+              "enum": [
+                "ROLLING",
+                "FIXED"
+              ],
+              "examples": [
+                "ROLLING"
+              ]
+            }
+          }
+        },
+        "tiered_interest_forfeiture": {
+          "title": "Tiered interest forfeiture",
+          "description": "List of tier definitions for interest forfeiture.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/deposit_tiered_interest_forfeiture_tier"
+          }
+        },
+        "withdrawal_fee": {
+          "title": "Withdrawal fee",
+          "description": "Fee applied on withdrawal.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "title": "Type",
+              "description": "Withdrawal fee type.",
+              "type": "string",
+              "enum": [
+                "PERCENTAGE",
+                "FIXED"
+              ],
+              "examples": [
+                "PERCENTAGE"
+              ]
+            },
+            "value": {
+              "title": "Value",
+              "description": "Value of the withdrawal fee: for `PERCENTAGE`, a fraction of the withdrawal amount (`0.015` = 1.5%); for `FIXED`, an amount in the account's currency",
+              "type": "number",
+              "format": "double",
+              "examples": [
+                0.015
+              ]
+            }
+          }
+        }
+      }
+    },
+    "deposit_tiered_interest_forfeiture_tier": {
+      "title": "Tiered interest forfeiture tier",
+      "description": "Single tier in the product-level tiered interest forfeiture configuration.",
+      "type": "object",
+      "properties": {
+        "forfeited_interest_days": {
+          "title": "Forfeited interest days",
+          "description": "Number of interest days to forfeit as penalty for this tier.",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            30
+          ]
+        },
+        "max_days_held": {
+          "title": "Maximum days held",
+          "description": "Maximum number of days the deposit can remain in this tier.",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            90
+          ]
+        },
+        "min_days_held": {
+          "title": "Minimum days held",
+          "description": "Minimum number of days the deposit must be held for this tier to apply.",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
+    "notices": {
+      "title": "Notices",
+      "description": "Maturity notices configured for the product.",
+      "type": "array",
+      "maxItems": 3,
+      "examples": [
+        [
+          {
+            "days_before_maturity": 5,
+            "description": "Maturity approaching"
+          }
+        ]
+      ],
+      "items": {
+        "title": "Notice",
+        "description": "A single maturity notice.",
+        "type": "object",
+        "required": [
+          "days_before_maturity"
+        ],
+        "properties": {
+          "days_before_maturity": {
+            "title": "Days before maturity",
+            "description": "Number of days before maturity when the notice is emitted.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "examples": [
+              5
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "description": "Description of the notice.",
+            "type": "string",
+            "maxLength": 128,
+            "examples": [
+              "Maturity approaching"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

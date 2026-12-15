@@ -1,0 +1,426 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link account balance history generated [beta]",
+  "description": "This event occurs when an account's daily balance history is generated: at the cycle closing, and again when a back-dated or future-dated operation, or an interest posting or accrual, changes a past or current business day. This event includes the account's `external_account_id`, an `external_program_id` field when its program has an external ID, and a `division_code` field when it has a division.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "available_balance",
+    "book_balance",
+    "business_date",
+    "credit_balance",
+    "currency_alphabetic_code",
+    "cycle_closing_datetime",
+    "debit_balance",
+    "earmarked_balance",
+    "external_account_id",
+    "future_dated_credits_balance",
+    "future_dated_debits_balance",
+    "ledger_balance",
+    "overdraft_limit",
+    "trigger_datetime",
+    "trigger_reason",
+    "uncleared_funds",
+    "value_dated_balance"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        10
+      ]
+    },
+    "available_balance": {
+      "title": "Available balance",
+      "description": "Available balance, calculated as `credit_balance` - `debit_balance` + `overdraft_limit`",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        50.0
+      ]
+    },
+    "book_balance": {
+      "title": "Book balance",
+      "description": "Book balance, calculated as `credit_balance` - `debit_balance` + `earmarked_balance`",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "business_date": {
+      "title": "Business date",
+      "description": "Business date of the balances, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2023-02-06"
+      ]
+    },
+    "credit_balance": {
+      "title": "Credit balance",
+      "description": "Balance of the credit transactions posted to the account",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 18446744073709551617,
+      "examples": [
+        50.0
+      ]
+    },
+    "currency_alphabetic_code": {
+      "title": "Currency alphabetic code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the account balance's currency",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3,
+      "examples": [
+        "USD",
+        "GBP",
+        "BRL"
+      ]
+    },
+    "cycle_closing_datetime": {
+      "title": "Cycle closing datetime",
+      "description": "Date and time the cycle of `business_date` closed, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-02-01T22:07:00+00:00"
+      ]
+    },
+    "debit_balance": {
+      "title": "Debit balance",
+      "description": "Outstanding balance of the debit transactions after the credit balance is used up. Above zero, the account is using its overdraft limit.",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 18446744073709551617,
+      "examples": [
+        0.0
+      ]
+    },
+    "earmarked_balance": {
+      "title": "Earmarked balance",
+      "description": "Earmark balance. Initially equal to the earmarked amount, it decreases as the reserved funds are used up or decreased, and increases with an increase operation. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        20.0
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "future_dated_credits_balance": {
+      "title": "Future dated credits balance",
+      "description": "Balance scheduled to settle on a future date, after the original posting date. The account's `book_balance` is credited when the settlement occurs. Always a positive value.",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "future_dated_debits_balance": {
+      "title": "Future dated debits balance",
+      "description": "Balance scheduled to settle on a future date, after the original posting date. The account's `book_balance` is debited when the settlement occurs. Always a positive value.",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "ledger_balance": {
+      "title": "Ledger balance",
+      "description": "Ledger balance, calculated as `book_balance` + `uncleared_funds`",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        110.0
+      ]
+    },
+    "overdraft_limit": {
+      "title": "Overdraft limit",
+      "description": "Maximum amount approved for overdraft spending on the account",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 18446744073709551617,
+      "examples": [
+        0.0
+      ]
+    },
+    "trigger_datetime": {
+      "title": "Trigger datetime",
+      "description": "Date and time the operation that generated the event was processed, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2024-04-30T22:16:00+00:00"
+      ]
+    },
+    "trigger_reason": {
+      "title": "Trigger reason",
+      "description": "Operation that generated the event, such as the cycle closing (`CYCLE_CLOSING`), a back-dated operation (`BACK_BUSINESS_DATED_OPERATION`, `BACK_VALUE_DATED_OPERATION`), a future-dated one (`FUTURE_BUSINESS_DATED_OPERATION`), or interest posted (`INTEREST_POSTED`) or accrued (`INTEREST_ACCRUED`)",
+      "type": "string",
+      "enum": [
+        "BACK_BUSINESS_DATED_OPERATION",
+        "BACK_VALUE_DATED_OPERATION",
+        "BACK_VALUE_AND_BUSINESS_DATED_OPERATION",
+        "CYCLE_CLOSING",
+        "BACK_BUSINESS_DATED_OPERATION_CURRENT_DATE",
+        "BACK_VALUE_DATED_OPERATION_CURRENT_DATE",
+        "BACK_VALUE_AND_BUSINESS_DATED_OPERATION_CURRENT_DATE",
+        "FUTURE_BUSINESS_BACK_VALUE_DATED_OPERATION",
+        "FUTURE_BUSINESS_BACK_VALUE_DATED_OPERATION_CURRENT_DATE",
+        "FUTURE_BUSINESS_DATED_OPERATION",
+        "FUTURE_BUSINESS_DATED_OPERATION_CURRENT_DATE",
+        "INTEREST_POSTED",
+        "INTEREST_ACCRUED"
+      ],
+      "examples": [
+        "CYCLE_CLOSING"
+      ]
+    },
+    "uncleared_funds": {
+      "title": "Uncleared funds",
+      "description": "Balance of the funds posted to the account that haven't cleared yet",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        40.0
+      ]
+    },
+    "value_dated_balance": {
+      "title": "Value dated balance",
+      "description": "Credit or debit balance recalculated based on the back value date. Defaults to the book balance. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "change_available_datetime": {
+      "title": "Balance update datetime in ledger",
+      "description": "Date and time the ledger balances were updated, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "examples": [
+        "2025-04-15T20:34:06.802401028+00:00"
+      ]
+    },
+    "credit_movement": {
+      "title": "Credit movement balance",
+      "description": "Total of the credits processed during the business date. Always a positive value.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": 0,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "debit_movement": {
+      "title": "Debit movement balance",
+      "description": "Total of the debits processed during the business date. Always a positive value.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": 0,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "division_code": {
+      "title": "Division code",
+      "description": "Code the client gave the account's division, unique within the organization. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 36,
+      "examples": [
+        "DIVISION-0001"
+      ]
+    },
+    "division_id": {
+      "title": "Division ID",
+      "description": "Pismo ID of the account's division. Omitted when the account has no division.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "examples": [
+        "7c6138a3-0daa-4a49-aa76-fa03294146b2"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "held_checks_balance": {
+      "title": "Held checks balance",
+      "description": "Balance from checks that the bank considers available but holds to earn interest. It increases when check holds are applied and decreases when they are released or canceled. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    },
+    "held_funds": {
+      "title": "Held funds",
+      "description": "Total earmarked or otherwise restricted balance, temporarily unavailable for transactions due to regulatory or operational requirements. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    },
+    "legal_holds": {
+      "title": "Legal holds",
+      "description": "Portion of the balance held under legal holds, such as court-ordered restrictions, and not available for transactions. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    },
+    "net_movement": {
+      "title": "Net movement balance",
+      "description": "Change in the balance from the previous business date, calculated as `credit_movement` - `debit_movement`",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        70.0
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID of the account's program",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        20
+      ]
+    },
+    "remunerative_interest_accrued": {
+      "title": "Remunerative interest accrued",
+      "description": "Total interest pending capitalization. It increases as interest accrues and decreases when the accrued interest is added to the principal balance.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    },
+    "restricted_funds": {
+      "title": "Restricted funds",
+      "description": "Portion of the balance held under regulatory or operational restrictions and not available for transactions. It can be negative for a while, since balance events are processed asynchronously and in no guaranteed order.",
+      "type": "number",
+      "format": "double",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    },
+    "tracking_id": {
+      "title": "Tracking ID",
+      "description": "Tracking ID of the balance history, only for a back-value or back-business-dated transaction",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 75,
+      "examples": [
+        "0a50c88a-ade8-4bcc-a639-9a0b0f11e244"
+      ]
+    },
+    "uncleared_checks_balance": {
+      "title": "Uncleared checks balance",
+      "description": "Total value of the checks posted to the account that have not cleared yet",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 9223372036854775807,
+      "examples": [
+        80.0
+      ]
+    }
+  }
+}
