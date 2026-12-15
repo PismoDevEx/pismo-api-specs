@@ -1,54 +1,54 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
   "title": "Bank link program updated [beta]",
   "description": "This event occurs when a program is updated. This event includes an `external_program_id` field when the program has an external ID, and an `external_base_program_id` field when its base program has one.",
+  "type": "object",
   "required": [
     "org_id"
   ],
   "properties": {
     "org_id": {
-      "type": "string",
       "title": "Organization ID",
       "description": "Organization/tenant ID",
+      "type": "string",
       "examples": [
         "TN-00000000-0000-0000-0000-000000000000"
       ]
     },
     "base_program_id": {
-      "type": "integer",
       "title": "Base program ID",
-      "description": "Source program ID in case of copy or import",
+      "description": "Pismo ID of the program this program was copied or imported from. Omitted when it wasn't created from another program.",
+      "type": "integer",
+      "format": "int64",
       "examples": [
         1753733171
-      ],
-      "format": "int64"
+      ]
     },
     "bin": {
+      "title": "BIN",
+      "description": "Bank Identification Number (BIN) of the program's cards. Omitted when the program has none.",
       "type": "object",
-      "title": "Bin",
-      "description": "Bank Identification Number (BIN) object",
       "properties": {
         "end_range": {
-          "type": "string",
           "title": "End range",
           "description": "BIN range end.",
+          "type": "string",
           "examples": [
             "999999"
           ]
         },
         "start_range": {
-          "type": "string",
           "title": "Start range",
           "description": "BIN range start.",
+          "type": "string",
           "examples": [
             "0"
           ]
         },
         "value": {
-          "type": "string",
           "title": "BIN value",
           "description": "Six to eight-digit card network-issued Bank Identification Number (BIN) that identifies card network, provider, and program.",
+          "type": "string",
           "examples": [
             "999999"
           ]
@@ -56,9 +56,9 @@
       }
     },
     "brand": {
-      "type": "string",
       "title": "Card network brand",
-      "description": "Brand of the cards issued in the program.",
+      "description": "Brand of the cards issued in the program. Omitted when the program has none.",
+      "type": "string",
       "enum": [
         "CABAL",
         "ELO",
@@ -73,89 +73,89 @@
       ]
     },
     "country_code": {
-      "type": "string",
       "title": "Country code",
       "description": "ISO 3166-1 alpha-3 country code of the program.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
       "examples": [
         "BRA",
         "USA"
-      ],
-      "pattern": "^[A-Z]{3}$"
+      ]
     },
     "created_datetime": {
-      "type": "string",
       "title": "Created datetime",
       "description": "Program creation date and time, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`).",
+      "type": "string",
+      "format": "date-time",
       "examples": [
         "2021-07-06T13:11:05+00:00"
-      ],
-      "format": "date-time"
+      ]
     },
     "currency_numeric_code": {
-      "type": "string",
       "title": "Currency numeric code",
       "description": "ISO 4217 numeric currency code of the program, 3 digits.",
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
       "examples": [
         "986"
-      ],
-      "pattern": "^[0-9]{3}$"
+      ]
     },
     "cycle_closing": {
-      "type": "string",
       "title": "End of day",
       "description": "Program end of day. This field is used for things like accrual basis, interest calculation, taxes, penalties, tiers, and more. Format = HH:MM:SS. Omitted when the program has none.",
+      "type": "string",
       "examples": [
         "23:59:59"
       ]
     },
     "external_base_program_id": {
-      "type": "string",
       "title": "External base program ID",
       "description": "ID the client gave the program in `base_program_id`, the one this program was copied or imported from, with only letters, numbers and hyphens. Omitted when that program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
       "minLength": 1,
       "maxLength": 60,
-      "pattern": "^[a-zA-Z0-9-]+$",
       "examples": [
         "BASE-PROGRAM-0001"
       ]
     },
     "external_program_id": {
-      "type": "string",
       "title": "External program ID",
       "description": "ID the client gave the program, with only letters, numbers and hyphens. It's unique per organization and returned exactly as received. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
       "minLength": 1,
       "maxLength": 60,
-      "pattern": "^[a-zA-Z0-9-]+$",
       "examples": [
         "PROGRAM-0001"
       ]
     },
     "holiday_calendar_id": {
-      "type": "integer",
       "title": "Holiday calendar ID",
-      "description": "Program holiday calendar ID. This field is used to define the holidays calendar for a specific program.",
+      "description": "Pismo ID of the program's holiday calendar. Omitted when the program has none.",
+      "type": "integer",
+      "format": "int64",
       "examples": [
         120
-      ],
-      "format": "int64"
+      ]
     },
     "language": {
-      "type": "string",
       "title": "Language",
       "description": "Program language: `EN_US` for US English, `PT_BR` for Brazilian Portuguese. Default is `EN_US`.",
-      "examples": [
+      "type": "string",
+      "enum": [
         "EN_US",
         "PT_BR"
       ],
-      "enum": [
+      "examples": [
         "EN_US",
         "PT_BR"
       ]
     },
     "name": {
-      "type": "string",
       "title": "Program name",
-      "description": "Program name",
+      "description": "Name of the program, from 1 to 50 characters.",
+      "type": "string",
       "minLength": 1,
       "maxLength": 50,
       "examples": [
@@ -163,40 +163,40 @@
       ]
     },
     "program_id": {
-      "type": "integer",
       "title": "Program ID",
-      "description": "Program ID",
+      "description": "Program ID, generated by the platform.",
+      "type": "integer",
+      "format": "int64",
       "examples": [
         10
-      ],
-      "format": "int64"
+      ]
     },
     "status": {
-      "type": "string",
       "title": "Program status",
       "description": "Program status:\n* `ACTIVE` - A program is active when PCI settings and accounting stages are configured.\n* `PENDING` - A program is pending when PCI settings and accounting stages are not configured. A program that is pending is not ready for use.",
-      "examples": [
+      "type": "string",
+      "enum": [
         "ACTIVE",
         "PENDING"
       ],
-      "enum": [
+      "examples": [
         "ACTIVE",
         "PENDING"
       ]
     },
     "timezone": {
-      "type": "string",
       "title": "Timezone",
       "description": "Program timezone. This is the [IANA (Internet Assigned Numbers Authority) time zone database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) in Region/City format.",
+      "type": "string",
       "examples": [
         "America/Anchorage",
         "America/Sao_Paulo"
       ]
     },
     "type": {
-      "type": "string",
       "title": "Program type",
       "description": "Program type: `CREDITO`, `PRE_PAGO` and `DEBITO` for full balance credit, prepaid and debit accounts, their `_ZERO_BALANCE` versions for zero balance ones, `MERCHANT`, `CURRENT_ACCOUNTS`, `INTERNAL_ACCOUNTS`, `CORRESPONDENT_ACCOUNTS`, and `VOUCHER` for prepaid meal and food cards.",
+      "type": "string",
       "enum": [
         "CREDITO",
         "PRE_PAGO",

@@ -1,20 +1,16 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
   "title": "Bank link processing code updated [beta]",
   "description": "This event occurs when a processing code is updated.",
+  "type": "object",
   "required": [
-    "acknowledges",
     "authorization_processing_codes",
     "balance_impact",
     "correlation_id",
     "created_datetime",
     "description",
-    "is_productive",
     "org_id",
-    "partial_reversal_processing_code",
     "processing_code",
-    "reversal_processing_code",
     "standard",
     "status",
     "tags",
@@ -22,129 +18,98 @@
     "updated_datetime"
   ],
   "properties": {
-    "acknowledges": {
-      "type": "array",
-      "title": "Acknowledges ",
-      "description": "Acknowledges - internal",
-      "examples": [
-        [
-          "PC10",
-          "PC11",
-          "PC12"
-        ]
-      ]
-    },
     "authorization_processing_codes": {
-      "type": "array",
       "title": "Authorization processing codes",
-      "description": "Authorization processing codes",
+      "description": "For a reversal processing code, the authorization processing codes it reverses.",
+      "type": "array",
       "examples": [
         [
           "PC002"
         ]
-      ]
+      ],
+      "items": {
+        "title": "Authorization processing code",
+        "description": "Authorization processing code the reversal processing code reverses",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6,
+        "examples": [
+          "PC002"
+        ]
+      }
     },
     "balance_impact": {
-      "type": "integer",
       "title": "Balance impact",
       "description": "Processing code's balance impact: `1` = account credited, `0` = no impact, `-1` = account debited",
+      "type": "integer",
+      "format": "int64",
       "enum": [
         1,
         0,
         -1
       ],
-      "format": "int64",
       "examples": [
         1
       ]
     },
     "correlation_id": {
-      "type": "string",
       "title": "Correlation ID",
       "description": "Correlation ID used to track the operation in the platform",
+      "type": "string",
       "examples": [
         "eaaf5b1f-1048-4dc9-9eec-926ce664dcc2"
       ]
     },
     "created_datetime": {
-      "type": "string",
       "title": "Created datetime",
       "description": "Date and time of the processing code's creation, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
       "examples": [
         "2025-07-28T20:06:11+00:00"
-      ],
-      "format": "date-time"
+      ]
     },
     "description": {
-      "type": "string",
       "title": "Description",
-      "description": "Operation description",
+      "description": "Description of the processing code, from 1 to 50 characters.",
+      "type": "string",
       "minLength": 1,
       "maxLength": 50,
       "examples": [
-        "Processing code update"
-      ]
-    },
-    "is_productive": {
-      "type": "boolean",
-      "title": "Is productive",
-      "description": "Is productive - internal",
-      "examples": [
-        true
+        "Purchase"
       ]
     },
     "org_id": {
-      "type": "string",
       "title": "Organization ID",
       "description": "Organization/tenant ID",
+      "type": "string",
       "examples": [
         "TN-00000000-0000-0000-0000-000000000000"
       ]
     },
-    "partial_reversal_processing_code": {
-      "type": "string",
-      "title": "Partial reversal processing code",
-      "description": "Partial reversal processing code",
-      "minLength": 1,
-      "maxLength": 6,
-      "examples": [
-        "PC01"
-      ]
-    },
     "processing_code": {
-      "type": "string",
       "title": "Processing code",
       "description": "Processing code, the client's code for the operation",
+      "type": "string",
       "minLength": 1,
       "maxLength": 6,
       "examples": [
         "PC02"
       ]
     },
-    "reversal_processing_code": {
-      "type": "string",
-      "title": "Reversal processing code",
-      "description": "Reversal processing code",
-      "minLength": 1,
-      "maxLength": 6,
-      "examples": [
-        "PC00"
-      ],
-      "pattern": "^[a-zA-Z0-9]+$"
-    },
     "standard": {
-      "type": "boolean",
       "title": "Standard",
       "description": "Standard processing code or custom?",
+      "type": "boolean",
       "examples": [
         true,
         false
       ]
     },
     "status": {
-      "type": "string",
       "title": "Status",
-      "description": "Operation status",
+      "description": "Processing code status: `PENDING` while its transaction flow isn't fully configured, so it can't be used in authorizations yet, or `SUCCESS` once it's ready for use. Standard processing codes are always `SUCCESS`.",
+      "type": "string",
       "enum": [
         "SUCCESS",
         "PENDING"
@@ -154,13 +119,19 @@
       ]
     },
     "tags": {
-      "type": "array",
       "title": "Tags",
-      "description": "Metadata tags",
+      "description": "Tags of the processing code. Only authorization processing codes have tags.",
+      "type": "array",
+      "examples": [
+        [
+          "GLOBAL",
+          "VISA"
+        ]
+      ],
       "items": {
-        "type": "string",
         "title": "Tag",
         "description": "Processing code tag",
+        "type": "string",
         "enum": [
           "GLOBAL",
           "BRAZIL",
@@ -185,18 +156,12 @@
         "examples": [
           "GLOBAL"
         ]
-      },
-      "examples": [
-        [
-          "GLOBAL",
-          "VISA"
-        ]
-      ]
+      }
     },
     "type": {
-      "type": "string",
       "title": "Type",
       "description": "Processing code type",
+      "type": "string",
       "enum": [
         "AUTHORIZATION",
         "REVERSAL"
@@ -206,40 +171,61 @@
       ]
     },
     "updated_datetime": {
-      "type": "string",
       "title": "Updated datetime",
       "description": "Date and time of the processing code's last update, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
       "examples": [
         "2025-07-28T20:06:11+00:00"
-      ],
-      "format": "date-time"
+      ]
+    },
+    "partial_reversal_processing_code": {
+      "title": "Partial reversal processing code",
+      "description": "Processing code that partially reverses this one, used to post the entries of a partial cancellation. Omitted for a reversal processing code.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "PC01"
+      ]
+    },
+    "reversal_processing_code": {
+      "title": "Reversal processing code",
+      "description": "Processing code that reverses this one, with the opposite `balance_impact`, used to post the entries of a cancellation. Omitted for a reversal processing code.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]+$",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "PC00"
+      ]
     },
     "translations": {
-      "type": "array",
       "title": "Translations",
       "description": "List of the processing code's descriptions per language. Omitted when it has none.",
+      "type": "array",
       "items": {
-        "type": "object",
         "title": "Translation",
         "description": "The processing code's description in one language",
+        "type": "object",
         "required": [
           "description",
           "language"
         ],
         "properties": {
           "description": {
-            "type": "string",
             "title": "Description",
             "description": "Description in the language",
+            "type": "string",
             "maxLength": 50,
             "examples": [
               "Purchase"
             ]
           },
           "language": {
-            "type": "string",
             "title": "Language",
             "description": "Language of the description",
+            "type": "string",
             "examples": [
               "en-US"
             ]
