@@ -1251,17 +1251,19 @@ components:
       description: >-
         Timestamp that indicates when the channel was soft-deleted. Null if the
         channel is active.
-      type: string
+      type:
+        - string
+        - 'null'
       format: date-time
-      nullable: true
       example: null
     ChannelUpdatedAt:
       description: >-
         Timestamp indicating the last update to the channel in RFC3339 format,
         displayed in milliseconds.
-      type: string
+      type:
+        - string
+        - 'null'
       format: date-time
-      nullable: true
       example: '2026-03-10T14:00:00.000Z'
     GetChannelResponse:
       description: Response body for a single channel
@@ -3459,8 +3461,9 @@ components:
       description: Reason description
       example: Unblocked account after settling the account.
     ListStatusCreateAccountReasonName:
-      type: string
-      nullable: true
+      type:
+        - string
+        - 'null'
       description: >-
         Reason name. The reason name is client-provided and created through
         [Create status reason](ref:v4-post-account-reason).
@@ -3874,8 +3877,9 @@ components:
         same as `current_reason_id`.
       example: 16
     NextCursor:
-      type: string
-      nullable: true
+      type:
+        - string
+        - 'null'
       description: Cursor value for the next page
       example: MEgCQQCo9+BpMRYQ/dL3DS2CyJxRF+j6ctbT3/Qp84+KeFhnii7NT7fELilKUSnxS30WAvQCCo2yU1orfgqr41mM70MBAgMBAAE=
     Offset:
@@ -4105,7 +4109,22 @@ components:
         value:
           $ref: '#/components/schemas/AmountValue'
         currency:
-          $ref: '#/components/schemas/Currency'
+          $ref: '#/components/schemas/CheckCurrency'
+    CheckCurrency:
+      type: string
+      description: >-
+        Check currency in ISO 4217 three-letter format. The value must match the
+        currency configured for the account.<br>
+
+        If omitted, the check defaults to the account's configured currency.
+        Requests that specify a different currency are rejected with
+        `WPMT0016`.<br>
+
+        `check_amount.value` and each `settlements.amount` value must use the
+        number of decimal places defined for the specified currency.
+      maxLength: 3
+      minLength: 3
+      example: USD
     CheckPostingDescription:
       type: string
       description: A brief description about a check posting transaction.
@@ -6649,6 +6668,15 @@ paths:
          - [Account application created](https://developers.pismo.io/events/docs/onboarding-succeeded-1)
 
          For more information about events and setting up event notifications, refer to the [Data and reporting overview](doc:data-reporting-overview) guide.
+
+        **NOTE**: The account can be used for transactions as soon as this
+        endpoint returns `201`. However, account onboarding completes
+        asynchronously, and the account can't be closed until it does. To close
+        an account shortly after creating it, wait for the [Account application
+        created](https://developers.pismo.io/events/docs/onboarding-succeeded-1)
+        event. If [Close transaction banking
+        account](ref:post-accounts-accountid-close) returns `WCAC0045`, retry
+        after a few seconds.
       operationId: post-account
       tags:
         - Accounts
@@ -6851,7 +6879,7 @@ paths:
         Close a transaction banking account and all of its children. 
 
 
-        To close an account, the account must satisfy the folloiwng conditions:
+        To close an account, the account must satisfy the following conditions:
 
         * The following balances must be zero:
           * `book_balance`
@@ -6867,6 +6895,17 @@ paths:
         transaction banking account balance](ref:get-account-balances) after
         posting a payment and close the account only when all balances are zero.
         If the request returns `WCAC0019`, retry after a short delay.
+
+
+        Account onboarding completes asynchronously, a few seconds after the
+        account is created with [Create transaction banking
+        account](ref:post-account) or [Open deposit
+        account](ref:interest-bearing-v1-deposit-account-open). Until onboarding
+        completes, the account can't be closed and the request returns
+        `WCAC0045`. Wait for the [Account application
+        created](https://developers.pismo.io/events/docs/onboarding-succeeded-1)
+        event and, if the request still returns `WCAC0045`, retry after a short
+        delay.
 
 
         This endpoint generates an [Account status
@@ -6931,7 +6970,8 @@ paths:
         '422':
           description: >-
             Unprocessable Entity. The account has not completed the onboarding
-            process.
+            process yet. Onboarding completes asynchronously shortly after the
+            account is created. Retry after a short delay.
           content:
             application/json:
               schema:
@@ -7981,6 +8021,10 @@ paths:
                   value:
                     code: WEAM0044
                     message: Cannot post transaction on weekends
+                Release datetime on a weekend or holiday:
+                  value:
+                    code: WEAM0050
+                    message: Release datetime cannot be on a weekend or holiday
                 Back business dating disabled:
                   value:
                     code: WEAM0045
@@ -8332,6 +8376,10 @@ paths:
                   value:
                     code: WEAM0044
                     message: Cannot post transaction on weekends
+                Release datetime on a weekend or holiday:
+                  value:
+                    code: WEAM0050
+                    message: Release datetime cannot be on a weekend or holiday
                 Back business dating disabled:
                   value:
                     code: WEAM0045
@@ -10157,8 +10205,17 @@ paths:
                     message: >-
                       The payment date cannot be earlier than the account
                       migration date
+                Invalid currency code:
+                  description: >-
+                    This error occurs when `amount.currency` is not a valid ISO
+                    4217 3-letter code
+                  value:
+                    code: WPMT0018
+                    message: 'currency: invalid currency code'
                 Invalid currency:
-                  description: The currency must be specified in the ISO 4217 3-letter code
+                  description: >-
+                    This error occurs when `amount.currency` is a valid ISO 4217
+                    code but the platform rejects it
                   value:
                     code: WPMT0015
                     message: Invalid currency
@@ -10259,10 +10316,6 @@ paths:
                   value:
                     code: WPMT0018
                     message: tracking_id is a required field
-                Currency required:
-                  value:
-                    code: WPMT0018
-                    message: currency is a required field
                 Force operation not allowed:
                   value:
                     code: WPMT0024
@@ -15392,6 +15445,13 @@ paths:
                   value:
                     code: WCPT0014
                     message: 'Invalid account currency code: 999'
+                Currency mismatch:
+                  summary: Check currency differs from the account currency
+                  value:
+                    code: WPMT0016
+                    message: >-
+                      Cannot perform conversion between account currency and
+                      provided currency
                 Business date before account creation date:
                   summary: Business date before account creation date
                   value:
@@ -16860,8 +16920,17 @@ paths:
                     message: >-
                       The payment date cannot be earlier than the account
                       migration date
+                Invalid currency code:
+                  description: >-
+                    This error occurs when `amount.currency` is not a valid ISO
+                    4217 3-letter code
+                  value:
+                    code: WPMT0018
+                    message: 'currency: invalid currency code'
                 Invalid currency:
-                  description: The currency must be specified in the ISO 4217 3-letter code
+                  description: >-
+                    This error occurs when `amount.currency` is a valid ISO 4217
+                    code but the platform rejects it
                   value:
                     code: WPMT0015
                     message: Invalid currency
@@ -16962,10 +17031,6 @@ paths:
                   value:
                     code: WPMT0018
                     message: tracking_id is a required field
-                Currency required:
-                  value:
-                    code: WPMT0018
-                    message: currency is a required field
                 Force operation not allowed:
                   value:
                     code: WPMT0024
@@ -18055,6 +18120,10 @@ paths:
                   value:
                     code: WEAM0044
                     message: Cannot post transaction on weekends
+                Release datetime on a weekend or holiday:
+                  value:
+                    code: WEAM0050
+                    message: Release datetime cannot be on a weekend or holiday
                 Back business dating disabled:
                   value:
                     code: WEAM0045
@@ -18377,6 +18446,10 @@ paths:
                   value:
                     code: WEAM0044
                     message: Cannot post transaction on weekends
+                Release datetime on a weekend or holiday:
+                  value:
+                    code: WEAM0050
+                    message: Release datetime cannot be on a weekend or holiday
                 Back business dating disabled:
                   value:
                     code: WEAM0045
