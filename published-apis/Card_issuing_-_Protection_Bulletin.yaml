@@ -10,14 +10,14 @@ info:
     name: Copyright Pismo
 servers:
   - url: https://sandbox.pismolabs.io/protection-bulletin
-    description: Sandbox API server for testing
+    description: Sandbox API server for testing.
 security:
   - BearerAuth: []
 tags:
   - name: Bulletin
     description: Endpoints to manage cards with the Protection Bulletin
   - name: Rules
-    description: Endpoints to manage Protection Bulletin rules
+    description: Endpoints to manage Protection Bulletin rules.
 components:
   parameters:
     AuthHeader:
@@ -144,16 +144,15 @@ components:
   schemas:
     AllowedStatusEloModel:
       type: array
-      description: >
-        If `allowed_status` is passed, the Pismo Protection Bulletin service
-        starts monitoring [Card updated
-        events](https://developers.pismo.io/events/docs/cards-update-1). 
+      description: |
 
-
-        The `status_pismo` status determines if the card is sent to the network
-        via the Protection Bulletin.
+        Card statuses to monitor for the Protection Bulletin
+         
+         **REQUIRED** when `active` is `true`. If not passed when `active=true`, a `422` error is returned.
       items:
         type: object
+        required:
+          - status_pismo
         properties:
           status_pismo:
             $ref: '#/components/schemas/StatusPismo'
@@ -162,15 +161,17 @@ components:
     AllowedStatusMastercardModel:
       type: array
       description: >
-        If `allowed_status` is provided, the Pismo Protection Bulletin service
-        starts monitoring [Card updated
-        events](https://developers.pismo.io/events/docs/cards-update-1). 
+
+        Card statuses to monitor for the Protection Bulletin
 
 
-        The `status_pismo` status determines if the card is sent to the network
-        via the Protection Bulletin.
+        **REQUIRED** when `active` is `true`. If not passed when `active=true`,
+        a `422` error is returned.
       items:
         type: object
+        required:
+          - status_pismo
+          - status_network
         properties:
           status_pismo:
             $ref: '#/components/schemas/StatusPismo'
@@ -180,11 +181,12 @@ components:
             $ref: '#/components/schemas/DefaultPurgeDays'
     AllowedStatusVisaModel:
       description: >
-        When passed, the Pismo Protection Bulletin service starts monitoring
-        [Card updated
-        events](https://developers.pismo.io/events/docs/cards-update-1). 
+        Card statuses to monitor for the Protection Bulletin
+
+
+        **REQUIRED** when `active` is `true`. If not passed when `active=true`,
+        a `422` error is returned.
          
-         The `status_pismo` status determines if the card is sent to the network via the Protection Bulletin.
       type: array
       items:
         type: object
@@ -350,7 +352,6 @@ components:
         - bid
         - program_id
         - region_code
-        - allowed_status
       properties:
         active:
           $ref: '#/components/schemas/Active'
@@ -434,8 +435,15 @@ components:
           example: Generic error
     Active:
       type: boolean
-      description: |
-        Is rule active? An inactive rule is not applied to transactions.
+      description: >
+        Is rule active? An inactive rule is not applied to transactions. 
+
+
+        If `true`, `allowed_status` is **REQUIRED**.
+
+
+        If `true`, the Pismo Protection Bulletin service starts monitoring [Card
+        updated events](https://developers.pismo.io/events/docs/cards-update-1)
       example: true
     Bid:
       type: string
@@ -463,11 +471,10 @@ components:
 
 
         The card track number sent to the Account Screen Authorization File
-        (ASAF). If `1`, the first copy is sent. If `2`, the second copy is sent.
-        If `0`, all copies are sent. A card might be added to the Protection
-        Bulletin, before being voided and reissued, resulting in more than one
-        copy. 
-
+        (ASAF): 
+          * `1`—First copy is sent. 
+          * `2`—Second copy is sent. 
+          * `0`—All copies are sent. A card might be added to the Protection Bulletin, before being voided and reissued, resulting in more than one copy. 
 
         Visa documentation: VisaNet Authorization-Only Online Messages –
         Technical Specifications - Field 23: Card Sequence Number
@@ -491,8 +498,8 @@ components:
         automatically sent to the network through the Protection Bulletin.
 
 
-        The `default_purge_days` field is optional, and if not provided, no
-        action will be taken to remove this card from the Protection Bulletin.
+        The `default_purge_days` field is optional, and, if not passed, no
+        action is taken to remove the card from the Protection Bulletin.
       example: 30
     DefaultPurgeDaysVisa:
       type: number
@@ -590,18 +597,29 @@ components:
     NetworkResponseData:
       type: string
       description: >
-        Response JSON data received from the network brand.
+        Response received from the network brand
 
 
-        The content of this field will indicate the original response from the
-        network brand, whether success or failure. The example provided in this
-        model is for illustrative purposes only.
+        The original response from the network brand, whether success or
+        failure. The example is for illustrative purposes only.
+
+
+        For Mastercard, when the setup is missing or invalid, this field holds a
+        Pismo error instead of the network response: 
+
+          * `BBLT0010`—The program with ID 123 does not have a Mastercard bulletin setup
+          * `BBLT0011`—The gsi and ica of the Mastercard bulletin rule do not match an active Mastercard credit connection
+          * `BBLT0012`—The ica of the Mastercard bulletin rule is  missing or invalid
+          * `BBLT0012`—The gsi of the Mastercard bulletin rule is  missing or invalid
       example: '{"status":"SUCCESS","message":"Card added to Protection Bulletin"}'
     NetworkTrackNumber:
       type: string
-      description: >-
+      description: >
         Created in the internal system to track the card's event history. This
-        is a combination between the tenant and the truncated random uuid.
+        is a combination between the tenant and the truncated random uuid. For
+        Visa, it combines the tenant, the card ID, the STAN sent to Visa and the
+        file update code (field 91), for example
+        `TN-123XXX-XXXXXX-XXXXXXX::123-123456-1`.
       example: TN-123XXX-XXXXXX-XXXXXXX::1a2b3c
     OrgID:
       description: Pismo organization/tenant ID.
@@ -648,23 +666,23 @@ components:
       example: '2024-10-22'
     Reason:
       type: string
-      description: Reason that indicates why the card was added to the Protection Bulletin.
+      description: Why card was added to the Protection Bulletin
       example: L
     ReasonMastercard:
       type: string
       description: >
         Reason for adding card to Protection Bulletin. **REQUIRED** for
         Mastercard. <br />
-          `C` - Credit <br />
-          `F` - Fraud <br />
-          `G` - ATM premium listing <br />
-          `L` - Lost <br />
-          `O` - Other <br />
-          `P` - Capture card <br />
-          `S` - Stolen <br />
-          `U` - Unauthorized use <br />
-          `V` - Premium listing <br />
-          `X` - Counterfeit <br />
+          `C`—Credit
+          `F`—Fraud
+          `G`—ATM premium listing
+          `L`—Lost
+          `O`—Other
+          `P`—Capture card
+          `S`—Stolen
+          `U`—Unauthorized use
+          `V`—Premium listing
+          `X`—Counterfeit <br />
 
         Mastercard documentation: Customer Interface Specification - DE 120
         (Record Data) Layout for MCC102 - Field ID 2 (Entry Reason)
@@ -685,15 +703,15 @@ components:
       description: >
         Reason for adding card to Protection Bulletin. **REQUIRED** for Visa.<br
         />
-          `04` - Pickup card<br />
-          `05` - Do not honor<br />
-          `07` - Pickup card, special condition<br />
-          `11` - Approval for **VIP**<br />
-          `14` - Invalid account number (no such number)<br />
-          `41` - Lost card, pickup<br />
-          `43` - Stolen card, pickup<br />
-          `46` - Closed account<br />
-          `54` - Expired card<br />
+          `04`—Pickup card
+          `05`—Do not honor
+          `07`—Pickup card, special condition
+          `11`—Approval for **VIP**
+          `14`—Invalid account number (no such number)
+          `41`—Lost card, pickup
+          `43`—Stolen card, pickup
+          `46`—Closed account
+          `54`—Expired card
 
         Visa documentation: VisaNet Authorization-Only Online Messages –
         Technical Specifications - Table 214: Field 127E.1 Account Screen
@@ -716,13 +734,13 @@ components:
         (ASAF) region codes that define the distribution of a Visa cardholder
         account number in Card Recovery Bulletin Service files. **REQUIRED** for
         Visa. <br />
-          `0` - No Bulletin / V.I.P. Only (cannot be combined with other region codes)<br />
-          `A` - All Asia-Pacific region countries<br />
-          `B` - All  Central Europe, Middle East, and Africa (CEMEA) region countries.<br />
-          `C` - All Visa Canada<br />
-          `D` - National Card Recovery Bulletin<br />
-          `E` - All European countries<br />
-          `F` - All Latin America and Caribbean (LAC) region countries <br />
+          `0`—No Bulletin / V.I.P. Only (cannot be combined with other region codes)
+          `A`—All Asia-Pacific region countries
+          `B`—All  Central Europe, Middle East, and Africa (CEMEA) region countries.
+          `C`—All Visa Canada
+          `D`—National Card Recovery Bulletin
+          `E`—All European countries
+          `F`—All Latin America and Caribbean (LAC) region countries <br />
 
         Region codes can be in any order, except no other region code can be
         specified in combination with region code 0.
@@ -764,16 +782,16 @@ components:
       description: >
         Network status equivalent to Pismo status. **REQUIRED** for Mastercard.
         <br />
-          `C` - Credit <br />
-          `F` - Fraud <br />
-          `G` - ATM Premium Listing <br />
-          `L` - Lost <br />
-          `O` - Other <br />
-          `P` - Capture card <br />
-          `S` - Stolen <br />
-          `U` - Unauthorized use <br />
-          `V` - Premium listing <br />
-          `X` - Counterfeit <br />
+          `C`—Credit
+          `F`—Fraud
+          `G`—ATM Premium Listing
+          `L`—Lost
+          `O`—Other
+          `P`—Capture card
+          `S`—Stolen
+          `U`—Unauthorized use
+          `V`—Premium listing
+          `X`—Counterfeit <br />
 
         Mastercard documentation: Customer Interface Specification - DE 120
         (Record Data) Layout for MCC102 - Field ID 2 (Entry Reason).
@@ -793,15 +811,15 @@ components:
       type: string
       description: >
         Network status equivalent to Pismo status. **REQUIRED** for Visa.<br />
-          `04` - Pickup card<br />
-          `05` - Do not honor<br />
-          `07` - Pickup card, special condition<br />
-          `11` - Approval for **VIP**<br />
-          `14` - Invalid account number (no such number)<br />
-          `41` - Lost card, pickup<br />
-          `43` - Stolen card, pickup<br />
-          `46` - Closed account<br />
-          `54` - Expired card<br />
+          `04`—Pickup card
+          `05`—Do not honor
+          `07`—Pickup card, special condition
+          `11`—Approval for **VIP**
+          `14`—Invalid account number (no such number)
+          `41`—Lost card, pickup
+          `43`—Stolen card, pickup
+          `46`—Closed account
+          `54`—Expired card
 
         Visa documentation: VisaNet Authorization-Only Online Messages –
         Technical Specifications - Table 214: Field 127E.1 Account Screen
@@ -820,8 +838,14 @@ components:
     StatusPismo:
       type: string
       description: >
-        Pismo card status. For more information, see [Card lifecycle and
-        statuses](https://developers.pismo.io/pismo-docs/docs/card-lifecycle-and-statuses).
+        Pismo card status. For more information, refer to the [Card lifecycle
+        and
+        statuses](https://developers.pismo.io/pismo-docs/docs/card-lifecycle-and-statuses)
+        guide.
+
+
+        Cards with this status are sent to the network via the Protection
+        Bulletin.
       example: LOST
     TotalItems:
       type: integer
@@ -1501,6 +1525,10 @@ components:
                       message: This field is required
                     - field: active
                       message: This field is required
+                    - field: allowed_status
+                      message: This field is required when active = true
+                    - field: allowed_status
+                      message: This field is required (empty set)
             Required fields for Mastercard brand:
               value:
                 code: BBLT0001
@@ -1508,8 +1536,18 @@ components:
                 http_status_code: 422
                 details:
                   payload:
+                    - field: gsi
+                      message: This field is required
+                    - field: gsi
+                      message: This field need to be length equals 5
+                    - field: gsi
+                      message: This field must contain only digits
+                    - field: ica
+                      message: This field is required
                     - field: ica
                       message: This field need to be length equals 6
+                    - field: ica
+                      message: This field must contain only digits
                     - field: allowed_status.status_network
                       message: >-
                         This field has an invalid value (A). The accepted values
@@ -1533,6 +1571,10 @@ components:
                       message: >-
                         The value '0' in region_code is not allowed with other
                         region_code.
+                    - field: allowed_status
+                      message: This field is required if active=true
+                    - field: allowed_status
+                      message: This field is required (empty set)
                     - field: allowed_status.status_network
                       message: >-
                         This field has an invalid value (00). The accepted
@@ -1549,7 +1591,7 @@ paths:
       operationId: post-v1-bulletin
       description: >
         Register a Pismo-issued card with the Protection Bulletin. This feature
-        is available for Elo, Mastercard and Visa.
+        is available for Elo, Mastercard, and Visa. 
 
 
         The Protection Bulletin is used before a transaction takes place in
@@ -1562,14 +1604,16 @@ paths:
         were down.
 
 
-        You can add a card to the Protection Bulletin with this endpoint or
-        [setting a card rule](ref:post-v1-bulletin-setup) so that when a card's
-        status changes to a rule's configured status, the card is automatically
-        added to the Protection Bulletin.
+        **Notes:**
 
+          * You can add a card to the Protection Bulletin with this endpoint or [setting a card rule](ref:post-v1-bulletin-setup) so that when a card's status changes to a rule's configured status, the card is automatically added to the Protection Bulletin.
 
-        For more information, refer to [Protection
-        Bulletin](doc:protection-bulletin).
+          * When this endpoint is successfully called, it returns `201` with `status` = `PENDING` and a [Protection Bulletin card created](https://developers.pismo.io/events/docs/bulletin-bulletin-cards-creation-1) event is generated. Then, after the Pismo platform asynchronously confirms the card with the card network, a [Protection Bulletin card updated](https://developers.pismo.io/events/docs/bulletin-bulletin-cards-change-1) event is generated indicating confirmation success or failure. 
+
+          * **Mastercard issuers** (not Elo or Visa issuers) are **REQUIRED** to call [Create Protection Bulletin rule](ref:post-v1-bulletin-setup) before calling this endpoint. You can create a rule or not, but the platform needs to know a Mastercard issuer's Group Sign-on (`gsi`) and Interbank Card Association (`ica`) number. If the Create Protection Bulletin rule endpoint is not called, or the fields are invalid,  the [Protection Bulletin card updated](https://developers.pismo.io/events/docs/bulletin-bulletin-cards-change-1) event will contain a Pismo-generated error in the `network_response_data` field.
+
+        For more information, refer to the [Protection
+        Bulletin](doc:protection-bulletin) guide.
 
 
         **Note:** This endpoint takes an account token - an access token encoded
@@ -1652,7 +1696,10 @@ paths:
         Get all Pismo-issued cards in the Protection Bulletin with filtering
         options.
 
-         **Note:** This endpoint takes an account token - an access token encoded with a Pismo account ID. Tokens can expire quickly, which can result in a <b>401 Unauthorized</b> message.
+
+        **Note:** This endpoint takes an account token - an access token encoded
+        with a Pismo account ID. Tokens can expire quickly, which can result in
+        a <b>401 Unauthorized</b> message.
       tags:
         - Bulletin
       parameters:
@@ -1680,6 +1727,11 @@ paths:
       operationId: delete-v1-bulletin
       description: >
         Remove a Pismo-issued card from the Protection Bulletin.
+
+
+        This endpoint generates a [Protection Bulletin card
+        deleted](https://developers.pismo.io/events/docs/bulletin-bulletin-cards-delete-1)
+        event. 
 
 
         **Note:** This endpoint takes an account token - an access token encoded
@@ -1739,21 +1791,23 @@ paths:
       operationId: post-v1-bulletin-setup
       description: >
         Register a new Protection Bulletin setup rule. This feature is available
-        for Elo, Mastercard and Visa.
+        for Elo, Mastercard, and Visa.
 
 
-        When you set a card rule, for example, when a card status is changed to
+        When you set a card rule, for example, when a card status changes to
         `LOST`, it is automatically added to the Protection Bulletin.
 
 
-        This operation executes asynchronously. When complete, a [Bulletin rule
-        event](https://developers.pismo.io/events/docs/bulletin-bulletin-rule-1)
-        is generated.
-
-
         **Notes:** 
+
+          * For Mastercard issuers (not Elo or Visa issuers), calling this endpoint is **REQUIRED** before calling the [Register card with Protection Bulletin](ref:post-v1-bulletin) endpoint. You can create a rule (`active` is `true`) or not, but the platform needs to know a Mastercard issuer's Group Sign-on (`gsi`) and Interbank Card Association (`ica`) number.
+
+          * This operation executes asynchronously. When complete, a [Bulletin rule event](https://developers.pismo.io/events/docs/bulletin-bulletin-rule-1) is generated.
+
           * This endpoint takes an account token - an access token encoded with a Pismo account ID. Tokens can expire quickly, which can result in a <b>401 Unauthorized</b> message.
+
           * Deactivating a rule after it has been created requires re-calling this endpoint  with `active` set to `false`.
+          
       tags:
         - Rules
       parameters:
@@ -1778,7 +1832,7 @@ paths:
                       default_purge_days: 15
               Setup Rule Elo without allowed status:
                 value:
-                  active: true
+                  active: false
                   program_id: 1010
               Setup Rule Mastercard with allowed status:
                 value:
@@ -1795,7 +1849,7 @@ paths:
                       default_purge_days: 15
               Setup Rule Mastercard without allowed status:
                 value:
-                  active: true
+                  active: false
                   gsi: '01234'
                   ica: '012345'
                   program_id: 1010
@@ -1820,7 +1874,7 @@ paths:
                       default_purge_days: 15
               Setup Rule Visa without allowed status:
                 value:
-                  active: true
+                  active: false
                   bid: '012345'
                   program_id: 1010
                   region_code:
