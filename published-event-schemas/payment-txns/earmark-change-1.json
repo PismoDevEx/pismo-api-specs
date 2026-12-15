@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link earmark created, updated or canceled [beta]",
+  "description": "This event occurs when an earmark is created, updated, executed, canceled or expires. This event includes an `external_account_id` field when the account has an external ID.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "action",
+    "amount",
+    "balance",
+    "currency_alphabetic_code",
+    "earmark_id",
+    "status"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account the earmark holds funds of",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "maximum": 99999999999,
+      "examples": [
+        5501
+      ]
+    },
+    "action": {
+      "title": "Earmark action",
+      "description": "Action on the earmark: created (`CREATED`), created without the regular validations (`FORCE_CREATED`), updated (`UPDATED`), executed (`EXECUTED`), canceled (`CANCELED`) or expired (`EXPIRED`)",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "enum": [
+        "CREATED",
+        "FORCE_CREATED",
+        "UPDATED",
+        "EXECUTED",
+        "CANCELED",
+        "EXPIRED"
+      ],
+      "examples": [
+        "UPDATED"
+      ]
+    },
+    "amount": {
+      "title": "Amount",
+      "description": "Amount of the account's funds held in reserve, in major units of `currency_alphabetic_code`",
+      "type": "number",
+      "format": "double",
+      "minimum": 0.01,
+      "maximum": 18446744073709551617,
+      "examples": [
+        10.1,
+        100.2,
+        30
+      ]
+    },
+    "balance": {
+      "title": "Balance",
+      "description": "Earmark balance, in major units of `currency_alphabetic_code`. It starts at `amount`, decreases as the reserved funds are used or decreased, and increases with an increase.",
+      "type": "number",
+      "format": "double",
+      "minimum": 0,
+      "maximum": 18446744073709551617,
+      "examples": [
+        10.1,
+        100.2,
+        30
+      ]
+    },
+    "currency_alphabetic_code": {
+      "title": "Currency alphabetic code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the earmark's currency, the account's currency",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "examples": [
+        "USD",
+        "GBP",
+        "BRL"
+      ]
+    },
+    "earmark_id": {
+      "title": "Earmark ID",
+      "description": "ID of the earmark: the one the client chose in Apex, or the one the platform generated for an earmark created outside Apex",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "8490b160-6a41-466e-917f-12c0fd8e998e"
+      ]
+    },
+    "status": {
+      "title": "Earmark status",
+      "description": "Status of the earmark after the action: created (`CREATED`), created without the regular validations (`FORCE_CREATED`), expired (`EXPIRED`) or canceled (`CANCELED`)",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "enum": [
+        "CREATED",
+        "FORCE_CREATED",
+        "EXPIRED",
+        "CANCELED"
+      ],
+      "examples": [
+        "CREATED"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "internal_operation": {
+      "title": "Internal operation",
+      "description": "Operation that held, increased, decreased or released the earmark's funds in this action. Omitted when an update doesn't change the earmark's amount.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "amount",
+        "business_date",
+        "created_datetime",
+        "processing_code",
+        "tracking_id",
+        "type"
+      ],
+      "properties": {
+        "amount": {
+          "title": "Amount",
+          "description": "Amount of the operation, in major units of the earmark's currency",
+          "type": "number",
+          "format": "double",
+          "minimum": 0.01,
+          "maximum": 18446744073709551617,
+          "examples": [
+            10.1,
+            100.2,
+            30
+          ]
+        },
+        "business_date": {
+          "title": "Business date",
+          "description": "Business date of the operation, in `YYYY-MM-DD` format, which sets the balance history cycle the operation is posted in",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2023-02-06"
+          ]
+        },
+        "created_datetime": {
+          "title": "Created datetime",
+          "description": "Date and time the operation was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2023-05-20T20:29:59.026+00:00"
+          ]
+        },
+        "processing_code": {
+          "title": "Processing code",
+          "description": "Processing code of the transaction the operation created. Each operation type has a default processing code.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6,
+          "examples": [
+            "123456"
+          ]
+        },
+        "tracking_id": {
+          "title": "Tracking ID",
+          "description": "ID of the operation, unique within the organization",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 75,
+          "examples": [
+            "b12eeb8b-bd3c-4367-b1d6-484c2e4d530a"
+          ]
+        },
+        "type": {
+          "title": "Operation type",
+          "description": "Operation type: held the funds when the earmark was created (`HOLD_FUNDS`), released them (`RELEASE_FUNDS`), increased the earmark's balance (`INCREASE`) or decreased it (`DECREASE`)",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "enum": [
+            "HOLD_FUNDS",
+            "RELEASE_FUNDS",
+            "INCREASE",
+            "DECREASE"
+          ],
+          "examples": [
+            "HOLD_FUNDS"
+          ]
+        },
+        "metadata": {
+          "title": "Metadata",
+          "description": "Key-value pairs your organization stored with the operation",
+          "type": [
+            "object",
+            "null"
+          ],
+          "examples": [
+            {
+              "custom_info": "value"
+            }
+          ],
+          "additionalProperties": true
+        }
+      }
+    },
+    "release_datetime": {
+      "title": "Release datetime",
+      "description": "Date and time the platform releases the earmarked funds, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when the funds stay held until the earmark is canceled.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "examples": [
+        "2023-05-20T20:29:59.026+00:00"
+      ]
+    }
+  }
+}

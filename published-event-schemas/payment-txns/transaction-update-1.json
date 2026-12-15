@@ -1,0 +1,730 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link transaction updated [beta]",
+  "description": "This event occurs when a transaction is updated. This event includes an `external_account_id` field when the account has an external ID, and a `program.external_program_id` field when its program has one.",
+  "type": "object",
+  "required": [
+    "account_id",
+    "accounting_date",
+    "amount",
+    "authorization",
+    "correlation_id",
+    "event_date",
+    "event_datetime",
+    "id",
+    "program",
+    "transaction_type"
+  ],
+  "properties": {
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID of the account the transaction was made on",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        100000,
+        200000
+      ]
+    },
+    "accounting_date": {
+      "title": "Accounting date",
+      "description": "Accounting date of the transaction, the settlement date in business days, in `YYYY-MM-DD` format",
+      "type": "string",
+      "format": "date",
+      "minLength": 1,
+      "maxLength": 10,
+      "examples": [
+        "2019-02-04"
+      ]
+    },
+    "amount": {
+      "title": "Amounts",
+      "description": "List of the transaction's amounts",
+      "type": "array",
+      "items": {
+        "title": "Amount",
+        "description": "Amount of the transaction: its type, its value and its currency",
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "title": "Value",
+            "description": "Amount, in major units of `currency_alphabetic_code`",
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 18446744073709551617,
+            "examples": [
+              240.48
+            ]
+          },
+          "currency_alphabetic_code": {
+            "title": "Currency alphabetic code",
+            "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the amount's currency. Omitted when the amount has none.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z]{3}$",
+            "examples": [
+              "BRL",
+              "USD"
+            ]
+          },
+          "type": {
+            "title": "Type",
+            "description": "Type of the amount: the amount in the account's currency, already converted (`PRINCIPAL`), in the merchant's local currency, where the purchase was made (`LOCAL`), or the settlement amount, usually defined by the issuer and in the `PRINCIPAL` currency (`SETTLEMENT`)",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PRINCIPAL",
+              "LOCAL",
+              "SETTLEMENT"
+            ],
+            "examples": [
+              "PRINCIPAL"
+            ]
+          }
+        }
+      }
+    },
+    "authorization": {
+      "title": "Authorization",
+      "description": "Authorization of the transaction",
+      "type": "object",
+      "properties": {
+        "card_hash": {
+          "title": "Card hash",
+          "description": "Hash of the card's PAN (Primary Account Number), never the PAN itself",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 255,
+          "examples": [
+            "1231231-123123-1231231"
+          ]
+        },
+        "card_id": {
+          "title": "Card ID",
+          "description": "Pismo ID of the card used in the authorization",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "examples": [
+            300000,
+            400000
+          ]
+        },
+        "code": {
+          "title": "Authorization code",
+          "description": "Authorization code, or the network's approval code",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 20,
+          "examples": [
+            "Y0IKQJ"
+          ]
+        },
+        "correlated_authorization_id": {
+          "title": "Correlated authorization ID",
+          "description": "Pismo ID of the authorization that a force or installment operation generated from this one",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 0,
+          "examples": [
+            1144374404370985161,
+            1040674007320935131
+          ]
+        },
+        "id": {
+          "title": "ID",
+          "description": "Pismo ID of the authorization",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 0,
+          "examples": [
+            100000,
+            200000
+          ]
+        },
+        "network": {
+          "title": "Network",
+          "description": "Card network of the authorization. Only when `type` is `NETWORK`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "VISA",
+            "MASTERCARD"
+          ],
+          "examples": [
+            "VISA"
+          ]
+        },
+        "principal_amount": {
+          "title": "Principal amount",
+          "description": "Principal amount of the authorization, in major units of `currency_alphabetic_code`",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "minimum": 0,
+          "maximum": 18446744073709551617,
+          "examples": [
+            123.45
+          ]
+        },
+        "retrieval_reference_number": {
+          "title": "Retrieval reference number",
+          "description": "Retrieval reference number, generated by the network",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 255,
+          "examples": [
+            "932614326272"
+          ]
+        },
+        "tid": {
+          "title": "Transaction ID",
+          "description": "Transaction ID the network gave the authorization",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 0,
+          "maxLength": 250,
+          "examples": [
+            "1231AB"
+          ]
+        },
+        "type": {
+          "title": "Type",
+          "description": "Type of the authorization: made through a card network (`NETWORK`, with the network in `network`), by the platform (`PLATFORM`) or through a wallet (`WALLET`)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "NETWORK",
+            "PLATFORM",
+            "WALLET"
+          ],
+          "examples": [
+            "NETWORK"
+          ]
+        }
+      }
+    },
+    "correlation_id": {
+      "title": "Correlation ID",
+      "description": "Correlation ID of the request that created the transaction",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 75,
+      "examples": [
+        "3bd713ad-4ffd-93d5-9eaa-2c52f59582e0"
+      ]
+    },
+    "event_date": {
+      "title": "Event date",
+      "description": "Date and time of the transaction event, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2019-09-04T22:13:03+00:00"
+      ]
+    },
+    "event_datetime": {
+      "title": "Event datetime",
+      "description": "Date and time of the transaction event, the same as `event_date`, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2019-09-04T22:13:03+00:00"
+      ]
+    },
+    "id": {
+      "title": "Transaction ID",
+      "description": "Pismo ID of the transaction. Transactions have no external ID.",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "examples": [
+        125252,
+        252513,
+        352525
+      ]
+    },
+    "program": {
+      "title": "Program",
+      "description": "Program of the transaction's account",
+      "type": "object",
+      "required": [
+        "name",
+        "program_id",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "Name of the program",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "examples": [
+            "Black Card",
+            "Acme Account"
+          ]
+        },
+        "program_id": {
+          "title": "Program ID",
+          "description": "Pismo ID of the program",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            12252,
+            22552
+          ]
+        },
+        "type": {
+          "title": "Program type mode",
+          "description": "Mode of the program's type, as free text, such as `CREDIT`, `DEBIT` or `DIGITAL ACCOUNT`. It isn't the program `type` the program operations return (`CREDITO`, `CURRENT_ACCOUNTS`...).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "examples": [
+            "CREDIT",
+            "DEBIT",
+            "DIGITAL ACCOUNT"
+          ]
+        },
+        "external_program_id": {
+          "title": "External program ID",
+          "description": "ID the client gave the program. Omitted when the program has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "PROGRAM-0001"
+          ]
+        }
+      }
+    },
+    "transaction_type": {
+      "title": "Transaction type",
+      "description": "Transaction type of the transaction",
+      "type": "object",
+      "required": [
+        "credit",
+        "description",
+        "id",
+        "posted_transaction"
+      ],
+      "properties": {
+        "credit": {
+          "title": "Credit",
+          "description": "Is the transaction type a credit (`true`) or a debit (`false`)?",
+          "type": "boolean",
+          "examples": [
+            false
+          ]
+        },
+        "description": {
+          "title": "Description",
+          "description": "Description of the transaction type",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "examples": [
+            "PURCHASE"
+          ]
+        },
+        "id": {
+          "title": "ID",
+          "description": "ID of the transaction type",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "examples": [
+            100000,
+            200000
+          ]
+        },
+        "posted_transaction": {
+          "title": "Posted transaction",
+          "description": "Are the transactions of this type posted to the statement (`true`)?",
+          "type": "boolean",
+          "examples": [
+            true
+          ]
+        }
+      }
+    },
+    "authorization_tracking_id": {
+      "title": "Authorization tracking ID",
+      "description": "Tracking ID of the transaction's authorization, its idempotency key",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 75,
+      "examples": [
+        "b7620539-eb50-46a1-aa2c-cc413cace8ab"
+      ]
+    },
+    "created_datetime": {
+      "title": "Created datetime",
+      "description": "Date and time the transaction was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "examples": [
+        "2025-08-06T22:13:03+00:00"
+      ]
+    },
+    "customer_id": {
+      "title": "Customer ID",
+      "description": "Pismo ID of the customer of the account who made the transaction",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 0,
+      "examples": [
+        125252,
+        258292
+      ]
+    },
+    "due_date": {
+      "title": "Due date",
+      "description": "Due date of the transaction, in `YYYY-MM-DD` format",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "minLength": 0,
+      "maxLength": 10,
+      "examples": [
+        "2019-02-04"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "installment": {
+      "title": "Installment",
+      "description": "Installment number of the transaction. Omitted for a transaction without installments.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int32",
+      "minimum": 0,
+      "examples": [
+        1,
+        2
+      ]
+    },
+    "interest_rate": {
+      "title": "Interest rate",
+      "description": "Interest rate of the transaction, as a fraction of 1 (`0.205` = 20.5%)",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "minimum": 0,
+      "maximum": 18446744073709551617,
+      "examples": [
+        0.205
+      ]
+    },
+    "metadata": {
+      "title": "Metadata",
+      "description": "User-defined key-value pairs sent when the transaction was made. Omitted when the transaction has none. An earmark's creation, update or cancellation adds `corporate_metadata`, with the `debit_external_account_id` of the debited account and the `earmark_id`. They must not hold personally identifiable information (PII), payment card industry (PCI) data or other sensitive data.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "internal_debit_account_id": "123"
+        }
+      ],
+      "additionalProperties": true
+    },
+    "number_of_installments": {
+      "title": "Number of installments",
+      "description": "Total number of installments. Omitted for a transaction without installments.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int32",
+      "minimum": 0,
+      "examples": [
+        4,
+        5
+      ]
+    },
+    "origin": {
+      "title": "Origin",
+      "description": "Origin of a transaction migrated to the platform, such as `MIGRATION`. Omitted for a transaction made in the platform.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 75,
+      "default": null,
+      "examples": [
+        "MIGRATION"
+      ]
+    },
+    "payment_date": {
+      "title": "Payment date",
+      "description": "Payment date and time provided when the transaction was made, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "examples": [
+        "2019-09-04T22:13:03+00:00"
+      ]
+    },
+    "payment_datetime": {
+      "title": "Payment datetime",
+      "description": "Payment date and time provided when the transaction was made, the same as `payment_date`, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "examples": [
+        "2019-09-04T22:13:03+00:00"
+      ]
+    },
+    "processing_code": {
+      "title": "Processing code",
+      "description": "Processing code that created the transaction",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 6,
+      "examples": [
+        "PC_123"
+      ]
+    },
+    "processing_description": {
+      "title": "Processing description",
+      "description": "Description of the processing code",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 50,
+      "examples": [
+        "DEBIT PURCHASE"
+      ]
+    },
+    "rates": {
+      "title": "Rates",
+      "description": "Rates applied to the transaction's amounts. Omitted when it has none.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "title": "Rates",
+        "description": "Rate applied to the transaction's amounts",
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "title": "Type",
+            "description": "Type of the rate: the local currency's exchange rate (`SETTLEMENT_CONVERSION_RATE`) or its conversion rate to the cardholder's currency (`REFERENCE_TO_CARDHOLDER_EXCHANGE_RATE`)",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "enum": [
+              "SETTLEMENT_CONVERSION_RATE",
+              "REFERENCE_TO_CARDHOLDER_EXCHANGE_RATE"
+            ],
+            "examples": [
+              "SETTLEMENT_CONVERSION_RATE"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "description": "Value of the rate",
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 18446744073709551617,
+            "examples": [
+              1.99
+            ]
+          }
+        }
+      }
+    },
+    "reference_to_cardholder_exchange_rate": {
+      "title": "Reference to cardholder exchange rate",
+      "description": "Conversion rate from the local currency to the cardholder's currency",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double",
+      "examples": [
+        5.12
+      ]
+    },
+    "soft_descriptor": {
+      "title": "Soft descriptor",
+      "description": "Description shown on the customer's statement after the transaction is authorized and before it's settled",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 100,
+      "examples": [
+        "Adjustment made by a operator."
+      ]
+    },
+    "statement_id": {
+      "title": "Statement ID",
+      "description": "Pismo ID of the statement the transaction is posted to",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 0,
+      "examples": [
+        1,
+        955
+      ]
+    },
+    "tax": {
+      "title": "Taxes",
+      "description": "Taxes charged on the transaction. Omitted when it has none.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "title": "Tax",
+        "description": "Tax charged on the transaction",
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "title": "Type",
+            "description": "Type of the tax: `IOF`, `IOF_DAILY` or `INTEREST`",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "enum": [
+              "IOF",
+              "IOF_DAILY",
+              "INTEREST"
+            ],
+            "examples": [
+              "IOF"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "description": "Tax amount, in major units of the transaction's currency",
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 18446744073709551617,
+            "examples": [
+              1.25
+            ]
+          }
+        }
+      }
+    },
+    "transaction_group": {
+      "title": "Transaction group",
+      "description": "Group of the transaction",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 50,
+      "examples": [
+        "TAXES_AND_FEES",
+        "NATIONAL",
+        "INSTALLMENT"
+      ]
+    },
+    "user_category": {
+      "title": "User category",
+      "description": "User category of the transaction",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 58,
+      "examples": [
+        "health",
+        "sports"
+      ]
+    }
+  }
+}

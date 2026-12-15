@@ -1,0 +1,1341 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bank link platform authorization created [beta]",
+  "description": "This event occurs when a platform authorization is created. This event includes an `external_account_id` field when the account has an external ID, and an `external_program_id` field when its program has one.",
+  "type": "object",
+  "required": [
+    "authorization_id",
+    "category",
+    "clearing_type",
+    "code",
+    "contract_amount",
+    "event_datetime",
+    "installment_amount",
+    "operation",
+    "original_authorization_datetime",
+    "principal_amount",
+    "processing_code",
+    "response_code",
+    "tracking_id"
+  ],
+  "properties": {
+    "authorization_id": {
+      "title": "Authorization ID",
+      "description": "Pismo ID of the authorization",
+      "type": "integer",
+      "format": "int64",
+      "minimum": 1,
+      "maximum": 9223372036854775807,
+      "examples": [
+        1164217752,
+        2114217752,
+        2964217752
+      ]
+    },
+    "category": {
+      "title": "Authorization category",
+      "description": "Category of the authorization: an authorization, an incremental authorization, a cancellation or partial cancellation, a replacement, a denial or denied cancellation, or a confirmation",
+      "type": "string",
+      "enum": [
+        "AUTHORIZATION",
+        "INCREMENTAL",
+        "CANCELLATION",
+        "PARTIAL_CANCELLATION",
+        "REPLACEMENT",
+        "DENIED",
+        "DENIED_CANCELLATION",
+        "CONFIRMATION"
+      ],
+      "examples": [
+        "AUTHORIZATION"
+      ]
+    },
+    "clearing_type": {
+      "title": "Clearing type",
+      "description": "Type of clearing used for this authorization. Online for authorizations that create instant transactions, offline for authorizations that create transactions from confirmation.",
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 7,
+      "enum": [
+        "ONLINE",
+        "OFFLINE"
+      ],
+      "examples": [
+        "ONLINE"
+      ]
+    },
+    "code": {
+      "title": "New authorization code",
+      "description": "Alphanumeric 6-digit ID for the new authorization.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6,
+      "examples": [
+        "143ABC",
+        "11D5A6",
+        "EW15D3"
+      ]
+    },
+    "contract_amount": {
+      "title": "Contract amount",
+      "description": "Calculated authorization amount with taxes or fees in the account's currency.",
+      "type": "number",
+      "format": "double",
+      "maximum": 1e+18,
+      "examples": [
+        125.0
+      ]
+    },
+    "event_datetime": {
+      "title": "Event datetime",
+      "description": "Date and time of the event, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-01-01T00:00:00+00:00"
+      ]
+    },
+    "installment_amount": {
+      "title": "Installment amount",
+      "description": "Installment amount of the authorization. If the authorization does not have more than one installment, the value of this field is the same as `principal_amount`.",
+      "type": "number",
+      "format": "double",
+      "maximum": 1e+18,
+      "examples": [
+        50.0
+      ]
+    },
+    "operation": {
+      "title": "Operation",
+      "description": "Operation type of the authorization.",
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 8,
+      "enum": [
+        "CASH_IN",
+        "CASH_OUT",
+        "UNKNOWN"
+      ],
+      "examples": [
+        "CASH_OUT"
+      ]
+    },
+    "original_authorization_datetime": {
+      "title": "Original authorization datetime",
+      "description": "Date and time of the original authorization, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-01-01T00:00:00+00:00"
+      ]
+    },
+    "principal_amount": {
+      "title": "Principal amount",
+      "description": "Calculated amount of the authorization without taxes or fees in the account's currency.",
+      "type": "number",
+      "format": "double",
+      "maximum": 1e+18,
+      "examples": [
+        100.0
+      ]
+    },
+    "processing_code": {
+      "title": "Processing code",
+      "description": "Processing code provided for the authorization.",
+      "type": "string",
+      "maxLength": 6,
+      "examples": [
+        "007700",
+        "009900",
+        "007200"
+      ]
+    },
+    "response_code": {
+      "title": "Response code",
+      "description": "Response code assigned to the new authorization. Indicates successful authorization or reasons for authorization denial.",
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "00",
+        "55",
+        "99"
+      ]
+    },
+    "tracking_id": {
+      "title": "Tracking ID",
+      "description": "Tracking ID provided by the client for the new authorization.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 75,
+      "examples": [
+        "9cd6485a-5680-4df0-a1f1-507e21d3428c"
+      ]
+    },
+    "account_currency_alphabetic_code": {
+      "title": "Account currency alphabetic code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the account's currency. Omitted when the authorization has none.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3,
+      "examples": [
+        "USD",
+        "BRL",
+        "GBP"
+      ]
+    },
+    "account_currency_numeric_code": {
+      "title": "Account currency numeric code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) numeric code of the account's currency. Omitted when the authorization has none.",
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
+      "maxLength": 3,
+      "examples": [
+        "840",
+        "986",
+        "826"
+      ]
+    },
+    "account_id": {
+      "title": "Account ID",
+      "description": "Pismo ID for the account associated with the authorization. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "maximum": 9223372036854775807,
+      "examples": [
+        123,
+        456,
+        789
+      ]
+    },
+    "additional_financial_details": {
+      "$ref": "#/definitions/additional_financial_details"
+    },
+    "authorization_validations": {
+      "$ref": "#/definitions/authorization_validations"
+    },
+    "beneficiary_id": {
+      "title": "Beneficiary ID",
+      "description": "ID for the beneficiary related to the account. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 32,
+      "examples": [
+        "18bfa09c221643f797c9075051c38683",
+        "3903367a23d447aa9d563cf9e9890b6c"
+      ]
+    },
+    "caller": {
+      "title": "Caller",
+      "description": "Identification of the caller from which the request was originated. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 20,
+      "examples": [
+        "ON-US",
+        "OFF-US",
+        "INSTANT-PAY"
+      ]
+    },
+    "cancellation_reason": {
+      "title": "Cancellation reason",
+      "description": "Reason for the cancellation, such as a confirmation timeout (`AUTHORIZATION_CONFIRMATION_TIMEOUT`). Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 34,
+      "examples": [
+        "AUTHORIZATION_CONFIRMATION_TIMEOUT"
+      ]
+    },
+    "card_id": {
+      "title": "Card ID",
+      "description": "Pismo ID for the card associated with the authorization. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        10222,
+        8899
+      ],
+      "anyOf": [
+        {
+          "type": "integer",
+          "const": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      ]
+    },
+    "card_owner": {
+      "title": "Card owner",
+      "description": "Account and customer that own the card used in the authorization. The field is present only when the authorization has a card (`card_id` is not 0). For confirmations and cancellations, the values come from the original authorization, so they identify the cardholder even when the request does not include the card. `card_owner.account_id` is always the same as the top-level `account_id`. `card_owner.customer_id` can differ from the top-level `customer_id`: the top-level field is the customer of the request, and `card_owner.customer_id` is the cardholder.",
+      "type": "object",
+      "examples": [
+        {
+          "account_id": 123,
+          "customer_id": 82123
+        }
+      ],
+      "required": [
+        "account_id",
+        "customer_id"
+      ],
+      "properties": {
+        "account_id": {
+          "title": "Card owner account ID",
+          "description": "Pismo ID of the account that owns the card.",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854775807,
+          "examples": [
+            123,
+            456
+          ]
+        },
+        "customer_id": {
+          "title": "Card owner customer ID",
+          "description": "Pismo ID of the customer who holds the card (the cardholder). `0` when there's none.",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 9223372036854775807,
+          "examples": [
+            82123,
+            98991
+          ]
+        },
+        "external_account_id": {
+          "title": "External account ID",
+          "description": "ID the client gave the account. Omitted when the account has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "ACCOUNT-0001"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "customer_id": {
+      "title": "Customer ID",
+      "description": "Pismo ID of the customer associated with the account. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        82123,
+        98991
+      ],
+      "anyOf": [
+        {
+          "type": "integer",
+          "const": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      ]
+    },
+    "denial_code": {
+      "title": "Denial code",
+      "description": "Code generated for denied authorizations, which indicates the reason the request was denied. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 10,
+      "examples": [
+        "AU001",
+        "AU002",
+        "PA001",
+        "PA002",
+        "IAD",
+        "ECE"
+      ]
+    },
+    "description": {
+      "title": "Authorization description",
+      "description": "Description provided for the authorization. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": [
+        "Cash-in",
+        "Cash-out"
+      ]
+    },
+    "entry_mode": {
+      "title": "Entry mode",
+      "description": "Entry mode of the authorization. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 5,
+      "examples": [
+        "01",
+        "05",
+        "10"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "ID the client gave the account. Omitted when the account has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "ACCOUNT-0001"
+      ]
+    },
+    "external_program_id": {
+      "title": "External program ID",
+      "description": "ID the client gave the account's program. Omitted when the program has no external ID.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "PROGRAM-0001"
+      ]
+    },
+    "installments_details": {
+      "title": "Installments details",
+      "description": "Detailed information for all the installments of the authorization.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/installment_detail"
+      }
+    },
+    "ledger_id": {
+      "title": "Ledger ID",
+      "description": "Pismo ID of the ledger indicating the account limit impact. This field may be empty since some authorizations don't have any financial impact. You can see the same information in the `ledger_updates` array. In the future, this field will be discontinued. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 38,
+      "examples": [
+        "1585f434-de83-43fc-9840-ad2a61ae13e2"
+      ]
+    },
+    "ledger_impact": {
+      "title": "Ledger impact",
+      "description": "Limits that were impacted by the ledger during the authorization. You can see the same information in the `ledger_updates` array. In the future, this field will be discontinued.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "examples": [
+        [
+          "AvailableCreditLimit"
+        ],
+        [
+          "AvailableCreditLimit",
+          "AvailableSavingsAccountLimit"
+        ],
+        [
+          "OverdraftLimit"
+        ]
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "examples": [
+          "AvailableCreditLimit"
+        ]
+      }
+    },
+    "ledger_update_datetime": {
+      "title": "Ledger update datetime",
+      "description": "Date and time of the authorization's impact on the ledger, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`), the same as in `ledger_updates`. Omitted for an authorization with no financial impact.",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-01-01T00:00:00+00:00"
+      ]
+    },
+    "ledger_updates": {
+      "title": "Ledger updates",
+      "description": "Detailed information for all ledger updates, which indicate impact of this authorization on account limits.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/ledger_update"
+      }
+    },
+    "local_amount": {
+      "title": "Local amount",
+      "description": "Local amount of the authorization.",
+      "type": "number",
+      "format": "double",
+      "maximum": 1e+18,
+      "examples": [
+        50.0
+      ]
+    },
+    "local_currency_alphabetic_code": {
+      "title": "Local currency alphabetic code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) alphabetic code of the authorization's local currency. Omitted when the authorization has none.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3,
+      "examples": [
+        "USD",
+        "BRL",
+        "GBP"
+      ]
+    },
+    "local_currency_numeric_code": {
+      "title": "Local currency numeric code",
+      "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) numeric code of the authorization's local currency. Omitted when the authorization has none.",
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
+      "maxLength": 3,
+      "examples": [
+        "840",
+        "986",
+        "826"
+      ]
+    },
+    "marketplace_id": {
+      "title": "Marketplace ID",
+      "description": "ID of the marketplace associated with the merchant. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        7819,
+        9123,
+        10231
+      ],
+      "anyOf": [
+        {
+          "type": "integer",
+          "const": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      ]
+    },
+    "merchant": {
+      "title": "Merchant details for the authorization",
+      "description": "Object containing additional merchant data, if applicable.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "city": {
+          "title": "Merchant city",
+          "description": "City where the merchant is located, supplied during authorization creation. In the absence of the field you see an empty string.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "examples": [
+            "Bras\u00edlia",
+            "London",
+            "Another City"
+          ]
+        },
+        "country": {
+          "title": "Merchant country",
+          "description": "Country where the merchant is located, supplied during authorization creation. In the absence of the field you see an empty string.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "examples": [
+            "Brazil",
+            "United Kingdom",
+            "Another Country"
+          ]
+        },
+        "id": {
+          "title": "External merchant ID",
+          "description": "Client-provided external merchant ID, supplied during authorization creation. This value may differ from the internal merchant ID. In the absence of the field you see an empty string.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "examples": [
+            "MR4023",
+            "6242",
+            "ABC123"
+          ]
+        },
+        "marketplace_id": {
+          "title": "External marketplace ID",
+          "description": "Client-provided external marketplace ID associated with the merchant, supplied during authorization creation. This value may differ from the internal marketplace ID. In the absence of the field you see an empty string.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "examples": [
+            "MK7819",
+            "9123",
+            "XYZ123"
+          ]
+        },
+        "name": {
+          "title": "Merchant name",
+          "description": "Name of the merchant associated with the authorization, supplied during authorization creation. In the absence of the field you see an empty string.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "examples": [
+            "Merchant Name",
+            "XYC Inc",
+            "ABC Store"
+          ]
+        },
+        "terminal_id": {
+          "title": "Merchant terminal ID",
+          "description": "ID of the terminal used by the merchant, supplied during authorization creation.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "examples": [
+            "MT1234",
+            "MT5678",
+            "ABC1234"
+          ]
+        }
+      }
+    },
+    "merchant_id": {
+      "title": "Merchant ID",
+      "description": "ID of the merchant associated with the authorization. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        4023,
+        6242,
+        8231
+      ],
+      "anyOf": [
+        {
+          "type": "integer",
+          "const": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      ]
+    },
+    "metadata": {
+      "title": "Metadata",
+      "description": "Any additional information relevant to the caller",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "customer-data": {
+            "any": "fields"
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "nsu": {
+      "title": "NSU",
+      "description": "Message initiator ID that uniquely identifies an authorization. Empty when the authorization has none.",
+      "type": "string",
+      "examples": [
+        "123456",
+        "999000"
+      ]
+    },
+    "number_of_installments": {
+      "title": "Number of installments",
+      "description": "Number of installments in the authorization. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int32",
+      "minimum": 0,
+      "examples": [
+        1,
+        6,
+        12
+      ]
+    },
+    "org_operation_id": {
+      "title": "Org operation ID",
+      "description": "Pismo ID of the org operation of the authorization's processing code. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "maximum": 9223372036854775807,
+      "examples": [
+        756,
+        913
+      ]
+    },
+    "original_authorization_confirmed": {
+      "title": "Original authorization confirmed flag",
+      "description": "Defines whether the original authorization has been confirmed already.",
+      "type": "boolean",
+      "examples": [
+        true,
+        false
+      ]
+    },
+    "original_authorization_id": {
+      "title": "Original authorization ID",
+      "description": "Pismo ID that represents the original authorization. For events with the AUTHORIZATION category, this field will always have the same value as `authorization_id`.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64",
+      "minimum": 1,
+      "maximum": 9223372036854775807,
+      "examples": [
+        164217752,
+        2214314710,
+        2521269102
+      ]
+    },
+    "payment_datetime": {
+      "title": "Payment datetime",
+      "description": "Date and time of the authorized payment, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when the authorization has none.",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2023-01-01T00:00:00+00:00"
+      ]
+    },
+    "posting_date": {
+      "title": "Posting date",
+      "description": "Date of the statement the authorization will be posted to, in `YYYY-MM-DD` format. Omitted when the authorization has none.",
+      "type": "string",
+      "format": "date",
+      "examples": [
+        "2023-01-01"
+      ]
+    },
+    "postings": {
+      "$ref": "#/definitions/postings"
+    },
+    "pre_authorization": {
+      "title": "Pre-authorization flag",
+      "description": "Defines whether this authorization request is a pre-authorization or not.",
+      "type": "boolean",
+      "examples": [
+        true,
+        false
+      ]
+    },
+    "program_id": {
+      "title": "Program ID",
+      "description": "Pismo ID for the program associated with the account. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "maximum": 9223372036854775807,
+      "examples": [
+        8899,
+        10222
+      ]
+    },
+    "rates": {
+      "$ref": "#/definitions/rates"
+    },
+    "raw_message": {
+      "title": "Raw message",
+      "description": "Metadata provided by applications that integrate with the platform authorization. This field is different from the 'metadata' field, which contains custom information provided by the customer.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "application-data": {
+            "any": "fields"
+          }
+        }
+      ]
+    },
+    "related_accounts": {
+      "title": "Related accounts",
+      "description": "Parent accounts used during the authorization with shared limits.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/related_accounts"
+      }
+    },
+    "request_id": {
+      "title": "Request ID",
+      "description": "Unique identifier of the request that originated the authorization. This field is omitted from the payload when it is not present.",
+      "type": "string",
+      "maxLength": 60,
+      "examples": [
+        "c59971eb-c2e6-41c6-b578-9e176003d7301"
+      ]
+    },
+    "statement_id": {
+      "title": "Statement ID",
+      "description": "Pismo ID of the statement the authorization will be posted to. `0` when the authorization has none.",
+      "type": "integer",
+      "format": "int64",
+      "examples": [
+        514312,
+        10111
+      ],
+      "anyOf": [
+        {
+          "type": "integer",
+          "const": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      ]
+    },
+    "tid": {
+      "title": "Transaction ID",
+      "description": "External transaction ID received with the authorization message. Empty when the authorization has none.",
+      "type": "string",
+      "maxLength": 250,
+      "examples": [
+        "ABC10119031908214800000"
+      ]
+    },
+    "type": {
+      "title": "Authorization type",
+      "description": "Type of the authorization. Indicates if this is a normal authorization, a pre-authorization, an incremental authorization, a cancellation, a replacement (partial cancellation of a pending pre-authorization), or a confirmation.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 21,
+      "enum": [
+        "NORMAL",
+        "PRE_AUTHORIZATION",
+        "INCREMENTAL",
+        "CANCELLATION",
+        "REPLACEMENT",
+        "CONFIRMATION"
+      ],
+      "examples": [
+        "NORMAL"
+      ]
+    },
+    "validation_results": {
+      "title": "Validation results",
+      "description": "All executed validations with details for each result. For a complete documentation of all the possible validations, see <a href='https://developers.pismo.io/pismo-docs/docs/authorization-validation-rules-for-platform-operations' target='_blank'>Authorization validation rules for platform operations</a>",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/validation_result"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "validation_result": {
+      "title": "Validation result",
+      "description": "Executed validation with details for its result.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "description",
+        "name",
+        "reason",
+        "status"
+      ],
+      "properties": {
+        "description": {
+          "title": "Validation description",
+          "description": "Text that explains the validation result",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 153,
+          "examples": [
+            "The processing code was not found.",
+            "The authorization passed flex control evaluation.",
+            "The authorization passed anti-fraud evaluation.",
+            "There was an internal error creating the authorization."
+          ]
+        },
+        "name": {
+          "title": "Validation name",
+          "description": "Name of the validation the platform ran on the authorization",
+          "type": "string",
+          "examples": [
+            "PROCESSING_CODE",
+            "FLEX_CONTROLS",
+            "ANTI_FRAUD",
+            "AUTHORIZATION"
+          ]
+        },
+        "reason": {
+          "title": "Validation reason",
+          "description": "Reason code of the validation result",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "examples": [
+            "PROCESSING_CODE_NOT_FOUND",
+            "FLEX_CONTROLS_APPROVED",
+            "ANTI_FRAUD_APPROVED",
+            "AUTHORIZATION_ERROR"
+          ]
+        },
+        "status": {
+          "title": "Validation status",
+          "description": "Result of the validation: approved (`APPROVED`), rejected (`REJECTED`) or skipped (`SKIPPED`)",
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 8,
+          "enum": [
+            "APPROVED",
+            "REJECTED",
+            "SKIPPED"
+          ],
+          "examples": [
+            "APPROVED"
+          ]
+        },
+        "additional_data": {
+          "title": "Additional data",
+          "description": "Contains additional information that is relevant to identify how the validation was performed. Every type of validation has its own additional data. For the `LEDGER` validation, `validation_results` lists the account levels evaluated by the ledger. Each item has `account_id`, `available_amounts` and `ledger_operation_status`. In `available_amounts`, `validation_status` is the result for that level and `details.result` holds the balances returned by the ledger for an approved level (all values are zero on a rejected level). On a rejected level, `details.mock_result` also holds the balances the ledger simulated as if the operation had been applied, so its values can be negative. `details.mock_result` is not the current balance of the account and is omitted on approved levels.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "postings": {
+      "title": "Postings",
+      "description": "Authorization taxes and fees.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "fee_amount": 1.0,
+          "interest_amount": 5.5
+        }
+      ],
+      "additionalProperties": true
+    },
+    "additional_financial_details": {
+      "title": "Additional financial details",
+      "description": "Additional information related to the authorization.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "annual_interest_rate": {
+          "title": "Annual interest rate",
+          "description": "Annual interest rate of the authorization, as a fraction of 1 (`0.1` = 10%). `0` when the authorization has none.",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.1
+          ],
+          "anyOf": [
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1e+18
+            }
+          ]
+        },
+        "effective_annual_cost_rate": {
+          "title": "Effective annual cost rate",
+          "description": "Total annual finance charge, as a fraction of 1 (`0.1` = 10%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.12
+          ],
+          "anyOf": [
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1e+18
+            }
+          ]
+        },
+        "effective_monthly_cost_rate": {
+          "title": "Effective monthly cost rate",
+          "description": "Total monthly finance charge, as a fraction of 1 (`0.01` = 1%)",
+          "type": "number",
+          "format": "double",
+          "examples": [
+            0.01
+          ],
+          "anyOf": [
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "type": "number",
+              "minimum": 1e-06,
+              "maximum": 1e+18
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "rates": {
+      "title": "Rates",
+      "description": "Authorization rates used to calculate taxes and fees present on postings object.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "conversion_rate": 5.4598,
+          "interest_rate": 10.0
+        }
+      ],
+      "additionalProperties": true
+    },
+    "authorization_validations": {
+      "title": "Authorization validations",
+      "description": "Contains additional data to be used in the authorization flow.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "associated_ids": {
+          "$ref": "#/definitions/associated_ids"
+        },
+        "is_device_registered": {
+          "title": "Device registration status",
+          "description": "Indicates whether the device used for the operation is registered according to the financial institution's security policies.",
+          "type": "boolean",
+          "examples": [
+            true,
+            false
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "associated_ids": {
+      "title": "Associated IDs",
+      "description": "External IDs used in the authorization flow.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "origin_id": {
+          "title": "Origin ID",
+          "description": "External ID of the origin of the authorization. Empty when the authorization has none.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "examples": [
+            "CUSTOM_ORIGIN"
+          ]
+        },
+        "payment_id": {
+          "title": "Payment ID",
+          "description": "External ID associated with the authorization. Empty when the authorization has none.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "examples": [
+            "319d00f5-48de-4c71-ad47-40b1e9c4e37f",
+            "1103cc09-fe12-4ac9-a34f-f8f0f2153c13"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "installment_detail": {
+      "title": "Installment detail",
+      "description": "Detailed information for a given installment.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "installment_amount",
+        "number",
+        "principal_amount"
+      ],
+      "properties": {
+        "installment_amount": {
+          "title": "Installment amount",
+          "description": "Amount of the current installment.",
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 1e+18,
+          "examples": [
+            100.5,
+            25.99
+          ]
+        },
+        "number": {
+          "title": "Sequential number of installment",
+          "description": "Sequential number of the current installment.",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 9223372036854775807,
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "principal_amount": {
+          "title": "Principal amount",
+          "description": "Principal amount of the current installment.",
+          "type": "number",
+          "format": "double",
+          "minimum": 0.01,
+          "maximum": 1e+18,
+          "examples": [
+            100.0,
+            25.0
+          ]
+        },
+        "postings": {
+          "$ref": "#/definitions/postings"
+        }
+      },
+      "additionalProperties": true
+    },
+    "related_accounts": {
+      "title": "Related accounts",
+      "description": "This object lists all related accounts in this authorization that have a common shared limit.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "examples": [
+        {
+          "account_id": 4,
+          "is_centralizer": false,
+          "level": 0,
+          "parent_account_id": 3,
+          "currency_numeric_code": "036",
+          "program_id": 17432
+        },
+        {
+          "account_id": 3,
+          "is_centralizer": false,
+          "level": 1,
+          "parent_account_id": 2,
+          "currency_numeric_code": "036",
+          "program_id": 17432
+        },
+        {
+          "account_id": 2,
+          "is_centralizer": false,
+          "level": 2,
+          "parent_account_id": 1,
+          "program_id": 17432
+        },
+        {
+          "account_id": 1,
+          "is_centralizer": true,
+          "level": 3,
+          "currency_numeric_code": "036",
+          "program_id": 17432
+        }
+      ],
+      "required": [
+        "account_id",
+        "is_centralizer",
+        "level"
+      ],
+      "properties": {
+        "account_id": {
+          "title": "Account ID",
+          "description": "ID of the account returned when searching the account hierarchy.",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "is_centralizer": {
+          "title": "Is centralizer",
+          "description": "Is this the centralizing account within the hierarchy? The centralizing account groups the debits of the accounts within the hierarchy.",
+          "type": "boolean",
+          "examples": [
+            true,
+            false
+          ]
+        },
+        "level": {
+          "title": "Level",
+          "description": "Numeric level in the hierarchy when compared to the account used in this authorization.",
+          "type": "integer",
+          "format": "int32",
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "administrative_division_id": {
+          "title": "Administrative division ID",
+          "description": "Pismo ID of the account's administrative division. Omitted when the account has none.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "currency_numeric_code": {
+          "title": "Currency numeric code",
+          "description": "[ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) numeric code of the account's currency. Omitted when the account has none.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3}$",
+          "examples": [
+            "986"
+          ]
+        },
+        "external_account_id": {
+          "title": "External account ID",
+          "description": "ID the client gave the account. Omitted when the account has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "ACCOUNT-0001"
+          ]
+        },
+        "external_parent_account_id": {
+          "title": "External parent account ID",
+          "description": "ID the client gave the parent account. Omitted when the parent account has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "PARENT-ACCOUNT-0001"
+          ]
+        },
+        "external_program_id": {
+          "title": "External program ID",
+          "description": "ID the client gave the program. Omitted when the program has no external ID.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-]+$",
+          "minLength": 1,
+          "maxLength": 60,
+          "examples": [
+            "PROGRAM-0001"
+          ]
+        },
+        "parent_account_id": {
+          "title": "Parent account ID",
+          "description": "ID of the parent account of the account returned in the object.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "examples": [
+            1,
+            2
+          ]
+        },
+        "program_id": {
+          "title": "Program ID",
+          "description": "Pismo ID for the program associated with the account. `0` when the account has none.",
+          "type": "integer",
+          "format": "int64",
+          "examples": [
+            1,
+            2
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ledger_update": {
+      "title": "Ledger update",
+      "description": "Detailed information for a ledger impact.",
+      "type": "object",
+      "minLength": 1,
+      "maxLength": 38,
+      "properties": {
+        "id": {
+          "title": "Ledger ID",
+          "description": "Pismo ID of the ledger indicating the account limit impact. This field may be empty since some authorizations don't have any financial impact. Empty when the authorization has none.",
+          "type": "string",
+          "examples": [
+            "1585f434-de83-43fc-9840-ad2a61ae13e2"
+          ]
+        },
+        "impact": {
+          "title": "Ledger impact",
+          "description": "Limits that were impacted by the ledger during the authorization.",
+          "type": "array",
+          "examples": [
+            [
+              "AvailableCreditLimit"
+            ],
+            [
+              "AvailableCreditLimit",
+              "AvailableSavingsAccountLimit"
+            ],
+            [
+              "OverdraftLimit"
+            ]
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "examples": [
+              "AvailableCreditLimit"
+            ]
+          }
+        },
+        "update_datetime": {
+          "title": "Ledger update datetime",
+          "description": "Date and time of the impact on the ledger, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted for an update with no financial impact.",
+          "type": "string",
+          "format": "date-time",
+          "examples": [
+            "2023-01-01T00:00:00+00:00"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
