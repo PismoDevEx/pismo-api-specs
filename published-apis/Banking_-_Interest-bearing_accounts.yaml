@@ -272,17 +272,32 @@ components:
           example: Bad Request
           type: string
     DepositMaturityInstructions:
+      description: >
+        The default automated action performed on the maturity date when the
+        client has not provided custom account-level instructions
+
+
+        — If the principal or interest are `ROLLOVER,` the respective amount is
+        rolled over to a new deposit term.
+
+        — If the principal is `PAY`, the principal amount is paid to the payout
+        account at maturity. If no payout account is configured, it remains in
+        the account.
+
+        — If the interest is PAY and the accrued interest is greater than zero,
+        it's credited to the account and then transferred to the payout account.
+        If no payout account is configured, it stays in the account.
       properties:
         principal:
           type: string
           description: >
-            Specifies the status of the principal amount at maturity.
+            Principal amount at maturity status
 
-            - `PAY`: The principal amount is paid to the payout account. If no
-            payout account is configured, it remains in the account
+            - `PAY`—Transfers the principal to the linked settlement or checking
+            account and closes the deposit
 
-            - `ROLLOVER`: The principal amount is rolled over to a new deposit
-            term
+            - `ROLLOVER`—Renews the deposit balance for another term with the
+            same conditions
 
 
             If no value is selected, the principal defaults to `PAY`.
@@ -296,10 +311,11 @@ components:
           description: >
             Specifies the status of the accrued interest at maturity.
 
-            - `PAY`: The accrued interest is paid to the account
+            — `PAY`—Transfers accrued interest to the customer's linked payout
+            or checking account at the end of the term.
 
-            - `ROLLOVER`: The accrued interest is rolled over and added to the
-            principal
+            — `ROLLOVER`—Adds accrued interest to the renewed principal balance,
+            allowing it to earn compound interest during the next term.
 
 
             If no value is selected, the interest defaults to `PAY`.
@@ -309,16 +325,6 @@ components:
             - ROLLOVER
           default: PAY
       type: object
-      description: >
-        - If the principal or interest are `ROLLOVER,` the respective amounts is
-        rolled over to a new deposit term.
-
-        - If the principal is `PAY`, the principal amount is paid to the payout
-        account at maturity. If no payout account is configured, it remains in
-        the account.
-
-        - If the interest is `PAY` and the accrued interest is greater than
-        zero, it's paid to the account's cash balance.
     PayoutAccount:
       type: object
       description: >
@@ -799,13 +805,17 @@ components:
         field, an empty overrides object returns a `400` error: `EIBACC0315`.
       properties:
         maturity_instructions:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/MaturityInstructionsOverrideRequest'
+            - type: 'null'
         renewal_term:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/RenewalTermOverrideRequest'
+            - type: 'null'
         penalties:
-          $ref: '#/components/schemas/PenaltiesPatchRequest'
+          oneOf:
+            - $ref: '#/components/schemas/PenaltiesPatchRequest'
+            - type: 'null'
     PenaltiesPatchRequest:
       type: object
       description: >
@@ -819,20 +829,25 @@ components:
           maxLength: 100
           example: Update — Q1 2027 VIP retention package
         grace_period:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/GracePeriodOverrideRequest'
+            - type: 'null'
         early_withdrawal_after_opening:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/EarlyWithdrawalAfterOpeningOverrideRequest'
+            - type: 'null'
         withdrawal_fee:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/WithdrawalFeeOverrideRequest'
+            - type: 'null'
         tiered_interest_forfeiture:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/TieredInterestForfeitureOverrideRequest'
+            - type: 'null'
         subsequent_withdrawals:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/SubsequentWithdrawalsOverrideRequest'
+            - type: 'null'
     ProgramAttachmentOverridesPatchRequest:
       type: object
       description: |
@@ -843,8 +858,9 @@ components:
           * An empty `overrides` object is rejected with `400 EIBACC0315`
       properties:
         renewal_term:
-          allOf:
+          oneOf:
             - $ref: '#/components/schemas/RenewalTermOverrideRequest'
+            - type: 'null'
     UpdateAccountAttachmentRequest:
       type: object
       required:
@@ -857,8 +873,9 @@ components:
             `interest_capitalization_mode` must be provided.
           properties:
             maturity_period:
-              allOf:
+              oneOf:
                 - $ref: '#/components/schemas/MaturityPeriod'
+                - type: 'null'
               description: >
                 Defines the term currently in force and recalculates the cycle’s
                 maturity date immediately. The update takes effect at once; it
@@ -1390,8 +1407,20 @@ components:
           example: 263d509a-d5d0-4b3a-b909-ce1b9174beff
         term_type:
           type: string
-          description: |
-            Term type. For example, `FIXED` or `FLEXIBLE`.
+          description: >
+            The deposit contract type determines whether the deposit has a fixed
+            maturity date or allows ongoing access to funds.
+
+
+            - `FIXED`—The deposit has a fixed maturity date. Early withdrawals
+            might incur penalties or require full termination of the deposit
+            contract. At maturity, the Pismo platform executes the configured
+            rollover or payout instructions.
+
+
+            - `FLEXIBLE`—The deposit allows partial withdrawals or recurring
+            redemptions during the term without requiring account closure or
+            incurring early termination penalties. 
           enum:
             - FIXED
             - FLEXIBLE
@@ -1401,24 +1430,25 @@ components:
             - string
             - 'null'
           description: >
-            Defines the balance basis for daily interest accrual:
-
-            - `DEPOSIT_BASIS`: Net daily balance change (credits minus debits),
-            determined at the end of the day.
-
-            - `BALANCE_BASIS`: Daily closing balance.
+            The data input method used by the interest engine to calculate daily
+            accrued interest
 
 
-            If not provided (omitted, `null`, or empty string `""`), the value
-            is derived from the interest plan: `BALANCE-CHANGE` →
-            `DEPOSIT_BASIS` or `CLOSING-BALANCE` → `BALANCE_BASIS`. An explicit
-            value must match the plan; otherwise, the request returns a `400`
-            error: `EIBACC0365`.
+            - `BALANCE_BASIS`—Calculates daily accrued interest based on the
+            account's end-of-day closing balance. Suitable for accounts where
+            the balance remains unchanged between transactions.
+
+            - `DEPOSIT_BASIS`—Calculates daily accrued interest based on the net
+            amount of transactions posted each day (total credits minus total
+            debits). Suitable for accounts where interest calculations must
+            reflect individual balance changes rather than end-of-day balances.
 
 
-            If the plan's `interest_base_model` is missing, `null`, or empty,
-            the Pismo platform treats it as `CLOSING-BALANCE`, which produces
-            `BALANCE_BASIS` when the request does not set `accrual_model`.
+            Must match the linked interest plan's `interest_base_model`. When
+            the plan uses `CLOSING-BALANCE`, the value must be `BALANCE_BASIS`.
+            When the plan uses `BALANCE-CHANGE`, the value must be
+            `DEPOSIT_BASIS`. A mismatch causes the API to reject the creation
+            request with `HTTP 400`. 
           enum:
             - DEPOSIT_BASIS
             - BALANCE_BASIS
@@ -1427,14 +1457,21 @@ components:
           example: DEPOSIT_BASIS
         balance_type:
           type: string
-          description: >-
-            Which balance of the `balance_history` event is submitted when
-            `accrual_model` is `BALANCE_BASIS`. `VALUE_DATED_BALANCE` uses the
-            cleared balance (default); `LEDGER_BALANCE` includes uncleared
-            funds.
-          enum:
-            - VALUE_DATED_BALANCE
-            - LEDGER_BALANCE
+          description: >
+            The balance type from the daily balance snapshot used by the
+            interest engine to calculate accrued interest when `accrual_model`
+            is `BALANCE_BASIS`
+
+
+            - `VALUE_DATED_BALANCE`—Calculates daily accrued interest based on
+            funds that have reached their effective or clearing date, accounting
+            for settlement delays, hold periods, and backdated transactions.
+            Funds subject to clearing holds do not earn interest until they are
+            cleared. 
+
+            - `LEDGER_BALANCE`—Determines daily accrued interest using the
+            account's end-of-day posted ledger balance, regardless of settlement
+            delays or pending clearing holds. 
           default: VALUE_DATED_BALANCE
           example: VALUE_DATED_BALANCE
         maturity_instructions:
@@ -1443,39 +1480,57 @@ components:
           $ref: '#/components/schemas/DepositProcessingCodes'
         cool_off_period:
           type: integer
-          description: Period in days when a withdrawal can be made without penalty.
-          example: 0
+          format: int32
+          description: >
+            A statutory or bank-defined cancellation window, in days,
+            immediately following the attachment of the product to the account. 
+
+
+            If you request to close the account or withdraw funds within this
+            window, no early withdrawal fees or interest forfeiture penalties
+            apply. The configured value must be greater than or equal to
+            `funding_duration`.
         funding_duration:
           type: integer
-          description: >-
-            Period during which money is allowed to deposit into the account
-            before the account is blocked. The value of this field is calculated
-            in days.
+          format: int32
+          description: >
+            The calendar window, in days, starting from the date the product is
+            attached to the account, during which incoming deposits or transfers
+            into the account are permitted. 
+
+
+            - Set to `0`, or omit the field, if no funding window is needed. In
+            this case, no funding window is scheduled, and this field doesn't
+            change the account status. 
+
+            - Set to a specified number of days (for example, 7 or 10) to allow
+            you to deposit funds through ACH, wire, or internal transfers within
+            this period. After this period, the Pismo platform blocks additional
+            credit transactions, preventing further increases to the balance for
+            the remainder of the term.
           example: 12
         grace_period_duration_days:
           type: integer
           format: int32
-          description: >-
-            Grace‑period duration in days. The maturity date is a hard boundary,
-            and pay, rollover, and detach execute at maturity. The grace window
-            opens at the start of the next cycle, spanning `cycle_start_date`,
-            `cycle_start_date` + `grace_period`. The first cycle does not
-            include a grace-period window. During grace period, interest accrues
-            daily only when `accrue_during_grace_period` is `true`. If you
-            define a grace‑period penalty, configure it under
-            `penalties.grace_period` (`penalty‑grace` still pauses at maturity
-            and is not relocated).
+          description: >
+            Number of days (for example, `10`) following maturity during which
+            you can withdraw funds or update renewal instructions without
+            incurring penalties. Automatic rollover takes effect when this
+            period ends.
           example: 10
         accrue_during_grace_period:
           type: boolean
           default: true
-          description: >-
-            Controls whether interest continues to accrue during the
-            post‑maturity grace period. When set to `true` (the default), the
-            Pismo platform submits daily accruals to the interest engine. When
-            set to `false`, those submissions stop. If the field is omitted or
-            null, it is treated as `true`. Note that this setting does not
-            change the grace‑period lifecycle.
+          description: >
+            Should interest accrue during the grace window immediately following
+            the maturity date?
+
+
+            - `true` (default)—Funds continue to earn interest during these
+            grace days at the prevailing product rate.
+
+            - `false`—Interest accrual stops on the exact calendar maturity
+            date. Funds sitting in the grace window earn zero interest.
           example: true
         min_amount:
           type: number
@@ -2300,28 +2355,28 @@ components:
       properties:
         account_id:
           type: number
-          description: Account ID.
+          description: Account ID
           example: 123456
         idempotency_key:
           type: string
-          description: Idempotency key.
+          description: Idempotency key of the calculation request
           example: 123e4567-e89b-12d3-a456-xyz
         status:
           type: string
-          description: Status of the average balance calculation request.
+          description: Status of the average balance calculation request
           enum:
             - PROCESSING
             - COMPLETE
         message:
           type: string
-          description: Message.
-          example: Request is under progress
+          description: Status note returned while the calculation is still running
+          example: Request is in process
     GetAverageBalanceResponse:
       type: object
       properties:
         account_id:
           type: number
-          description: Account ID.
+          description: Account ID
           example: 123456
         external_account_id:
           type: string
@@ -2329,6 +2384,31 @@ components:
             External account ID resolved from the account context. Returned when
             available, including while the calculation status is `PROCESSING`.
           example: ext-acct-001
+        idempotency_key:
+          type: string
+          description: Idempotency key of the calculation request
+          example: 123e4567-e89b-12d3-a456-426614174000
+        status:
+          type: string
+          description: >-
+            Status of the average balance calculation. For `200` responses, this
+            value is always `COMPLETE`.
+          enum:
+            - COMPLETE
+          example: COMPLETE
+        average_balance:
+          type: number
+          description: >
+            Average balance for the period, rounded to two decimal places. If
+            multiple balance types are selected, this value equals the sum of
+            the average balances for all selected types.
+          example: 1520.75
+        currency_numeric_code:
+          type: string
+          description: >-
+            Currency of the average balance, represented as an ISO 4217 numeric
+            code and derived from the account's program.
+          example: '986'
         begin_date_datetime:
           type: string
           format: date-time
@@ -2352,20 +2432,51 @@ components:
           items:
             type: string
             enum:
-              - AVAILABLE
-              - SAVINGS
-              - HELD_FUNDS
+              - available
+              - savings
+              - held_funds
           description: >
-            Choose a balance to calculate its average balance, you can select
-            multiple balance types to calculate their average balances
-            simultaneously. The balance types are:<br>
+            Balance types included in the calculation, as sent in the
+            request:<br>
 
             * `available`
 
             * `savings`
 
             * `held_funds`
-             example: [ "AVAILABLE", "SAVINGS", "HELD_FUNDS" ]
+          example:
+            - available
+            - savings
+            - held_funds
+    GetAverageBalanceProcessingResponse:
+      type: object
+      properties:
+        account_id:
+          type: number
+          description: Account ID
+          example: 123456
+        external_account_id:
+          type: string
+          description: >-
+            External account ID associated with the account. Returned when
+            available.
+          example: ext-acct-001
+        idempotency_key:
+          type: string
+          description: Idempotency key of the calculation request
+          example: 123e4567-e89b-12d3-a456-426614174000
+        status:
+          type: string
+          description: >-
+            Status of the average balance calculation. For `202` responses, this
+            value is always `PROCESSING`.
+          enum:
+            - PROCESSING
+          example: PROCESSING
+        message:
+          type: string
+          description: Status note returned while the calculation is still running
+          example: Request is in process
     DetachProductFromProgramRequest:
       type: object
       required:
@@ -3037,23 +3148,22 @@ components:
           format: float
           exclusiveMinimum: 0
           description: >
-            The amount to withdraw. It must be greater than `0` and cannot
-            exceed the account balance: `book_balance` for `DEPOSIT_BASIS`
-            products, or the `balance_type` balance for `BALANCE_BASIS`
-            products. When omitted or equal to the account balance, the
-            simulation is a `FULL` withdrawal; a lower amount is a `PARTIAL`
-            withdrawal.
+            Amount to withdraw. Must be greater than `0` and cannot exceed the
+            available account balance, determined by `book_balance` for
+            `DEPOSIT_BASIS` products or `balance_type` for `BALANCE_BASIS`
+            products. If omitted or equal to the account balance, the simulation
+            is a `FULL` withdrawal. Otherwise, it is a `PARTIAL` withdrawal.
           example: 400
         withdrawal_date:
           type: string
           format: date
           description: >
-            The simulated withdrawal date in `YYYY-MM-DD` format. When omitted,
-            the current date in the account's division time zone is used. The
-            date cannot be earlier than the current date (`EIBACC0294`) or later
-            than the maturity date of the deposit (`EIBACC0439`). The maturity
-            rule also applies to the defaulted current date, so a request
-            without `withdrawal_date` during the grace period is rejected.
+            Date of the simulated withdrawal. Defaults to the current date in
+            the account's division time zone if omitted. The date cannot be
+            earlier than the current date (`EIBACC0294`) or later than the
+            deposit's maturity date (`EIBACC0439`). This restriction also
+            applies to the default date, so omitting `withdrawal_date` during
+            the grace period results in an error. Format = `YYYY-MM-DD`.
           example: '2026-11-17'
     WithdrawalSimulationAcceptedResponse:
       type: object
@@ -3068,28 +3178,23 @@ components:
           type: string
           format: uuid
           description: >-
-            Simulation ID, derived from the org, the account and the
-            `x-idempotency-key` header. The `withdrawal_simulation_success` and
-            `withdrawal_simulation_failure` events carry it; use it to correlate
-            and deduplicate the result.
+            Simulation ID generated from the organization, account, and
+            `x-idempotency-key` header. Included in the
+            `withdrawal_simulation_success` and `withdrawal_simulation_failure`
+            events to support correlation and deduplication of simulation
+            results.
           example: b1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
         account_id:
           type: integer
           description: Pismo account ID.
           example: 123456
-        external_account_id:
-          type: string
-          description: >-
-            External account ID. Returned only when the request uses the
-            `x-external-account-id` header.
-          example: ext-001
         withdrawal_date:
           type: string
           format: date
           description: >-
-            The withdrawal date of the simulation in `YYYY-MM-DD` format. It is
-            the requested date or, when omitted, the current date in the
-            account's division time zone.
+            Date of the simulated withdrawal. Uses the requested date or, if
+            omitted, the current date in the account's division time zone.
+            Format = `YYYY-MM-DD`.
           example: '2026-11-17'
         withdrawal_type:
           type: string
@@ -3100,9 +3205,9 @@ components:
             The withdrawal type. The events do not carry it.
 
             - `FULL`: `withdrawal_amount` is omitted or equals the account
-            balance.
+            balance
 
-            - `PARTIAL`: `withdrawal_amount` is lower than the account balance.
+            - `PARTIAL`: `withdrawal_amount` is lower than the account balance
           example: FULL
         status:
           type: string
@@ -3118,6 +3223,12 @@ components:
             - `COMPLETED`: The `withdrawal_simulation_success` event was already
             published.
           example: PROCESSING
+        external_account_id:
+          type: string
+          description: >-
+            External account ID. Returned only when the request uses the
+            `x-external-account-id` header.
+          example: ext-001
     UnifiedDepositOpenRequest:
       type: object
       required:
@@ -3240,15 +3351,14 @@ components:
             the same `external_account_id`.
 
 
-            If an account already exists and the provided `external_account_id`
-            has been used before, the `creation_datetime` value must match the
-            account's stored creation timestamp. Otherwise, the request fails
-            with `409 EIBACC0438`. The comparison is performed at second-level
-            precision because the transaction banking API stores creation
-            timestamps without fractional seconds. For example,
-            `2026-06-24T14:49:36.017Z` is considered equivalent to a stored
-            value of `2026-06-24T14:49:36.000Z`. To attach a product to an
-            existing account instead of creating a new account, use [Attach
+            If an account already exists for the provided `external_account_id`,
+            the `creation_datetime` value must match the account's stored
+            creation timestamp. Otherwise, the request fails with `409
+            EIBACC0438`. The comparison uses second-level precision because the
+            transaction banking API stores creation timestamps without
+            fractional seconds. For example, `2026-06-24T14:49:36.017Z` matches
+            a stored value of `2026-06-24T14:49:36.000Z`. To attach a product to
+            an existing account rather than create a new account, use [Attach
             deposit to account](ref:interest-bearing-v1-deposit-attach-account).
           example: '2026-06-24T14:49:36.017Z'
     UnifiedOpenApplicant:
@@ -3371,15 +3481,15 @@ components:
                   error EIBACC0008: Validation error [(Field 'Order' is
                   invalid)]
     404NotFound:
-      description: Bad request
+      description: Not found
       content:
         application/json:
           schema:
             oneOf:
               - $ref: '#/components/schemas/ErrorResponse'
           examples:
-            invalidRequestBody:
-              summary: Bad Request
+            productNotFound:
+              summary: Product not found
               value:
                 code: EIBACC0064
                 message: Product not found
@@ -3403,7 +3513,7 @@ components:
                 message: >-
                   Interest processing code already has a divergent
                   balance-config
-                detail: balance-config {id}
+                details: balance-config {id}
     500InternalServer:
       description: Internal error
       content:
@@ -3417,7 +3527,7 @@ components:
               value:
                 code: EIBACC0007
                 message: Internal error
-                detail: Internal error
+                details: Internal error
 paths:
   /v1/products:
     get:
@@ -3715,7 +3825,28 @@ paths:
         '400':
           $ref: '#/components/responses/400BadRequest'
         '404':
-          $ref: '#/components/responses/404NotFound'
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                productNotAttached:
+                  summary: No product is attached to the account
+                  value:
+                    code: EIBACC0113
+                    message: Product attachment not found
+                accountNotFoundForIdentifier:
+                  summary: Account not found for the provided account identifier
+                  value:
+                    code: EIBACC0375
+                    message: Account not found for the provided account identifier
+                productNotFound:
+                  summary: Product not found
+                  value:
+                    code: EIBACC0064
+                    message: Product not found
         '500':
           $ref: '#/components/responses/500InternalServer'
   /v1/deposits/accounts/{accountId}/attach:
@@ -3829,10 +3960,51 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                accountAlreadyHasAnotherProduct:
+                  summary: A different product is already attached to the account
+                  value:
+                    code: EIBACC0107
+                    message: >-
+                      Informed program or account already has an attached
+                      product
+                    details: 'Attached product ID: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c'
         '404':
-          $ref: '#/components/responses/404NotFound'
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                productNotFound:
+                  summary: Product not found
+                  value:
+                    code: EIBACC0064
+                    message: Product not found
+                accountNotFoundForIdentifier:
+                  summary: Account not found for the provided account identifier
+                  value:
+                    code: EIBACC0375
+                    message: Account not found for the provided account identifier
+                accountNotFoundInAccountsApi:
+                  summary: Account not found in the Accounts API
+                  value:
+                    code: EIBACC0019
+                    message: Accounts API - Request returned error 404
         '409':
-          $ref: '#/components/responses/409Conflict'
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                productAlreadyAttached:
+                  summary: The same product is already attached to the account
+                  value:
+                    code: EIBACC0106
+                    message: The product ID provided is already attached
+                    details: 'Attached product ID: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c'
         '500':
           description: Internal Server Error
           content:
@@ -4402,24 +4574,11 @@ paths:
         - Subsequent withdrawal penalties
 
 
-        Notes:
-
-        - `withdrawal_date` must be the current date (UTC); past and future
-        dates are rejected.
-
-        - A withdrawal date inside the cool‑off period, or an inactive penalty
-        record, returns `penalty_amount: 0` and `net_amount` = `gross_amount`,
-        with `penalty_rule_applied`, `penalty_breakdown` and `currency` omitted.
-
-        - The account balance comes from [Get transaction banking account
-        balance](ref:get-account-balances): `book_balance` for `DEPOSIT_BASIS`
-        products, or the `balance_type` balance for `BALANCE_BASIS` products.
-        When `withdrawal_amount` is omitted, the account balance is used as the
-        withdrawal amount. `withdrawal_amount` cannot exceed the account
-        balance.
-
-        - `gross_amount` reflects the account's resolved balance until a
-        capitalization total record becomes available.
+        **Notes**:
+          - `withdrawal_date` must be the current date (UTC); past and future dates are rejected.
+          - A withdrawal date inside the cool‑off period, or an inactive penalty record, returns `penalty_amount: 0` and `net_amount` = `gross_amount`, with `penalty_rule_applied`, `penalty_breakdown` and `currency` omitted.
+          - The account balance comes from [Get transaction banking account balance](ref:get-account-balances): `book_balance` for `DEPOSIT_BASIS` products, or the `balance_type` balance for `BALANCE_BASIS` products. When `withdrawal_amount` is omitted, the account balance is used as the withdrawal amount. `withdrawal_amount` cannot exceed the account balance.
+          - `gross_amount` reflects the account's resolved balance until a capitalization total record becomes available.
       operationId: interest-bearing-v1-simulate-penalty
       parameters:
         - $ref: '#/components/parameters/accountIdentifier'
@@ -4533,10 +4692,10 @@ paths:
                   - $ref: '#/components/schemas/ErrorResponse'
               examples:
                 accountNotFoundForIdentifier:
-                  summary: Account not found for the provided account ID
+                  summary: Account not found for the provided account identifier
                   value:
                     code: EIBACC0375
-                    message: Account not found for the provided account ID
+                    message: Account not found for the provided account identifier
                 accountNotFoundInAccountsApi:
                   summary: Account not found in the Accounts API
                   value:
@@ -4656,7 +4815,7 @@ paths:
           - `PARTIAL` withdrawal (`withdrawal_amount` is less than the account balance): The simulation completes during request processing. The `withdrawal_simulation_success` event is published before the response, which returns `status: COMPLETED`. Projected interest is not calculated.
           - `FULL` withdrawal (`withdrawal_amount` is omitted or equals the account balance): The response returns `status: PROCESSING`. The `withdrawal_simulation_success` event is published after the interest forecast through the withdrawal date is completed. If all forecast attempts fail, the `withdrawal_simulation_failure` event is published instead.
 
-        **Notes**
+        **Notes**:
           - **Idempotency:** The `x-idempotency-key` header is required. Retrying with the same key and request body returns the existing simulation with its current `status`, without rerunning the simulation or publishing another event. Reusing the key with a different request body returns `409`. Retrying a failed simulation reruns it using the same `simulation_id`.
           - **Account balance:** The balance is obtained from Get transaction banking account balance. The simulation uses `book_balance` for `DEPOSIT_BASIS` products or the balance specified by `balance_type` for `BALANCE_BASIS` products. `withdrawal_amount` cannot exceed the applicable account balance.
           - **Penalty:** The penalty is calculated on the principal using the same rules as Simulate penalty. If no penalty applies, the event returns `penalty_amount: 0`.
@@ -5429,6 +5588,18 @@ paths:
                         reason: Q4 2026 regulatory adjustment
                         grace_period:
                           waived: true
+              overridesCleared:
+                summary: overrides cleared with null
+                description: >-
+                  Set to `null` to remove the override. The effective value then
+                  falls back to the program configuration and, if not defined
+                  there, to the product configuration.
+                value:
+                  deposit_configs:
+                    overrides:
+                      renewal_term: null
+                      penalties:
+                        withdrawal_fee: null
       responses:
         '200':
           description: OK
@@ -6108,12 +6279,101 @@ paths:
           description: Accepted
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingIdempotencyKey:
+                  summary: Missing idempotency key header
+                  value:
+                    code: EIBACC0182
+                    message: 'Missing required header: ''x-idempotency-key'''
+                accountStatusNotNormal:
+                  summary: Account status is not NORMAL
+                  value:
+                    code: EIBACC0104
+                    message: Account status isn't NORMAL
         '404':
-          $ref: '#/components/responses/404NotFound'
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                accountNotFoundForIdentifier:
+                  summary: Account not found for the provided account identifier
+                  value:
+                    code: EIBACC0375
+                    message: Account not found for the provided account identifier
+                accountNotFoundInAccountsApi:
+                  summary: Account not found in the Accounts API
+                  value:
+                    code: EIBACC0019
+                    message: Accounts API - Request returned error 404
         '409':
-          $ref: '#/components/responses/409Conflict'
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                averageBalanceAlreadyExists:
+                  summary: An average balance already exists for the same period
+                  value:
+                    code: EIBACC0184
+                    message: >-
+                      Average balance already exists for the given period.
+                      Please use GET method to retrieve the average balance.
+                    details: >-
+                      existing calculation idempotency_key:
+                      123e4567-e89b-12d3-a456-426614174000
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                externalAccountIdNotSupported:
+                  summary: External account ID is not supported in this environment
+                  value:
+                    code: EIBACC0395
+                    message: External account ID is not supported in this environment
         '500':
           $ref: '#/components/responses/500InternalServer'
+        '502':
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                corporateUnavailable:
+                  summary: Corporate API unavailable
+                  value:
+                    code: EIBACC0322
+                    message: Corporate API unavailable
+        '504':
+          description: Gateway Timeout
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                corporateTimeout:
+                  summary: Corporate API timeout
+                  value:
+                    code: EIBACC0329
+                    message: Corporate API timeout
     get:
       tags:
         - Average balance
@@ -6131,11 +6391,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GetAverageBalanceResponse'
+        '202':
+          description: Accepted. The calculation is still in progress.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAverageBalanceProcessingResponse'
         '400':
           $ref: '#/components/responses/400BadRequest'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingIdempotencyKey:
+                  summary: Missing idempotency key header
+                  value:
+                    code: EIBACC0182
+                    message: 'Missing required header: ''x-idempotency-key'''
         '404':
-          $ref: '#/components/responses/404NotFound'
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                averageBalanceNotFound:
+                  summary: Average balance calculation not found
+                  value:
+                    code: EIBACC0183
+                    message: Average Balance Calculation not found
+                accountNotFoundForIdentifier:
+                  summary: Account not found for the provided account identifier
+                  value:
+                    code: EIBACC0375
+                    message: Account not found for the provided account identifier
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                externalAccountIdNotSupported:
+                  summary: External account ID is not supported in this environment
+                  value:
+                    code: EIBACC0395
+                    message: External account ID is not supported in this environment
         '500':
           $ref: '#/components/responses/500InternalServer'
+        '502':
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                corporateUnavailable:
+                  summary: Corporate API unavailable
+                  value:
+                    code: EIBACC0322
+                    message: Corporate API unavailable
+        '504':
+          description: Gateway Timeout
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                corporateTimeout:
+                  summary: Corporate API timeout
+                  value:
+                    code: EIBACC0329
+                    message: Corporate API timeout
 security:
   - BearerAuth: []
