@@ -124,7 +124,7 @@
       "$id": "#/properties/network_track_number",
       "type": "string",
       "title": "Network Track Number",
-      "description": "Created in the internal system to track the card's event history. This is a combination between the tenant and the truncated random uuid.",
+      "description": "Internally-created to track the card's event history. Combination of tenant ID and a truncated random UUID. For Visa, it combines the tenant ID, card ID, the System Trace Audit Number (STAN), and the file update code (for example: `TN-123XXX-XXXXXX-XXXXXXX::123-123456-1`)",
       "examples": [
         "TN-123XXX-XXXXXX-XXXXXXX::1a2b3c4d"
       ]
@@ -140,7 +140,7 @@
         "UNBLOCKED"
       ],
       "title": "State",
-      "description": "Is card blocked or not in the network brand? When the state is empty, it means the network brand did not successfully receive any action.",
+      "description": "Is card blocked or not in the network brand? When the state is empty, it means the network brand did not successfully receive any action. When the bulletin ends `FAILED`, state does not change. It keeps the last state the network accepted (`BLOCKED` or `UNBLOCKED`), or stays empty if the network never accepted an action.",
       "examples": [
         "BLOCKED",
         "UNBLOCKED"
@@ -157,7 +157,7 @@
         "FAILED"
       ],
       "title": "Status",
-      "description": "Request processing status. For example: PENDING, SUCCESS, FAILED",
+      "description": "Request processing status.",
       "examples": [
         "PENDING",
         "SUCCESS",
@@ -232,8 +232,8 @@
               "null"
             ],
             "title": "Event",
-            "description": "Event performed in the request. For example: POST, UPDATE, DELETE",
-            "examples": [
+            "description": "Action that generated event.",
+            "enum": [
               "POST",
               "UPDATE",
               "DELETE"
@@ -254,7 +254,12 @@
               "null"
             ],
             "title": "Status",
-            "description": "Request processing status. For example: PENDING, SUCCESS, FAILED",
+            "description": "Request processing status.",
+            "enum": [
+              "PENDING",
+              "SUCCESS",
+              "FAILED"
+            ],
             "examples": [
               "PENDING",
               "SUCCESS",
@@ -267,7 +272,7 @@
               "null"
             ],
             "title": "Network Track Number",
-            "description": "Created in the internal system to track the card's event history. This is a combination between the tenant and the truncated random uuid.",
+            "description": "Internally-created to track the card's event history. Combination of tenant ID and a truncated random UUID. For Visa, it combines the tenant ID, card ID, the System Trace Audit Number (STAN), and the file update code (for example: `TN-123XXX-XXXXXX-XXXXXXX::123-123456-1`)",
             "examples": [
               "TN-123XXX-XXXXXX-XXXXXXX::1a2b3c4d"
             ]
@@ -278,7 +283,7 @@
               "null"
             ],
             "title": "Reason",
-            "description": "Reason that indicates why the card was added to the Protection Bulletin. Elo brand doesn't have this field.",
+            "description": "Why card was added to the Protection Bulletin. Elo brand doesn't have this field.",
             "examples": [
               "L",
               "O",
@@ -297,7 +302,7 @@
           },
           "was_automatically_purged": {
             "type": "boolean",
-            "title": "Was Automatically Purged",
+            "title": "Was automatically purged",
             "description": "Was card removed from the network brand on the purge date?",
             "default": false,
             "enum": [
@@ -306,8 +311,7 @@
             ]
           },
           "network_response_data": {
-            "title": "Network Response Data",
-            "description": "Response JSON data received from the network brand.",
+            "description": "Network brand response. For Mastercard, when the setup is missing or invalid, this field will contain a Pismo error instead (refer to the `network_response_data` response field for [Get Protection Bulletin card](https://developers.pismo.io/pismo-docs/reference/get-v1-bulletin) for complete Pismo error list.",
             "type": [
               "string",
               "null"
@@ -331,7 +335,7 @@
             ]
           },
           "region_code": {
-            "title": "Region Code",
+            "title": "Region code",
             "description": "Region code contains one or more Account Screen Authorization File (ASAF) region codes that define the distribution of a Visa cardholder account number in Card Recovery Bulletin Service files.",
             "type": [
               "array",

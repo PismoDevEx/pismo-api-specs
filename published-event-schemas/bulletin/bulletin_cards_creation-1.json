@@ -74,7 +74,7 @@
         "MASTERCARD",
         "VISA"
       ],
-      "title": "Network Brand",
+      "title": "Network brand",
       "description": "Card network brand. For example: ELO, MASTERCARD, VISA",
       "examples": [
         "ELO",
@@ -85,7 +85,7 @@
     "created_at": {
       "$id": "#/properties/created_at",
       "type": "string",
-      "title": "Bulletin card creation time.",
+      "title": "Bulletin card creation time",
       "description": "Date and time when the Protection Bulletin was created. A ISO 8601 value.",
       "example": "2023-04-12 23:20:50"
     },
@@ -112,8 +112,8 @@
     "network_track_number": {
       "$id": "#/properties/network_track_number",
       "type": "string",
-      "title": "Network Track Number",
-      "description": "Created in the internal system to track the card's event history. This is a combination between the tenant and the truncated random uuid.",
+      "title": "Network track number",
+      "description": "Internally-created to track the card's event history. Combination of tenant ID and a truncated random UUID. For Visa, it combines the tenant ID, card ID, the System Trace Audit Number (STAN), and the file update code (for example: `TN-123XXX-XXXXXX-XXXXXXX::123-123456-1`)",
       "examples": [
         "TN-123XXX-XXXXXX-XXXXXXX::1a2b3c4d"
       ]
@@ -146,7 +146,7 @@
         "FAILED"
       ],
       "title": "Status",
-      "description": "Request processing status. For example: PENDING, SUCCESS, FAILED",
+      "description": "Request processing status.",
       "examples": [
         "PENDING",
         "SUCCESS",
@@ -156,7 +156,7 @@
     "was_automatically_purged": {
       "$id": "#/properties/was_automatically_purged",
       "type": "boolean",
-      "title": "Was Automatically Purged",
+      "title": "Was automatically purged",
       "description": "Was card removed from the network brand on the purge date?",
       "default": false,
       "enum": [
@@ -204,7 +204,7 @@
     "histories": {
       "$id": "#/properties/histories",
       "title": "Histories",
-      "description": "Bulletin Card history associated with a specific network_track_number.",
+      "description": "Bulletin Card history associated with a specific `network_track_number`.",
       "type": [
         "array",
         "null"
@@ -221,8 +221,8 @@
               "null"
             ],
             "title": "Event",
-            "description": "Event performed in the request. For example: POST, UPDATE, DELETE",
-            "examples": [
+            "description": "Action that generated event.",
+            "enum": [
               "POST",
               "UPDATE",
               "DELETE"
@@ -243,7 +243,12 @@
               "null"
             ],
             "title": "Status",
-            "description": "Request processing status. For example: PENDING, SUCCESS, FAILED",
+            "description": "Request processing status.",
+            "enum": [
+              "PENDING",
+              "SUCCESS",
+              "FAILED"
+            ],
             "examples": [
               "PENDING",
               "SUCCESS",
@@ -255,8 +260,8 @@
               "string",
               "null"
             ],
-            "title": "Network Track Number",
-            "description": "Created in the internal system to track the card's event history. This is a combination between the tenant and the truncated random uuid.",
+            "title": "Network track number",
+            "description": "Internally-created to track the card's event history. Combination of tenant ID and a truncated random UUID. For Visa, it combines the tenant ID, card ID, the System Trace Audit Number (STAN), and the file update code (for example: `TN-123XXX-XXXXXX-XXXXXXX::123-123456-1`)",
             "examples": [
               "TN-123XXX-XXXXXX-XXXXXXX::1a2b3c4d"
             ]
@@ -267,12 +272,10 @@
               "null"
             ],
             "title": "Reason",
-            "description": "Reason that indicates why the card was added to the Protection Bulletin. Elo brand doesn't have this field.",
+            "description": "Why card was added to the Protection Bulletin. Elo brand doesn't have this field.",
             "examples": [
               "L",
-              "O",
-              "04",
-              "05"
+              "O"
             ]
           },
           "purge_date": {
@@ -286,7 +289,7 @@
           },
           "was_automatically_purged": {
             "type": "boolean",
-            "title": "Was Automatically Purged",
+            "title": "Was automatically purged",
             "description": "Was card removed from the network brand on the purge date?",
             "default": false,
             "enum": [
@@ -295,8 +298,8 @@
             ]
           },
           "network_response_data": {
-            "title": "Network Response Data",
-            "description": "Response JSON data received from the network brand.",
+            "title": "Network response data",
+            "description": "Network brand response. For Mastercard, when the setup is missing or invalid, this field will contain a Pismo error instead (refer to the `network_response_data` response field for [Get Protection Bulletin card](https://developers.pismo.io/pismo-docs/reference/get-v1-bulletin) for complete Pismo error list.",
             "type": [
               "string",
               "null"

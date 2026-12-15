@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "active",
-    "allowed_status",
     "brand_type",
     "event_type",
     "org_id",
@@ -20,23 +19,62 @@
         "string"
       ],
       "title": "Active",
-      "description": "Is rule enabled for Protection Bulletin?",
+      "description": "Is rule enabled for Protection Bulletin? **REQUIRES** `allowed_status` if `true`",
       "examples": [
         "true",
         "false"
+      ]
+    },
+    "brand_type": {
+      "$id": "#/properties/brand_type",
+      "title": "Network brand",
+      "description": "Card's network brand.",
+      "type": "string",
+      "enum": [
+        "ELO",
+        "MASTERCARD",
+        "VISA"
+      ]
+    },
+    "event_type": {
+      "$id": "#/properties/event_type",
+      "title": "API type",
+      "description": "REST API verb type (`POST`, `GET`) that generated event.",
+      "type": "string",
+      "enum": [
+        "POST",
+        "GET"
+      ]
+    },
+    "org_id": {
+      "$id": "#/properties/org_id",
+      "title": "Organization ID",
+      "description": "Organization/tenant ID.",
+      "type": "string",
+      "examples": [
+        "TN-1234..."
+      ]
+    },
+    "program_id": {
+      "$id": "#/properties/program_id",
+      "title": "Program Id",
+      "description": "Pismo program ID",
+      "type": "integer",
+      "examples": [
+        1234
       ]
     },
     "allowed_status": {
       "$id": "#/properties/allowed_status",
       "type": "array",
       "title": "Allowed status",
-      "description": "Protection Bulletin rule statuses and configuration",
+      "description": "Protection Bulletin rule statuses and configuration. **REQUIRED** if `active=true`.",
       "items": {
         "type": "object",
         "properties": {
           "default_purge_days": {
             "title": "Default purge configuration",
-            "description": "How many days before card is removed from the Protection Bulletin?",
+            "description": "How many days before card is removed from the Protection Bulletin? **REQUIRED** for Visa if `active=true`.",
             "type": [
               "integer",
               "null"
@@ -49,19 +87,31 @@
           },
           "status_network": {
             "title": "Status network",
-            "description": "Network card status equivalent to Pismo card status. For more information, see the `status_network` field for the <a href='https://developers.pismo.io/pismo-docs/reference/post-v1-bulletin-setup'>Create Protection Bulletin rule</a> endpoint.  **REQUIRED** for Mastercard.",
+            "description": "Network card status equivalent to Pismo card status. For more information, refer to the `status_network` field for the <a href='https://developers.pismo.io/pismo-docs/reference/post-v1-bulletin-setup'>Create Protection Bulletin rule</a> endpoint.  **REQUIRED** for Mastercard and Visa if `active=true`.",
             "type": [
               "string",
               "null"
             ],
+            "enum": [
+              "C",
+              "F",
+              "G",
+              "L",
+              "O",
+              "P",
+              "S",
+              "U",
+              "V",
+              "X"
+            ],
             "examples": [
               "L",
-              "B"
+              "S"
             ]
           },
           "status_pismo": {
             "title": "Pismo card status",
-            "description": "Pismo card status. For more information, see  <a href='https://developers.pismo.io/pismo-docs/docs/card-lifecycle-and-statuses'>Card lifecycle and statuses</a>.",
+            "description": "Pismo card status. For more information, refer to <a href='https://developers.pismo.io/pismo-docs/docs/card-lifecycle-and-statuses'>Card lifecycle and statuses</a>. **REQUIRED** for Visa, Mastercard, and Elo if `active=true`",
             "type": "string",
             "examples": [
               "BLOCKED",
@@ -73,27 +123,6 @@
           "status_pismo"
         ]
       }
-    },
-    "brand_type": {
-      "$id": "#/properties/brand_type",
-      "title": "Network brand.",
-      "description": "Card's network brand.",
-      "type": "string",
-      "enum": [
-        "ELO",
-        "MASTERCARD",
-        "VISA"
-      ]
-    },
-    "event_type": {
-      "$id": "#/properties/event_type",
-      "title": "API type",
-      "description": "REST API type (`POST`, `GET`) that generated event.",
-      "type": "string",
-      "enum": [
-        "POST",
-        "GET"
-      ]
     },
     "ica": {
       "$id": "#/properties/ica",
@@ -124,27 +153,9 @@
         "null"
       ]
     },
-    "org_id": {
-      "$id": "#/properties/org_id",
-      "title": "Organization ID",
-      "description": "Organization/tenant ID.",
-      "type": "string",
-      "examples": [
-        "TN-1234..."
-      ]
-    },
-    "program_id": {
-      "$id": "#/properties/program_id",
-      "title": "Program Id",
-      "description": "Pismo program ID",
-      "type": "integer",
-      "examples": [
-        1234
-      ]
-    },
     "region_code": {
       "$id": "#/properties/region_code",
-      "title": "Region Code",
+      "title": "Region code",
       "description": "Region code contains one or more Account Screen Authorization File (ASAF) region codes that define the distribution of a Visa cardholder account number in Card Recovery Bulletin Service files. Refer to the `BULLETIN_SETUP_VISA_MODEL.region_code` field in the [Create Protection Bulletin rule](https://developers.pismo.io/pismo-docs/reference/post-v1-bulletin-setup) endpoint for enum documentation.",
       "type": [
         "array",
