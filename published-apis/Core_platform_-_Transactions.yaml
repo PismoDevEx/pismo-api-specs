@@ -788,14 +788,11 @@ paths:
           name: orderBy
           description: >-
             Transaction type sort parameter. Accepted values are
-            `transactionTypeId` and `description`. Any value outside this enum
-            is ignored and the results are returned using the default sorting
+            `transactionTypeId` and `description`. Any other value is ignored
+            and the results are returned using the default sorting
             (`transactionTypeId`).
           schema:
             type: string
-            enum:
-              - transactionTypeId
-              - description
             default: transactionTypeId
         - in: query
           name: pageOffset
@@ -839,6 +836,12 @@ paths:
                     message: Invalid filter value
                     error: Invalid filter value
                     code: WTRC00001
+                invalidDescriptionFilterValue:
+                  summary: Description filter value less than 3 characters long
+                  value:
+                    message: Description filter value less than 3 characters long
+                    error: Description filter value less than 3 characters long
+                    code: WTRC00006
                 invalidPageSizeExceedsMax:
                   summary: Page size exceeds maximum
                   value:
