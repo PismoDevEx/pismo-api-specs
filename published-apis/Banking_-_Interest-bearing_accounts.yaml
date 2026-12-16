@@ -277,14 +277,14 @@ components:
         client has not provided custom account-level instructions
 
 
-        — If the principal or interest are `ROLLOVER,` the respective amount is
+        - If the principal or interest are `ROLLOVER,` the respective amount is
         rolled over to a new deposit term.
 
-        — If the principal is `PAY`, the principal amount is paid to the payout
+        - If the principal is `PAY`, the principal amount is paid to the payout
         account at maturity. If no payout account is configured, it remains in
         the account.
 
-        — If the interest is PAY and the accrued interest is greater than zero,
+        - If the interest is PAY and the accrued interest is greater than zero,
         it's credited to the account and then transferred to the payout account.
         If no payout account is configured, it stays in the account.
       properties:
@@ -311,10 +311,10 @@ components:
           description: >
             Specifies the status of the accrued interest at maturity.
 
-            — `PAY`—Transfers accrued interest to the customer's linked payout
+            - `PAY`—Transfers accrued interest to the customer's linked payout
             or checking account at the end of the term.
 
-            — `ROLLOVER`—Adds accrued interest to the renewed principal balance,
+            - `ROLLOVER`—Adds accrued interest to the renewed principal balance,
             allowing it to earn compound interest during the next term.
 
 
@@ -370,24 +370,26 @@ components:
         external_account:
           type: object
           description: >
-            Contains user-defined key-value pairs that identify the external
-            account receiving the payments.
+            User-defined key-value pairs that identify the external account
+            receiving the payments.
+             Note that external account information is client-provided.
 
-            Note that external account information is client-provided.
-
-
-            Required for type `EXTERNAL` and not allowed for `INTERNAL`.
+             Required for type `EXTERNAL` and not allowed for `INTERNAL`.
           example:
             key: value
     MaturityPeriod:
       type: object
       description: >
-        Defines when the deposit matures. There are three usage modes:
+        Time when the deposit matures. There are three usage modes:
 
 
         * **Relative period**: Sends `unit` + `value` (e.g. `MONTHS` + `6`).
 
-        * **Explicit date**: Sends `calendar_maturity_date` (e.g. `2027-06-15`).
+        * **Explicit date**: `calendar_maturity_date` (for example,
+        `2027-06-15`), which must be later than the current date. The term is
+        stored in `DAYS`, calculated from the `attachment's effective_date`
+        (counted as day `1`). For backdated attachments, the term includes the
+        days already elapsed.
 
         * **Default**: Omits the field or sends `{}`. The product's configured
         default maturity term (`PRODUCT_DEFAULT_MATURITY_DATE_DAYS`, typically
@@ -6134,7 +6136,7 @@ paths:
     get:
       tags:
         - Deposit account lifecycle
-      summary: Get cycle snapshot for deposit account
+      summary: Get cycle snapshot for deposit account (deprecated)
       deprecated: true
       description: >
         This endpoint is deprecated and replaced by [Get cycle snapshot history
