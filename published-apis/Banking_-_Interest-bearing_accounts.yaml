@@ -578,6 +578,30 @@ components:
         When you pass `renewal_calendar_maturity_date`, the Pismo platform
         converts the interval from today into a day count and stores it at
         attach time in normalized form: `{unit: DAYS, value: <calculated>}`.
+
+
+        The renewal term must be within the product's configured `min_term` and
+        `max_term` limits, if applicable. The term is calculated in inclusive
+        days, starting from the current UTC date (today counts as day `1`),
+        according to the specified format:
+
+
+        - `DAYS`: Each unit represents one day.
+
+        - `WEEKS`: Each unit represents seven days.
+
+        - `MONTHS` and `YEARS`: The term is based on calendar months or years,
+        with dates adjusted to the last day of the month when necessary. For
+        example, `12 MONTHS` or `1 YEAR` results in a term of `366` or `367`
+        days.
+
+        - `Calendar date`: The term is the number of days from today through
+        `renewal_calendar_maturity_date`, inclusive.
+
+
+        The grace period is excluded from the term calculation. If the term is
+        shorter than `min_term`, the API returns `400 EIBACC0444`. If it exceeds
+        `max_term`, it returns `400 EIBACC0445`.
       properties:
         unit:
           type: string
@@ -1888,6 +1912,10 @@ components:
             - Cannot be more than `ATTACHMENT_MAX_BACKDATING_DAYS` (default: 90
             days) in the past
 
+            - For an account with a previous deposit, the date must be on or
+            after the end of the previous deposit cycle: the detachment date or,
+            if the deposit matured, its maturity date (`EIBACC0448`).
+
             - Maturity date is calculated from this date, not from the date when
             you call the API.
 
@@ -2789,15 +2817,17 @@ components:
           type: string
           format: date-time
           description: >-
-            Cycle start date. The datetime format follows the ISO 8601 standard
-            `yyyy-mm-ddThh:mm:ss.sssZ`.
-          example: '2026-01-26T12:00:00Z'
+            Cycle start date, based on the calendar date in the account's
+            division time zone, with the time set to `00:00:00Z`. Format =
+            `yyyy-mm-ddT00:00:00Z`.
+          example: '2026-01-26T00:00:00Z'
         start_date:
           type: string
           format: date-time
           description: >-
-            Start date of the cycle. The datetime format follows the ISO 8601
-            standard `yyyy-mm-ddThh:mm:ss.sssZ`.
+            Start date of the deposit lifecycle, determined using the account's
+            division time zone and represented with a fixed UTC time of
+            `00:00:00Z`. Format = `yyyy-mm-ddT00:00:00Z`.
           example: '2024-12-01T00:00:00Z'
     CycleSnapshotV2Response:
       type: object
@@ -2943,6 +2973,43 @@ components:
             when the rollover date was not recorded for the cycle. Format =
             `yyyy-mm-ddThh:mm:ss.sssZ`.
           example: '2026-12-02T00:00:00Z'
+        end_date:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: >-
+            Last day of a closed cycle, corresponding to the
+            `calendar_maturity_date` if the deposit matured, regardless of
+            renewal, or the date the deposit was detached from the account. A
+            new deposit attachment cannot start before this date. Returns null
+            for the active cycle and for cycles closed before this date began
+            being recorded. Format = `yyyy-mm-ddThh:mm:ss.sssZ`.
+          example: '2026-01-25T00:00:00Z'
+        first_funded_date:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: >
+            First funded date of the cycle. For `BALANCE_BASIS` products, this
+            is the `business_date` of the earliest cycle closing event in the
+            cycle with a balance greater than zero. The value is sent to the
+            interest engine as the cycle's `start_cycle_date`, allowing interest
+            to accrue from the first day the cycle contains funds.
+
+
+            Returns null until the cycle is funded. While this value is null,
+            `cycle_start_date` is sent as the `start_cycle_date`. Always returns
+            null for `DEPOSIT_BASIS` products.
+
+
+            This is a calendar date in the account division's timezone, returned
+            at `00:00` UTC. Compare it with the other cycle dates by date only.
+
+
+            Format = `yyyy-mm-ddT00:00:00Z`.
+          example: '2026-01-27T00:00:00Z'
     UpdatePayoutAccountRequest:
       type: object
       required:
@@ -3962,6 +4029,18 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                effectiveDateBeforePreviousCycleEnd:
+                  summary: >-
+                    effective_date is before the end of the account's previous
+                    cycle
+                  value:
+                    code: EIBACC0448
+                    message: >-
+                      Effective date cannot be before the end of the account's
+                      previous cycle
+                    details: >-
+                      Effective date 2026-05-01 is before 2026-05-10, the end
+                      date of the account's previous cycle
                 accountAlreadyHasAnotherProduct:
                   summary: A different product is already attached to the account
                   value:
@@ -3970,6 +4049,22 @@ paths:
                       Informed program or account already has an attached
                       product
                     details: 'Attached product ID: 2c336e9d-d04f-4fd0-8f6e-25808f48d70c'
+                renewalTermBelowProductMinTerm:
+                  summary: renewal_term is below the product minimum term
+                  value:
+                    code: EIBACC0444
+                    message: >-
+                      Renewal term is below the configured MinTerm of the
+                      product
+                    details: 'MinTerm: 30, renewal_term: 29 days'
+                renewalTermAboveProductMaxTerm:
+                  summary: renewal_term is above the product maximum term
+                  value:
+                    code: EIBACC0445
+                    message: >-
+                      Renewal term is above the configured MaxTerm of the
+                      product
+                    details: 'MaxTerm: 4320, renewal_term: 4384 days'
         '404':
           description: Not Found
           content:
@@ -4025,6 +4120,26 @@ paths:
                   value:
                     code: EIBACC0304
                     message: Failed to schedule override expiration
+        '503':
+          description: >
+            Service Unavailable. A previous deposit attachment attempt failed
+            after registering a cycle, and its 60-second rollback window has not
+            yet expired, or a concurrent attachment attempt registered or
+            cleaned up the cycle first. Retry the request after the rollback
+            window expires.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                attachCycleHeldByPendingAttempt:
+                  summary: A previous attach attempt still holds the cycle
+                  value:
+                    code: EIBACC0447
+                    message: >-
+                      A previous attach attempt for this account is still being
+                      processed. Retry later.
   /v1/deposits/accounts/{accountId}/detach:
     post:
       tags:
@@ -4083,6 +4198,57 @@ paths:
                     message: >-
                       Account closure in progress: the product will be detached
                       by the account closure
+        '422':
+          description: >
+            Unprocessable Entity. For a product using the `BALANCE_BASIS`
+            accrual model, detachment requires closing interest with a zero
+            closing balance for the cycle containing the current date in the
+            account's division time zone. The required balance cannot be
+            calculated.
+
+            The product remains attached, and the request can be retried. The
+            returned error code indicates the cause.
+
+
+            - `EIBACC0446`: The cycle containing the current date is missing
+            from the cycle snapshot history
+
+            - `EIBACC0410`: The current date is before the account's first cycle
+
+            - `EIBACC0367`: The dates associated with the zero closing balance
+            fail pre-validation
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                cycleNotInHistory:
+                  summary: Cycle not in the cycle snapshot history
+                  value:
+                    code: EIBACC0446
+                    message: >-
+                      Cycle Resolution - the cycle containing value_date is not
+                      available in the cycle snapshot history
+                    details: >-
+                      value_date 2026-12-03, oldest available cycle_start_date
+                      2026-12-04
+                beforeFirstCycle:
+                  summary: Before the account's first cycle
+                  value:
+                    code: EIBACC0410
+                    message: >-
+                      Cycle Resolution - value_date is before the account's
+                      first cycle
+                    details: >-
+                      value_date 2026-12-03, oldest available cycle_start_date
+                      2026-12-04
+                balanceDateValidation:
+                  summary: Zero closing balance date pre-validation failed
+                  value:
+                    code: EIBACC0367
+                    message: Balance Basis - balance date pre-validation failed
+                    details: start_cycle_date must not be after value_date
         '500':
           $ref: '#/components/responses/500InternalServer'
   /v1/deposits/accounts/open:
@@ -4120,6 +4286,12 @@ paths:
         case the request fails with `409` `EIBACC0438`, and the caller must use
         [Attach deposit to
         account](ref:interest-bearing-v1-deposit-attach-account) instead.
+
+
+        In both scenarios, `deposit_configs.overrides.renewal_term` is validated
+        before the transaction banking account is created or located, including
+        the product's `min_term` and `max_term` (`400 EIBACC0444` or `400
+        EIBACC0445`).
 
 
         **Note**: The deposit product must exist, be of type `deposit`, and have
@@ -4326,6 +4498,22 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                renewalTermBelowProductMinTerm:
+                  summary: renewal_term is below the product minimum term
+                  value:
+                    code: EIBACC0444
+                    message: >-
+                      Renewal term is below the configured MinTerm of the
+                      product
+                    details: 'MinTerm: 30, renewal_term: 29 days'
+                renewalTermAboveProductMaxTerm:
+                  summary: renewal_term is above the product maximum term
+                  value:
+                    code: EIBACC0445
+                    message: >-
+                      Renewal term is above the configured MaxTerm of the
+                      product
+                    details: 'MaxTerm: 4320, renewal_term: 4384 days'
                 productStartDateNotReached:
                   summary: Product start date has not been reached yet
                   value:
@@ -4547,8 +4735,15 @@ paths:
     post:
       tags:
         - Penalty
-      summary: Simulate penalty
+      summary: Simulate penalty (deprecated)
+      deprecated: true
       description: >
+        This endpoint is deprecated and replaced by [Simulate
+        withdrawal](ref:interest-bearing-v1-simulate-withdrawal). For details,
+        refer to [API endpoint deprecation and removal
+        schedule](doc:api-endpoint-deprecation-and-removal-schedule).
+
+
         Simulate the penalty applied to a specified withdrawal on a given date.
         The operation is read‑only and does not modify any data.
 
@@ -5228,6 +5423,56 @@ paths:
                     message: >-
                       Account closure in progress: the product will be detached
                       by the account closure
+        '422':
+          description: >
+            Unprocessable Entity. For a product using the `BALANCE_BASIS`
+            accrual model, detachment requires a zero closing balance to close
+            interest for the cycle containing the current date in the account's
+            division time zone, but this balance cannot be calculated.
+
+            The product remains attached, and the request can be retried. The
+            returned error code indicates the cause.
+
+
+            - `EIBACC0446`: The cycle containing the current date is missing
+            from the cycle snapshot history
+
+            - `EIBACC0410`: The current date is before the account's first cycle
+
+            - `EIBACC0367`: The dates associated with the zero closing balance
+            fail pre-validation
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                cycleNotInHistory:
+                  summary: Cycle not in the cycle snapshot history
+                  value:
+                    code: EIBACC0446
+                    message: >-
+                      Cycle Resolution - the cycle containing value_date is not
+                      available in the cycle snapshot history
+                    details: >-
+                      value_date 2026-12-03, oldest available cycle_start_date
+                      2026-12-04
+                beforeFirstCycle:
+                  summary: Before the account's first cycle
+                  value:
+                    code: EIBACC0410
+                    message: >-
+                      Cycle Resolution - value_date is before the account's
+                      first cycle
+                    details: >-
+                      value_date 2026-12-03, oldest available cycle_start_date
+                      2026-12-04
+                balanceDateValidation:
+                  summary: Zero closing balance date pre-validation failed
+                  value:
+                    code: EIBACC0367
+                    message: Balance Basis - balance date pre-validation failed
+                    details: start_cycle_date must not be after value_date
         '500':
           $ref: '#/components/responses/500InternalServer'
   /v1/savings-accounts/accounts/{accountId}:
@@ -5436,6 +5681,22 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                renewalTermBelowProductMinTerm:
+                  summary: renewal_term is below the product minimum term
+                  value:
+                    code: EIBACC0444
+                    message: >-
+                      Renewal term is below the configured MinTerm of the
+                      product
+                    details: 'MinTerm: 30, renewal_term: 29 days'
+                renewalTermAboveProductMaxTerm:
+                  summary: renewal_term is above the product maximum term
+                  value:
+                    code: EIBACC0445
+                    message: >-
+                      Renewal term is above the configured MaxTerm of the
+                      product
+                    details: 'MaxTerm: 4320, renewal_term: 4384 days'
         '404':
           $ref: '#/components/responses/404NotFound'
         '409':
@@ -5499,6 +5760,11 @@ paths:
         * `renewal_term` still requires `ROLLOVER` configured in
         `maturity_instructions` somewhere in the fallback sequence (`400
         EIBACC0310` otherwise).
+
+        * `renewal_term` must be within the product's configured `min_term` and
+        `max_term` limits, calculated in inclusive days from the current UTC
+        date. A term below `min_term` returns `400 EIBACC0444`, while a term
+        above `max_term` returns `400 EIBACC0445`.
 
         * `maturity_period` changes the term **in force** and takes effect
         immediately, recalculating the current cycle's maturity date from the
@@ -5751,6 +6017,22 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                renewalTermBelowProductMinTerm:
+                  summary: renewal_term is below the product minimum term
+                  value:
+                    code: EIBACC0444
+                    message: >-
+                      Renewal term is below the configured MinTerm of the
+                      product
+                    details: 'MinTerm: 30, renewal_term: 29 days'
+                renewalTermAboveProductMaxTerm:
+                  summary: renewal_term is above the product maximum term
+                  value:
+                    code: EIBACC0445
+                    message: >-
+                      Renewal term is above the configured MaxTerm of the
+                      product
+                    details: 'MaxTerm: 4320, renewal_term: 4384 days'
         '404':
           description: Not Found
           content:
@@ -5836,6 +6118,11 @@ paths:
         `maturity_instructions` somewhere in the fallback sequence (`400
         EIBACC0310` otherwise)
 
+        * `renewal_term` must be within the product's `min_term` and `max_term`
+        limits, calculated in inclusive days from the current UTC date. A term
+        below `min_term` returns `400 EIBACC0444`, while a term above `max_term`
+        returns `400 EIBACC0445`.
+
 
         This endpoint generates a [Program attachment
         updated](https://developers.pismo.io/events/docs/deposit-product-program-attachment-updated-1)
@@ -5900,6 +6187,22 @@ paths:
                     details: >-
                       renewal_term must be at least 2 days, a deposit that
                       starts and matures on the same day is not supported
+                renewalTermBelowProductMinTerm:
+                  summary: renewal_term is below the product minimum term
+                  value:
+                    code: EIBACC0444
+                    message: >-
+                      Renewal term is below the configured MinTerm of the
+                      product
+                    details: 'MinTerm: 30, renewal_term: 29 days'
+                renewalTermAboveProductMaxTerm:
+                  summary: renewal_term is above the product maximum term
+                  value:
+                    code: EIBACC0445
+                    message: >-
+                      Renewal term is above the configured MaxTerm of the
+                      product
+                    details: 'MaxTerm: 4320, renewal_term: 4384 days'
         '404':
           description: Not Found
           content:
@@ -5987,7 +6290,7 @@ paths:
     get:
       tags:
         - Deposit account lifecycle
-      summary: Get cycle snapshot history for deposit account [beta]
+      summary: Get cycle snapshot history for deposit account
       description: >
         Return the complete cycle history for a deposit account, with one record
         per cycle, enabling audit, statement generation, and reconciliation
@@ -6047,6 +6350,8 @@ paths:
                         start_date: '2025-01-26T00:00:00Z'
                         calendar_maturity_date: '2027-01-30T00:00:00Z'
                         rollover_date: '2027-01-31T00:00:00Z'
+                        end_date: null
+                        first_funded_date: '2026-01-26T00:00:00Z'
                       - status: INACTIVE
                         active: false
                         product_id: ae2b8k77-f6a0-4ba4-890a-0dc23f13fcb4
@@ -6057,6 +6362,8 @@ paths:
                         start_date: '2025-01-26T00:00:00Z'
                         calendar_maturity_date: '2026-01-25T00:00:00Z'
                         rollover_date: '2026-01-26T00:00:00Z'
+                        end_date: '2026-01-25T00:00:00Z'
+                        first_funded_date: '2025-01-28T00:00:00Z'
                     page: 1
                     per_page: 20
                     next_page: false
