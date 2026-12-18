@@ -29,6 +29,7 @@
       "title": "Fraud report type",
       "description": "Fraud report type",
       "enum": [
+        "amex",
         "elo",
         "elo_international",
         "mastercard",
@@ -55,7 +56,8 @@
       "enum": [
         "PENDING",
         "PROCESSED",
-        "FAILED"
+        "FAILED",
+        "DELETED"
       ],
       "example": "PENDING"
     },
@@ -67,6 +69,7 @@
         "string"
       ],
       "enum": [
+        "Amex",
         "Elo",
         "Mastercard",
         "Visa"
@@ -153,6 +156,18 @@
       "examples": [
         null,
         10
+      ]
+    },
+    "transaction_id": {
+      "title": "Transaction ID",
+      "description": "Pismo transaction ID",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "examples": [
+        null,
+        123456789
       ]
     },
     "authorization_code": {
@@ -317,6 +332,27 @@
       },
       "report_type": "visa_card",
       "status": "PENDING"
+    },
+    {
+      "account_id": 123,
+      "authorization_code": "A1B2C3",
+      "card_id": 456,
+      "created_at": "2026-11-06 09:30:00",
+      "fraud_report_id": 10,
+      "network": "Amex",
+      "network_authorization_id": 102030,
+      "org_id": "org_id",
+      "report": {
+        "billingDate": "2026-11-20",
+        "chargebackReasonCode": "4540",
+        "chargebackStatus": "20",
+        "dispositionDateTime": "2026-11-05T09:00:00",
+        "fraudType": "06",
+        "reportType": "AMEX"
+      },
+      "report_type": "amex",
+      "status": "PENDING",
+      "transaction_id": 123456789
     }
   ],
   "additionalProperties": true
