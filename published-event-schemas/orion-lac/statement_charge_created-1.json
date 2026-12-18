@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Statement charge created",
+  "description": "This event occurs when the debt cancellation insurance charge of an account statement is stored, after the charge is posted with a Payments Force request. The charge is calculated from the statement balance and the rate of the statement charge configuration of the account. There is one charge for each statement, and it is never updated.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "account_id": 987654,
+      "statement_id": 112233,
+      "statement": {
+        "currency": "PYG",
+        "balance_before_charge": 1520000,
+        "balance_after_charge": 1755600
+      },
+      "rate": {
+        "type": "PERCENTAGE",
+        "value": 15.5
+      },
+      "processing_code": "003000",
+      "processing_code_reversal": "111111",
+      "transaction_id": 123456,
+      "authorization_id": 15301234,
+      "tracking_id": "82766158-514c-42f0-87e2-1bb3250c6dee",
+      "created_at": "2026-11-24T12:00:00Z"
+    }
+  ],
+  "required": [
+    "account_id",
+    "statement_id",
+    "statement",
+    "rate",
+    "processing_code",
+    "processing_code_reversal",
+    "transaction_id",
+    "authorization_id",
+    "tracking_id",
+    "created_at"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "statement_id": {
+      "type": "integer",
+      "title": "Statement ID",
+      "description": "ID of the charged statement.",
+      "minimum": 1,
+      "examples": [
+        112233
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "title": "Statement",
+      "description": "Statement fields used to calculate the charge.",
+      "examples": [
+        {
+          "currency": "PYG",
+          "balance_before_charge": 1520000,
+          "balance_after_charge": 1755600
+        }
+      ],
+      "required": [
+        "currency",
+        "balance_before_charge",
+        "balance_after_charge"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "title": "Currency",
+          "description": "Statement currency, as an ISO 4217 alphabetic code in upper case.",
+          "pattern": "^[A-Z]{3}$",
+          "examples": [
+            "PYG"
+          ]
+        },
+        "balance_before_charge": {
+          "type": "number",
+          "title": "Balance before charge",
+          "description": "Statement balance before the charge, greater than 0, with every significant digit (trailing zeros are not sent).",
+          "minimum": 0,
+          "examples": [
+            1520000
+          ]
+        },
+        "balance_after_charge": {
+          "type": "number",
+          "title": "Balance after charge",
+          "description": "Statement balance after the charge, greater than 0, with every significant digit (trailing zeros are not sent).",
+          "minimum": 0,
+          "examples": [
+            1755600
+          ]
+        }
+      }
+    },
+    "rate": {
+      "type": "object",
+      "title": "Rate",
+      "description": "Rate used to calculate the charge.",
+      "examples": [
+        {
+          "type": "PERCENTAGE",
+          "value": 15.5
+        }
+      ],
+      "required": [
+        "type",
+        "value"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "title": "Type",
+          "description": "Calculation method of the charge: a `PERCENTAGE` of the statement balance or a `FIXED` amount.",
+          "enum": [
+            "PERCENTAGE",
+            "FIXED"
+          ],
+          "examples": [
+            "PERCENTAGE"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "title": "Value",
+          "description": "Percentage of the statement balance when `type` is `PERCENTAGE` (for example `15.5` for 15.5%), or the charged amount when `type` is `FIXED`. Greater than 0, with every significant digit (trailing zeros are not sent).",
+          "minimum": 0,
+          "examples": [
+            15.5
+          ]
+        }
+      }
+    },
+    "processing_code": {
+      "type": "string",
+      "title": "Processing code",
+      "description": "Processing code of the Payments Force request that posted the charge, with exactly 6 digits (leading zeros included).",
+      "pattern": "^[0-9]{6}$",
+      "examples": [
+        "003000"
+      ]
+    },
+    "processing_code_reversal": {
+      "type": "string",
+      "title": "Processing code reversal",
+      "description": "Processing code used to cancel the Payments Force request that posted the charge, with exactly 6 digits (leading zeros included).",
+      "pattern": "^[0-9]{6}$",
+      "examples": [
+        "111111"
+      ]
+    },
+    "transaction_id": {
+      "type": "integer",
+      "title": "Transaction ID",
+      "description": "ID of the transaction created when the charge was posted.",
+      "minimum": 1,
+      "examples": [
+        123456
+      ]
+    },
+    "authorization_id": {
+      "type": "integer",
+      "title": "Authorization ID",
+      "description": "ID of the authorization created when the charge was posted.",
+      "minimum": 1,
+      "examples": [
+        15301234
+      ]
+    },
+    "tracking_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Tracking ID",
+      "description": "Unique tracking ID of the Payments Force operation that posted the charge (UUID).",
+      "examples": [
+        "82766158-514c-42f0-87e2-1bb3250c6dee"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the charge was stored, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-11-24T12:00:00Z"
+      ]
+    }
+  }
+}

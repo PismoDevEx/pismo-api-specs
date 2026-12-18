@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest rate cap configuration created",
+  "description": "This event occurs when the interest rate cap configuration of a period is created. The configuration sets the annual effective interest rate cap (TAE) of the month and the accrual types that the interest rate cap considers. A period has one interest rate cap configuration, created active and with its rate editable.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "id": "3b9f6c2e-8d41-4a7e-9c35-1f0e2d7a6b84",
+      "active": true,
+      "rate_is_editable": true,
+      "country": "PRY",
+      "interest_rate_cap": 45.5,
+      "period": "2026-10",
+      "accrual_types": [
+        "REFINANCING",
+        "OVERDUE"
+      ],
+      "created_at": "2026-10-01T12:00:00Z",
+      "updated_at": "2026-10-01T12:00:00Z"
+    }
+  ],
+  "required": [
+    "id",
+    "active",
+    "rate_is_editable",
+    "country",
+    "interest_rate_cap",
+    "period",
+    "accrual_types",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Configuration ID",
+      "description": "Configuration ID (UUID).",
+      "examples": [
+        "3b9f6c2e-8d41-4a7e-9c35-1f0e2d7a6b84"
+      ]
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Active",
+      "description": "Is the configuration active? Always `true` on this event.",
+      "examples": [
+        true
+      ]
+    },
+    "rate_is_editable": {
+      "type": "boolean",
+      "title": "Rate is editable",
+      "description": "Can `interest_rate_cap` and `accrual_types` still be changed? Always `true` on this event. It becomes `false` once an interest rate cap calculation uses the configuration.",
+      "examples": [
+        true
+      ]
+    },
+    "country": {
+      "type": "string",
+      "title": "Country",
+      "description": "Country code of the configuration, in ISO 3166-1 alpha-3 format.",
+      "examples": [
+        "PRY"
+      ]
+    },
+    "interest_rate_cap": {
+      "type": "number",
+      "title": "Interest rate cap",
+      "description": "Annual effective interest rate cap (TAE), as a percentage, for example `45.5` for 45.5%, with every significant digit (trailing zeros are not sent). It is greater than 0 and at most `1000`, with at most 10 decimal places.",
+      "minimum": 0,
+      "examples": [
+        45.5
+      ]
+    },
+    "period": {
+      "type": "string",
+      "title": "Period",
+      "description": "Month whose interest rate cap the configuration sets. Format = `YYYY-MM`.",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "examples": [
+        "2026-10"
+      ]
+    },
+    "accrual_types": {
+      "type": "array",
+      "title": "Accrual types",
+      "description": "Accrual types considered when the interest rate cap is calculated, in upper snake case and without repeated values. It is never empty: when the configuration is created without accrual types, it gets `REFINANCING` and `OVERDUE`.",
+      "examples": [
+        [
+          "REFINANCING",
+          "OVERDUE"
+        ]
+      ],
+      "items": {
+        "type": "string",
+        "title": "Accrual type",
+        "description": "Accrual type, in upper snake case.",
+        "examples": [
+          "REFINANCING"
+        ]
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the configuration was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-01T12:00:00Z"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated at",
+      "description": "Date and time of the last update of the configuration, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-01T12:00:00Z"
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Revolving account created",
+  "description": "This event occurs when a revolving account is created. A revolving account is the statement of an account whose balance became revolving, after an overdue statement entered refinancing or overdue interest, and it carries the status of the interest processing of that statement: the interest calculation and the interest rate cap. A revolving account is created with the status `PENDING`. When its status changes, a `revolving_account_updated` event is sent.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "account_id": 987654,
+      "program_id": 4521,
+      "current_statement_id": 112233,
+      "status": "PENDING",
+      "created_at": "2026-10-21T12:00:00Z",
+      "updated_at": "2026-10-21T12:00:00Z"
+    }
+  ],
+  "required": [
+    "account_id",
+    "program_id",
+    "current_statement_id",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "program_id": {
+      "type": "integer",
+      "title": "Program ID",
+      "description": "Program ID of the account.",
+      "minimum": 1,
+      "examples": [
+        4521
+      ]
+    },
+    "current_statement_id": {
+      "type": "integer",
+      "title": "Current statement ID",
+      "description": "ID of the statement whose interest is processed: the open statement of the account when its balance became revolving. With `account_id`, it identifies the revolving account.",
+      "minimum": 1,
+      "examples": [
+        112233
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "Status of the interest processing of the statement. Always `PENDING` on this event: the statement became revolving and its interest was not calculated yet.",
+      "examples": [
+        "PENDING"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the revolving account was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-21T12:00:00Z"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated at",
+      "description": "Date and time of the last update of the revolving account, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-21T12:00:00Z"
+      ]
+    }
+  }
+}

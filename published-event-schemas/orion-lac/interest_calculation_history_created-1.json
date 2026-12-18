@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest calculation history created",
+  "description": "This event occurs when the interest calculation of a transaction is stored. When the balance of an account becomes revolving, the interest calculation stores one history for each debit transaction of the overdue statement, with the accruals of its interest. The history is created with the status `PENDING`: its accruals were not posted yet. When the status changes, an `interest_calculation_history_updated` event is sent.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "transaction_id": 556677,
+      "account_id": 987654,
+      "statement_id": 112233,
+      "accruals": [
+        {
+          "id": 1,
+          "type": "REFINANCING",
+          "value": 875,
+          "daily_rate": 0.05,
+          "date": "2026-11-20"
+        }
+      ],
+      "metadata": {
+        "days_overdue": 5,
+        "interest_amount": 875,
+        "base_amount": 350000,
+        "interest_rate_period": 365,
+        "overdue_statement_id": 112232
+      },
+      "country": "PRY",
+      "period": "2026-11",
+      "status": "PENDING",
+      "created_at": "2026-11-21T12:00:00Z",
+      "updated_at": "2026-11-21T12:00:00Z"
+    }
+  ],
+  "required": [
+    "transaction_id",
+    "account_id",
+    "statement_id",
+    "accruals",
+    "metadata",
+    "country",
+    "period",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "transaction_id": {
+      "type": "integer",
+      "title": "Transaction ID",
+      "description": "ID of the transaction whose interest was calculated.",
+      "minimum": 1,
+      "examples": [
+        556677
+      ]
+    },
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "statement_id": {
+      "type": "integer",
+      "title": "Statement ID",
+      "description": "ID of the statement that charges the interest: the `current_statement_id` of the revolving account.",
+      "minimum": 1,
+      "examples": [
+        112233
+      ]
+    },
+    "accruals": {
+      "type": "array",
+      "title": "Accruals",
+      "description": "Interest accruals of the transaction. Can be empty.",
+      "examples": [
+        [
+          {
+            "id": 1,
+            "type": "REFINANCING",
+            "value": 875,
+            "daily_rate": 0.05,
+            "date": "2026-11-20"
+          }
+        ]
+      ],
+      "items": {
+        "type": "object",
+        "title": "Accrual",
+        "description": "Interest accrual of the transaction.",
+        "required": [
+          "id",
+          "type",
+          "value",
+          "daily_rate",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Accrual ID",
+            "description": "Accrual ID, unique within the history.",
+            "minimum": 1,
+            "examples": [
+              1
+            ]
+          },
+          "type": {
+            "type": "string",
+            "title": "Accrual type",
+            "description": "Accrual type, for example `REFINANCING`, `OVERDUE` or `FINE`.",
+            "examples": [
+              "REFINANCING"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Interest of the accrual, with every significant digit (trailing zeros are not sent). It can be `0`.",
+            "minimum": 0,
+            "examples": [
+              875
+            ]
+          },
+          "daily_rate": {
+            "type": "number",
+            "title": "Daily rate",
+            "description": "Interest rate of the day of the accrual, as a percentage per day (the rate of the transaction category divided by the interest rate period of the program), with every significant digit (trailing zeros are not sent). It can be `0`.",
+            "minimum": 0,
+            "examples": [
+              0.05
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Date of the accrual. Format = `YYYY-MM-DD`.",
+            "examples": [
+              "2026-11-20"
+            ]
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "title": "Metadata",
+      "description": "Calculation details sent by the interest calculation process, such as the days of interest, the base amount and the interest rate period of the program. The fields depend on the country and can change. Can be `null`.",
+      "examples": [
+        {
+          "days_overdue": 5,
+          "interest_amount": 875,
+          "base_amount": 350000,
+          "interest_rate_period": 365,
+          "overdue_statement_id": 112232
+        }
+      ]
+    },
+    "country": {
+      "type": "string",
+      "title": "Country",
+      "description": "Country of the calculation, as an ISO 3166-1 alpha-3 code.",
+      "examples": [
+        "PRY"
+      ]
+    },
+    "period": {
+      "type": "string",
+      "title": "Period",
+      "description": "Period of the calculation. Format = `YYYY-MM`.",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "examples": [
+        "2026-11"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "Whether the accruals of the transaction were posted: `PENDING` (not posted yet) or `PROCESSED` (posted). Always `PENDING` on this event.",
+      "enum": [
+        "PENDING",
+        "PROCESSED"
+      ],
+      "examples": [
+        "PENDING"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the history was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-11-21T12:00:00Z"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated at",
+      "description": "Date and time of the last update of the history, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-11-21T12:00:00Z"
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest calculation configuration created",
+  "description": "This event occurs when the interest calculation configuration of a program is created. An active configuration enables the interest calculation of the accounts of the program whose balance becomes revolving, with the country and the accrual type of the calculation. A program has one interest calculation configuration, created active. A request that creates the configuration of several programs sends one event for each program.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "id": "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7",
+      "program_id": 4521,
+      "country": "PRY",
+      "active": true,
+      "accrual_type": "REFINANCING",
+      "created_at": "2026-10-01T12:00:00Z",
+      "updated_at": "2026-10-01T12:00:00Z"
+    }
+  ],
+  "required": [
+    "id",
+    "program_id",
+    "country",
+    "active",
+    "accrual_type",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Configuration ID",
+      "description": "Configuration ID (UUID).",
+      "examples": [
+        "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7"
+      ]
+    },
+    "program_id": {
+      "type": "integer",
+      "title": "Program ID",
+      "description": "Program ID.",
+      "minimum": 1,
+      "examples": [
+        4521
+      ]
+    },
+    "country": {
+      "type": "string",
+      "title": "Country",
+      "description": "Country code of the program, in ISO 3166-1 alpha-3 format.",
+      "examples": [
+        "PRY"
+      ]
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Active",
+      "description": "Is the configuration active? Always `true` on this event.",
+      "examples": [
+        true
+      ]
+    },
+    "accrual_type": {
+      "type": "string",
+      "title": "Accrual type",
+      "description": "Accrual type of the interest calculation, in upper snake case. It has exactly one accrual type post configuration for the program.",
+      "examples": [
+        "REFINANCING"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the configuration was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-01T12:00:00Z"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated at",
+      "description": "Date and time of the last update of the configuration, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-01T12:00:00Z"
+      ]
+    }
+  }
+}

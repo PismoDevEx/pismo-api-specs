@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Statement charge configuration created",
+  "description": "This event occurs when the statement charge configuration of an account is created. The configuration sets whether the debt cancellation insurance is charged on the statements of the account, how the charge is calculated, and the processing codes used to post and to reverse it. An account has one statement charge configuration, identified by `account_id`.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "account_id": 987654,
+      "program_id": 4521,
+      "parameter_id": 7310,
+      "statement_charge_enabled": true,
+      "calculation_method": "PERCENTAGE",
+      "value": 15.5,
+      "processing_code": "003000",
+      "processing_code_reversal": "111111",
+      "created_at": "2026-10-14T12:00:00.123Z",
+      "updated_at": "2026-10-14T12:00:00.123Z"
+    }
+  ],
+  "required": [
+    "account_id",
+    "program_id",
+    "parameter_id",
+    "statement_charge_enabled",
+    "calculation_method",
+    "value",
+    "processing_code",
+    "processing_code_reversal",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "program_id": {
+      "type": "integer",
+      "title": "Program ID",
+      "description": "Program ID of the account.",
+      "examples": [
+        4521
+      ]
+    },
+    "parameter_id": {
+      "type": "integer",
+      "title": "Parameter ID",
+      "description": "ID of the `CYCLE_CLOSING_EXTERNAL_POSTING_ENABLED` parameter of the program of the account.",
+      "examples": [
+        7310
+      ]
+    },
+    "statement_charge_enabled": {
+      "type": "boolean",
+      "title": "Statement charge enabled",
+      "description": "Is the statement charge enabled for the account?",
+      "examples": [
+        true
+      ]
+    },
+    "calculation_method": {
+      "type": "string",
+      "title": "Calculation method",
+      "description": "How the statement charge is calculated from `value`: `PERCENTAGE`, where `value` is a percentage, or `FIXED`, where `value` is a fixed amount.",
+      "enum": [
+        "PERCENTAGE",
+        "FIXED"
+      ],
+      "examples": [
+        "PERCENTAGE"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "title": "Value",
+      "description": "Value of the statement charge. With the `PERCENTAGE` calculation method, it is a percentage, for example `15.5` for 15.5%; with `FIXED`, it is a fixed amount. Greater than 0, with every significant digit (trailing zeros are not sent).",
+      "minimum": 0,
+      "examples": [
+        15.5
+      ]
+    },
+    "processing_code": {
+      "type": "string",
+      "title": "Processing code",
+      "description": "Processing code of the statement charge, with exactly 6 digits (leading zeros included).",
+      "pattern": "^[0-9]{6}$",
+      "examples": [
+        "003000"
+      ]
+    },
+    "processing_code_reversal": {
+      "type": "string",
+      "title": "Processing code reversal",
+      "description": "Processing code of the statement charge reversal, with exactly 6 digits (leading zeros included).",
+      "pattern": "^[0-9]{6}$",
+      "examples": [
+        "111111"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the configuration was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-14T12:00:00.123Z"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated at",
+      "description": "Date and time of the last update of the configuration, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-10-14T12:00:00.123Z"
+      ]
+    }
+  }
+}
