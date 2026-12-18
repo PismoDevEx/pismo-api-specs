@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Bank link account attachment updated [beta]",
-  "description": "This event occurs when the overrides of an account's deposit product attachment are updated. It carries the overrides as stored after the update. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and an `external_deposit_product_id` field when the product has one.",
+  "description": "This event occurs when the overrides of an account's deposit product attachment are updated. It carries the overrides as stored after the update and, when the attachment has one, its maturity period. This event includes an `external_account_id` field when the account has an external ID, an `external_program_id` field when its program has one, and an `external_deposit_product_id` field when the product has one.",
   "type": "object",
   "required": [
     "account_id",
@@ -91,11 +91,54 @@
         "REINVEST"
       ]
     },
+    "maturity_period": {
+      "$ref": "#/definitions/maturity_period"
+    },
     "overrides": {
       "$ref": "#/definitions/overrides"
     }
   },
   "definitions": {
+    "maturity_period": {
+      "title": "Maturity period",
+      "description": "Maturity period of the attachment, with its `unit`, `value` and `calendar_maturity_date`. A calendar date sent alone is stored as `DAYS` and its number of days. Omitted when the attachment has no maturity period, and an attachment from before the period was stored has only `calendar_maturity_date`.",
+      "type": "object",
+      "properties": {
+        "calendar_maturity_date": {
+          "title": "Calendar maturity date",
+          "description": "Effective maturity date. Format = `YYYY-MM-DD`.",
+          "type": "string",
+          "format": "date",
+          "examples": [
+            "2027-05-22"
+          ]
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Time unit of the maturity period",
+          "type": "string",
+          "enum": [
+            "DAYS",
+            "WEEKS",
+            "MONTHS",
+            "YEARS"
+          ],
+          "examples": [
+            "MONTHS"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "description": "Number of time units until maturity, 1 or more",
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "examples": [
+            6
+          ]
+        }
+      }
+    },
     "overrides": {
       "title": "Attachment overrides",
       "description": "A saved record of the per\u2011attachment overrides applied on top of the product defaults. This object appears only when at least one override was provided, and each field is included only if it was explicitly set.",
@@ -122,7 +165,7 @@
       "properties": {
         "interest": {
           "title": "Interest",
-          "description": "Specifies how the interest is handled once the deposit matures.",
+          "description": "Specifies how the interest is handled once the deposit matures",
           "type": "string",
           "enum": [
             "ROLLOVER",
@@ -134,7 +177,7 @@
         },
         "principal": {
           "title": "Principal",
-          "description": "Specifies how the principal is handled once the deposit matures.",
+          "description": "Specifies how the principal is handled once the deposit matures",
           "type": "string",
           "enum": [
             "ROLLOVER",
@@ -146,7 +189,7 @@
         },
         "reason": {
           "title": "Reason",
-          "description": "Optional audit-trail reason.",
+          "description": "Optional audit-trail reason",
           "type": "string",
           "maxLength": 100,
           "examples": [
@@ -171,7 +214,7 @@
         },
         "unit": {
           "title": "Unit",
-          "description": "Time unit of the renewal term.",
+          "description": "Time unit of the renewal term",
           "type": "string",
           "enum": [
             "DAYS",
@@ -185,7 +228,7 @@
         },
         "value": {
           "title": "Value",
-          "description": "Number of units (>= 1).",
+          "description": "Number of units (>= 1)",
           "type": "integer",
           "format": "int32",
           "minimum": 1,
@@ -208,7 +251,7 @@
         },
         "reason": {
           "title": "Reason",
-          "description": "Optional audit-trail reason for the whole penalties block.",
+          "description": "Optional audit-trail reason for the whole penalties block",
           "type": "string",
           "maxLength": 100,
           "examples": [
@@ -244,7 +287,7 @@
         },
         "duration_days": {
           "title": "Duration days",
-          "description": "Grace period duration, in days.",
+          "description": "Grace period duration, in days",
           "type": "integer",
           "format": "int32",
           "minimum": 0,
@@ -254,7 +297,7 @@
         },
         "penalty_interest_days": {
           "title": "Penalty interest days",
-          "description": "Number of interest days to forfeit as penalty.",
+          "description": "Number of interest days to forfeit as penalty",
           "type": "integer",
           "format": "int32",
           "minimum": 0,
@@ -338,7 +381,7 @@
         },
         "type": {
           "title": "Type",
-          "description": "Withdrawal fee type.",
+          "description": "Withdrawal fee type",
           "type": "string",
           "enum": [
             "PERCENTAGE",
@@ -405,7 +448,7 @@
     },
     "tiered_interest_forfeiture_tier": {
       "title": "Tiered interest forfeiture tier",
-      "description": "Single tier in a tiered interest forfeiture override.",
+      "description": "Single tier in a tiered interest forfeiture override",
       "type": "object",
       "required": [
         "forfeited_interest_days",
@@ -414,7 +457,7 @@
       "properties": {
         "forfeited_interest_days": {
           "title": "Forfeited interest days",
-          "description": "Number of interest days to forfeit as penalty for this tier.",
+          "description": "Number of interest days to forfeit as penalty for this tier",
           "type": "integer",
           "format": "int32",
           "minimum": 0,
@@ -424,7 +467,7 @@
         },
         "min_days_held": {
           "title": "Minimum days held",
-          "description": "Minimum number of days the deposit must be held for this tier to apply.",
+          "description": "Minimum number of days the deposit must be held for this tier to apply",
           "type": "integer",
           "format": "int32",
           "minimum": 0,
@@ -446,7 +489,7 @@
     },
     "subsequent_withdrawals_override": {
       "title": "Subsequent withdrawals override",
-      "description": "Subsequent withdrawals (Regulation D) override.",
+      "description": "Subsequent withdrawals (Regulation D) override",
       "type": "object",
       "required": [
         "waived"
@@ -462,7 +505,7 @@
         },
         "applicable_within_days": {
           "title": "Applicable within days",
-          "description": "Specifies how many days after a withdrawal the Pismo platform continues to treat a new withdrawal as penalty\u2011eligible.",
+          "description": "The number of days after a withdrawal the Pismo platform continues to treat a new withdrawal as penalty\u2011eligible",
           "type": "integer",
           "format": "int32",
           "minimum": 1,
@@ -472,7 +515,7 @@
         },
         "penalty_interest_days": {
           "title": "Penalty interest days",
-          "description": "Number of interest days to forfeit as the penalty amount.",
+          "description": "Number of interest days to forfeit as the penalty amount",
           "type": "integer",
           "format": "int32",
           "minimum": 1,
@@ -491,7 +534,7 @@
         },
         "window_behavior": {
           "title": "Window behavior",
-          "description": "Controls how the penalty window behaves after each withdrawal. `ROLLING` resets the window on every withdrawal, and `FIXED` sets it on the first withdrawal and keeps it unchanged",
+          "description": "How the penalty window behaves after each withdrawal. `ROLLING` resets the window on every withdrawal, and `FIXED` sets it on the first withdrawal and keeps it unchanged",
           "type": "string",
           "enum": [
             "ROLLING",
