@@ -7283,6 +7283,26 @@ paths:
                   value:
                     code: WCAC0021
                     message: Reason not found
+        '409':
+          description: >
+            Conflict. Another operation modified the account's status or reason
+            while this request was being processed. This could have been another
+            request, including one of your pending requests, or an automatic
+            process such as dormancy management. No changes were applied. Get
+            the account's current status and reason, then retry the request only
+            if the change is still necessary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                Status changed concurrently:
+                  value:
+                    code: WCAC0054
+                    message: >-
+                      The account status or reason was changed by another
+                      operation while this request was being processed. No
+                      change was applied.
         '422':
           description: Unprocessable Entity
           content:
@@ -7523,6 +7543,26 @@ paths:
                   value:
                     code: WCAC0021
                     message: Reason not found
+        '409':
+          description: >
+            Conflict. Another operation modified the account's status or reason
+            while this request was being processed. This could have been another
+            request, including one of your pending requests, or an automatic
+            process such as dormancy management. No changes were applied. Get
+            the account's current status and reason, then retry the request only
+            if the change is still necessary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                Status changed concurrently:
+                  value:
+                    code: WCAC0054
+                    message: >-
+                      The account status or reason was changed by another
+                      operation while this request was being processed. No
+                      change was applied.
         '422':
           description: Unprocessable Entity
           content:
@@ -15897,9 +15937,9 @@ paths:
 
         **NOTES**:
 
-        - Requires an account token (access token encoded with a Pismo account
-        ID). Tokens may expire quickly, resulting in a `401 Unauthorized`
-        response.
+        - This endpoint requires an account token—an access token encoded with
+        an external account ID. Tokens can expire quickly, which can result in a
+        `401 Unauthorized` message.
       operationId: corporate-get-v1-check-settlement-operations
       tags:
         - Check posting
