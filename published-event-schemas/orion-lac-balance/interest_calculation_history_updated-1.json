@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "title": "Interest calculation history created",
-  "description": "This event occurs when the interest calculation of a transaction is stored. When the balance of an account becomes revolving, the interest calculation stores one history for each debit transaction of the overdue statement, with the accruals of its interest. The history is created with the status `PENDING`: its accruals were not posted yet. When the status changes, an `interest_calculation_history_updated` event is sent.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "title": "Interest calculation history updated",
+  "description": "This event occurs when the status of an interest calculation history is updated, for example to `CREATED` when the accruals of the transaction are created. The interest calculation stores one history for each debit transaction of the overdue statement of a revolving account, with the accruals of its interest. The status can be updated to the value it already has. The event carries the whole history after the update.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
   "examples": [
     {
       "transaction_id": 556677,
@@ -12,23 +12,33 @@
         {
           "id": 1,
           "type": "REFINANCING",
-          "value": 875,
+          "value": 175,
           "daily_rate": 0.05,
-          "date": "2026-11-20"
+          "date": "2026-11-04"
+        },
+        {
+          "id": 2,
+          "type": "REFINANCING",
+          "value": 175,
+          "daily_rate": 0.05,
+          "date": "2026-11-05"
         }
       ],
       "metadata": {
-        "days_overdue": 5,
-        "interest_amount": 875,
-        "base_amount": 350000,
-        "interest_rate_period": 365,
-        "overdue_statement_id": 112232
+        "conciliated_transaction_ids": [],
+        "overdue_statement_id": 112232,
+        "interest_rate_period": "365",
+        "conciliated_transaction_amount": "350000",
+        "original_transaction_amount": "350000",
+        "refinancing_rate_after_due_date": "18.25",
+        "days_overdue": 2,
+        "total_accrued_value": "350"
       },
       "country": "PRY",
       "period": "2026-11",
-      "status": "PENDING",
-      "created_at": "2026-11-21T12:00:00Z",
-      "updated_at": "2026-11-21T12:00:00Z"
+      "status": "CREATED",
+      "created_at": "2026-11-06T12:00:00Z",
+      "updated_at": "2026-11-28T08:30:00.125Z"
     }
   ],
   "required": [
@@ -74,15 +84,22 @@
     "accruals": {
       "type": "array",
       "title": "Accruals",
-      "description": "Interest accruals of the transaction. Can be empty.",
+      "description": "Interest accruals of the transaction, one for each day of interest: from the day after the transaction to the due date of the overdue statement. Can be empty.",
       "examples": [
         [
           {
             "id": 1,
             "type": "REFINANCING",
-            "value": 875,
+            "value": 175,
             "daily_rate": 0.05,
-            "date": "2026-11-20"
+            "date": "2026-11-04"
+          },
+          {
+            "id": 2,
+            "type": "REFINANCING",
+            "value": 175,
+            "daily_rate": 0.05,
+            "date": "2026-11-05"
           }
         ]
       ],
@@ -121,7 +138,7 @@
             "description": "Interest of the accrual, with every significant digit (trailing zeros are not sent). It can be `0`.",
             "minimum": 0,
             "examples": [
-              875
+              175
             ]
           },
           "daily_rate": {
@@ -139,7 +156,7 @@
             "title": "Date",
             "description": "Date of the accrual. Format = `YYYY-MM-DD`.",
             "examples": [
-              "2026-11-20"
+              "2026-11-04"
             ]
           }
         }
@@ -151,14 +168,17 @@
         "null"
       ],
       "title": "Metadata",
-      "description": "Calculation details sent by the interest calculation process, such as the days of interest, the base amount and the interest rate period of the program. The fields depend on the country and can change. Can be `null`.",
+      "description": "Calculation details sent by the interest calculation process. The fields depend on the country and can change. For Paraguay: the IDs of the cancellations applied to the transaction (`conciliated_transaction_ids`), the ID of the overdue statement (`overdue_statement_id`), the interest rate period of the program (`interest_rate_period`), the amount of the transaction after the cancellations (`conciliated_transaction_amount`) and before them (`original_transaction_amount`), the rate of the transaction category (`refinancing_rate_after_due_date`), the days of interest (`days_overdue`) and the interest of the transaction (`total_accrued_value`). The amounts, the rate and the interest rate period are strings with every significant digit, and the IDs and the days are integers. Can be `null`.",
       "examples": [
         {
-          "days_overdue": 5,
-          "interest_amount": 875,
-          "base_amount": 350000,
-          "interest_rate_period": 365,
-          "overdue_statement_id": 112232
+          "conciliated_transaction_ids": [],
+          "overdue_statement_id": 112232,
+          "interest_rate_period": "365",
+          "conciliated_transaction_amount": "350000",
+          "original_transaction_amount": "350000",
+          "refinancing_rate_after_due_date": "18.25",
+          "days_overdue": 2,
+          "total_accrued_value": "350"
         }
       ]
     },
@@ -182,13 +202,9 @@
     "status": {
       "type": "string",
       "title": "Status",
-      "description": "Whether the accruals of the transaction were posted: `PENDING` (not posted yet) or `PROCESSED` (posted). Always `PENDING` on this event.",
-      "enum": [
-        "PENDING",
-        "PROCESSED"
-      ],
+      "description": "Whether the accruals of the transaction were created: `PENDING` (not created yet) or `CREATED` (created, or the transaction has no interest to create).",
       "examples": [
-        "PENDING"
+        "CREATED"
       ]
     },
     "created_at": {
@@ -204,9 +220,9 @@
       "type": "string",
       "format": "date-time",
       "title": "Updated at",
-      "description": "Date and time of the last update of the history, in UTC. On this event it is equal to `created_at`. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "description": "Date and time of the last update of the history, in UTC. It is the `timestamp` of the event. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
       "examples": [
-        "2026-11-21T12:00:00Z"
+        "2026-11-22T08:30:00.125Z"
       ]
     }
   }

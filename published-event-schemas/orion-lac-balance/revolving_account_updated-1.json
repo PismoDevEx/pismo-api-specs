@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "title": "Revolving account updated",
-  "description": "This event occurs when the status of a revolving account is updated, as the interest of its statement is calculated, posted and capped. A revolving account is the statement of an account whose balance became revolving, after an overdue statement entered refinancing or overdue interest. The status can be updated to the value it already has. The event carries the whole revolving account after the update.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "description": "This event occurs when the status of a revolving account is updated, as the interest of its statement is calculated, its accruals are created and its interest is capped. A revolving account is the statement of an account whose balance became revolving, after an overdue statement entered refinancing or overdue interest. The status can be updated to the value it already has. The event carries the whole revolving account after the update.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
   "examples": [
     {
       "account_id": 987654,
@@ -52,7 +52,7 @@
     "status": {
       "type": "string",
       "title": "Status",
-      "description": "Status of the interest processing of the statement. `PENDING`: the statement became revolving and its interest was not calculated yet. `INTEREST_CALCULATED`: the interest of the statement was calculated. `ACCRUALS_POSTED`: the accruals of the calculated interest were posted. `ABOVE_CAP`: the interest was above the interest rate cap and accruals were settled. `BELOW_CAP`: the interest was below the interest rate cap. `NOT_OVERDUE`: the statement is no longer overdue, so no interest is processed. New statuses can be added.",
+      "description": "Status of the interest processing of the statement. `PENDING`: the statement became revolving and its interest was not calculated yet. `INTEREST_CALCULATED`: the interest of the statement was calculated. `ACCRUALS_CREATED`: the accruals of the calculated interest were created. `ABOVE_CAP`: the interest was above the interest rate cap and accruals were settled. `BELOW_CAP`: the interest was below the interest rate cap. `NOT_OVERDUE`: the statement is no longer overdue, so no interest is processed. New statuses can be added.",
       "examples": [
         "INTEREST_CALCULATED"
       ]
