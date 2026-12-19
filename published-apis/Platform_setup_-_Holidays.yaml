@@ -32,6 +32,7 @@ components:
       schema:
         type: integer
         format: int32
+      example: 100
     AdminDivisionIdPath:
       name: administrative_division_id
       in: path
@@ -40,6 +41,7 @@ components:
       schema:
         type: integer
         format: int32
+      example: 100
     BeginDateQuery:
       name: beginDate
       in: query
@@ -54,7 +56,7 @@ components:
         Format = yyyy-mm-dd. Must be less than or equal to `endDate`.
       schema:
         type: string
-        example: '2025-12-24'
+      example: '2025-01-15'
     CIDheader:
       name: x-cid
       in: header
@@ -64,6 +66,7 @@ components:
         The Correlation IDentifier UUID field links related API requests and
         events. The `x-cid` can help the Pismo engineering team track everything
         related to a call. If not passed, this field is automatically generated.
+      example: 3f2b8c1e-5d4a-4e7b-9a6c-1b2d3e4f5a6b
     DeletedHolidaysQuery:
       name: deleted
       in: query
@@ -72,6 +75,7 @@ components:
         holidays are not returned,
       schema:
         type: boolean
+      example: false
     EndDateQuery:
       name: endDate
       in: query
@@ -86,7 +90,7 @@ components:
         Format: yyyy-mm-dd. Must be greater than or equal to `beginDate`."
       schema:
         type: string
-        example: '2025-11-02'
+      example: '2025-12-25'
     ExternalIdQuery:
       name: external_id
       in: query
@@ -94,6 +98,7 @@ components:
       schema:
         type: string
         maxLength: 36
+      example: calendar-us-2025
     ExternalIdPath:
       name: external_id
       in: path
@@ -102,6 +107,7 @@ components:
       schema:
         type: string
         maxLength: 36
+      example: calendar-us-2025
     HolidayCalendarNameQuery:
       name: name
       in: query
@@ -109,20 +115,21 @@ components:
       schema:
         type: string
         maxLength: 80
-        example: Independance Day
+      example: Independence Day
     HolidayCalendarTypeQuery:
       name: type
       in: query
       description: Holiday calendar type filter
       schema:
         type: string
+      example: Country
     HolidayDateQuery:
       name: holidayDate
       in: query
       description: Holiday date filter. Format = yyyy-mm-dd.
       schema:
         type: string
-        example: '2023-01-01'
+      example: '2023-12-25'
     HolidayCalendarIdPath:
       name: id
       in: path
@@ -130,7 +137,7 @@ components:
       required: true
       schema:
         type: string
-        example: '8675309'
+      example: '8675309'
     HolidayCalendarIdPath2:
       name: holiday_calendar_id
       in: path
@@ -138,7 +145,7 @@ components:
       required: true
       schema:
         type: string
-        example: '8675309'
+      example: '8675309'
     HolidayCalendarIdQuery:
       name: holiday_calendar_id
       in: query
@@ -146,6 +153,7 @@ components:
       required: false
       schema:
         type: integer
+      example: 8675309
     HolidayCalendarParentIdQuery:
       name: parent_id
       in: query
@@ -154,7 +162,7 @@ components:
         type: integer
         minimum: 1
         format: int32
-        example: 5
+      example: 5
     HolidayCalendarSortByQuery:
       name: sort_by
       in: query
@@ -164,8 +172,8 @@ components:
         enum:
           - name
           - type
-        example: name
         default: name
+      example: name
     HolidayCalendarSortOrderQuery:
       name: sort_order
       in: query
@@ -176,6 +184,7 @@ components:
           - asc
           - desc
         default: asc
+      example: asc
     HolidayIdPath:
       name: holiday_id
       in: path
@@ -183,7 +192,7 @@ components:
       required: true
       schema:
         type: string
-        example: '8675309'
+      example: '8675309'
     HolidayNameQuery:
       name: name
       in: query
@@ -191,7 +200,7 @@ components:
       schema:
         type: string
         maxLength: 80
-        example: New Year's Day
+      example: New Year's Day
     includeParentHolidaysQuery:
       name: include_parent_holidays
       in: query
@@ -199,16 +208,18 @@ components:
       schema:
         type: boolean
         default: false
+      example: false
     OrderByQuery:
       name: orderBy
       in: query
-      description: Sort by `ID` or `NAME`. Default = `ID`.
+      description: Sort by `ID`, `NAME`, or `HOLIDAY_DATE`. Default = `ID`.
       schema:
         type: string
         enum:
           - ID
           - NAME
-        example: ID
+          - HOLIDAY_DATE
+      example: ID
     OrderQuery:
       name: order
       in: query
@@ -219,7 +230,7 @@ components:
         enum:
           - ASC
           - DESC
-        example: ASC
+      example: ASC
     OrgHeader:
       name: x-tenant
       in: header
@@ -227,6 +238,7 @@ components:
       required: true
       schema:
         type: string
+      example: TN-7364948a-cf8c-423b-bc3b-1fbc251c1301
     PageNumberQuery:
       name: page
       in: query
@@ -235,7 +247,7 @@ components:
         type: integer
         minimum: 1
         format: int32
-        example: 5
+      example: 5
     PerPageQuery:
       name: perPage
       in: query
@@ -245,7 +257,7 @@ components:
         format: int32
         minimum: 1
         maximum: 100
-        example: 30
+      example: 30
     relationQuery:
       name: relation
       in: query
@@ -258,6 +270,7 @@ components:
         enum:
           - parents
           - children
+      example: parents
   schemas:
     AdminDivIdV1Only:
       type: integer
@@ -296,7 +309,7 @@ components:
       type: string
       format: date
       description: Current date. Format = yyyy-mm-dd.
-      example: '2023-01-02'
+      example: '2023-12-25'
     CurrentPage:
       type: integer
       description: Current result page
@@ -347,9 +360,11 @@ components:
         code:
           type: string
           description: Error code
+          example: EHLD0016
         message:
           type: string
           description: Error message
+          example: Tenant identification is missing
     HolidayCalendar:
       type: object
       properties:
@@ -379,7 +394,7 @@ components:
     HolidayDate:
       type: string
       description: Holiday date. Format = yyyy-mm-dd.
-      example: '2023-12-01'
+      example: '2023-12-25'
     HolidayDescription:
       type: string
       description: Holiday description
@@ -480,7 +495,7 @@ components:
       type: string
       format: date
       description: Next work day following the holiday. Format = yyyy-mm-dd.
-      example: '2023-01-02'
+      example: '2023-12-26'
     Pages:
       type: integer
       description: Total number of result pages.
@@ -787,13 +802,6 @@ components:
           $ref: '#/components/schemas/HolidayType'
         working_days:
           $ref: '#/components/schemas/HolidayWorkingDays'
-    presenter.ListHolidayCalendarsResponse:
-      type: object
-      properties:
-        holiday_calendars:
-          type: array
-          items:
-            $ref: '#/components/schemas/presenter.GetHolidayCalendarResponse'
     presenter.GetHolidayResponse:
       type: object
       properties:
@@ -828,8 +836,7 @@ components:
         working_days:
           type: array
           items:
-            $ref: >-
-              #/components/schemas/presenter.HolidayCalendarSearchBusinessDayResponse
+            $ref: '#/components/schemas/presenter.HolidayCalendarSearchBusinessDayResponse'
     presenter.HolidayCalendarNonBusinessDaysResponse:
       type: object
       properties:
@@ -932,6 +939,39 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/presenter.GetHolidayCalendarResponse'
+    presenter.HolidayCalendarTreeResponse:
+      type: object
+      properties:
+        holiday_calendar_id:
+          $ref: '#/components/schemas/HolidayCalendarID'
+        name:
+          $ref: '#/components/schemas/HolidayCalendarName'
+        type:
+          $ref: '#/components/schemas/HolidayType'
+        parent_id:
+          $ref: '#/components/schemas/ParentId'
+        external_id:
+          $ref: '#/components/schemas/ExternalId'
+        items:
+          type: array
+          description: Child holiday calendars nested under this calendar.
+          items:
+            $ref: '#/components/schemas/presenter.HolidayCalendarTreeResponse'
+    presenter.ListHolidayCalendarTreeResponse:
+      type: object
+      properties:
+        current_page:
+          $ref: '#/components/schemas/CurrentPage'
+        pages:
+          $ref: '#/components/schemas/Pages'
+        per_page:
+          $ref: '#/components/schemas/PerPage'
+        total_items:
+          $ref: '#/components/schemas/TotalItems'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/presenter.HolidayCalendarTreeResponse'
     presenter.ListHolidayResponse:
       type: object
       properties:
@@ -996,6 +1036,7 @@ components:
         division_id:
           type: integer
           description: Division ID
+          example: 100
     presenter.SearchBusinessDayResponse:
       properties:
         division_id:
@@ -1040,6 +1081,10 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/HolidayName'
+        description:
+          $ref: '#/components/schemas/HolidayDescription'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
     presenter.UpdateHolidayRequest:
       description: Data to update a holiday
       type: object
@@ -1094,7 +1139,7 @@ components:
       type: string
       format: date
       description: Business day prior to holiday. Format = yyyy-mm-dd.
-      example: '2023-01-02'
+      example: '2023-12-22'
     TotalItems:
       type: integer
       description: Total number of result items
@@ -1112,7 +1157,7 @@ components:
       type: string
       format: date
       description: Next work day following the holiday. Format = yyyy-mm-dd.
-      example: '2023-01-02'
+      example: '2023-12-26'
   responses:
     400BadRequest:
       description: Bad request
@@ -1200,13 +1245,14 @@ components:
               $ref: '#/components/examples/BadRequestResponseMissingHeader'
             missing-required-fields:
               $ref: '#/components/examples/BadRequestResponseMissingRequiredFields'
+            holiday-date-required:
+              $ref: '#/components/examples/BadRequestResponseHolidayDateRequired'
             holiday-date-wrong-format:
-              $ref: '#/components/examples/BadRequestResponseHolidayWrongFormat'
+              $ref: '#/components/examples/BadRequestResponseHolidayDateInvalidFormat'
             working-date-wrong-format:
-              $ref: '#/components/examples/BadRequestResponseHolidayWrongFormat'
+              $ref: '#/components/examples/BadRequestResponseWorkingDateWrongFormat'
             working-date-before-holiday-date:
-              $ref: >-
-                #/components/examples/BadRequestResponseWorkingDateBeforeHolidayDate
+              $ref: '#/components/examples/BadRequestResponseWorkingDateBeforeHolidayDate'
             invalid-metadata:
               $ref: '#/components/examples/BadRequestResponseInvalidMetadata'
     400BadRequestUpdateHoliday:
@@ -1233,6 +1279,8 @@ components:
               $ref: '#/components/examples/BadRequestResponseMissingHeader'
             invalid-order-query:
               $ref: '#/components/examples/BadRequestResponseInvalidOrder'
+            invalid-orderby-query:
+              $ref: '#/components/examples/BadRequestResponseInvalidOrderBy'
             invalid-perpage-query:
               $ref: '#/components/examples/BadRequestResponseInvalidPerPage'
             end-date-before-begin-date:
@@ -1241,6 +1289,36 @@ components:
               $ref: '#/components/examples/BadRequestResponseEndDateWrongFormat'
             begin-date-wrong-format:
               $ref: '#/components/examples/BadRequestResponseBeginDateWrongFormat'
+    400BadRequestListCalendarHolidays:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            missing-x-tenant-header:
+              $ref: '#/components/examples/BadRequestResponseMissingHeader'
+            invalid-id-params:
+              $ref: '#/components/examples/BadRequestResponseInvalidParams'
+            invalid-order-query:
+              $ref: '#/components/examples/BadRequestResponseInvalidOrder'
+            invalid-orderby-query:
+              $ref: '#/components/examples/BadRequestResponseInvalidOrderBy'
+    400BadRequestListHolidayCalendars:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            missing-x-tenant-header:
+              $ref: '#/components/examples/BadRequestResponseMissingHeader'
+            invalid-id-params:
+              $ref: '#/components/examples/BadRequestResponseInvalidParams'
+            invalid-sort-by-query:
+              $ref: '#/components/examples/BadRequestResponseInvalidSortBy'
+            invalid-sort-order-query:
+              $ref: '#/components/examples/BadRequestResponseInvalidSortOrder'
     401UnauthorizedError:
       description: Access token missing or invalid
     404NotFound:
@@ -1272,6 +1350,56 @@ components:
               $ref: '#/components/examples/BadRequestResponseHolidayCalendarNotFound'
             administrative-division-not-found:
               $ref: '#/components/examples/BadRequestResponseAdminDivisionNotFound'
+    400BadRequestDeleteHoliday:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            missing-x-tenant-header:
+              $ref: '#/components/examples/BadRequestResponseMissingHeader'
+            invalid-id-params:
+              $ref: '#/components/examples/BadRequestResponseInvalidParams'
+            holiday-not-in-calendar:
+              $ref: '#/components/examples/BadRequestResponseHolidayNotInCalendar'
+            holiday-dated-today-or-earlier:
+              $ref: '#/components/examples/BadRequestResponseHolidayDateNotInFuture'
+    404NotFoundCalendarHoliday:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            holiday-calendar-not-found:
+              $ref: '#/components/examples/BadRequestResponseHolidayCalendarNotFound'
+            holiday-not-found:
+              $ref: '#/components/examples/BadRequestResponseNotFound'
+    400BadRequestDeleteHolidayCalendar:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            missing-x-tenant-header:
+              $ref: '#/components/examples/BadRequestResponseMissingHeader'
+            invalid-id-params:
+              $ref: '#/components/examples/BadRequestResponseInvalidParams'
+            linked-holiday-calendars:
+              $ref: '#/components/examples/BadRequestResponseLinkedHolidayCalendar'
+            holiday-calendar-has-holidays:
+              $ref: '#/components/examples/BadRequestResponseHolidayCalendarHasHolidays'
+    404NotFoundDeleteHolidayCalendar:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/handler.HTTPError'
+          examples:
+            holiday-calendar-not-found:
+              $ref: '#/components/examples/BadRequestResponseHolidayCalendarNotFound'
     409ConflictAddHoliday:
       description: Conflict
       content:
@@ -1280,7 +1408,7 @@ components:
             $ref: '#/components/schemas/handler.HTTPError'
           examples:
             holiday-exists-in-group:
-              $ref: '#/components/examples/BadRequestResponseAlreadyExists'
+              $ref: '#/components/examples/ConflictResponseHolidayAlreadyExists'
     409ConflicCreateHolidayCalendar:
       description: Conflict
       content:
@@ -1314,7 +1442,7 @@ components:
     BadRequestResponseMissingHeader:
       value:
         code: EHLD0016
-        message: Missing x-tenant header
+        message: Tenant identification is missing
     BadRequestResponseAdminDivisionNotFound:
       value:
         code: EHLD0026
@@ -1357,6 +1485,18 @@ components:
         message: >-
           Invalid 'order' query param with value 'ascaa'. Order must be asc or
           desc.
+    BadRequestResponseInvalidOrderBy:
+      value:
+        code: EHLD0042
+        message: Invalid 'orderBy' query param with value '{value}'.
+    BadRequestResponseInvalidSortBy:
+      value:
+        code: EHLD0050
+        message: sort_by must be one of [name type]
+    BadRequestResponseInvalidSortOrder:
+      value:
+        code: EHLD0050
+        message: sort_order must be one of [asc desc]
     BadRequestResponseEndDateBeforeBeginDate:
       value:
         code: EHLD0046
@@ -1380,7 +1520,7 @@ components:
     BadRequestResponseHolidayCalendarNotFound:
       value:
         code: EHLD0052
-        message: Holiday calendar not found
+        message: Holiday calendar with ID 2 does not exist
     NotFoundResponse:
       value:
         code: '404'
@@ -1441,15 +1581,6 @@ components:
           post_interest: false
           post_transactions: false
           run_cycle_closing: false
-        holiday_metadata:
-          accrue_interest: true
-          check_dormancy: true
-          create_account: false
-          defer_statement_due_date: true
-          defer_transactions: true
-          post_interest: false
-          post_transactions: false
-          run_cycle_closing: false
         dates:
           - date: '2024-11-02'
             is_holiday: true
@@ -1460,6 +1591,38 @@ components:
           - date: '2024-11-09'
             is_holiday: false
             is_weekend: true
+    BadRequestResponseHolidayDateRequired:
+      value:
+        code: EHLD0050
+        message: holiday_date is a required field
+    BadRequestResponseHolidayDateInvalidFormat:
+      value:
+        code: EHLD0050
+        message: holiday_date does not match the 2006-01-02 format
+    ConflictResponseHolidayAlreadyExists:
+      value:
+        code: EHLD0027
+        message: Holiday already exists
+    BadRequestResponseHolidayDateNotInFuture:
+      value:
+        code: EHLD0029
+        message: The holiday date is today or earlier.
+    BadRequestResponseLinkedHolidayCalendar:
+      value:
+        code: EHLD0059
+        message: >-
+          There are holiday calendar linked to this holiday calendar. Please
+          delete or update the linked holiday calendar first
+    BadRequestResponseHolidayCalendarHasHolidays:
+      value:
+        code: EHLD0060
+        message: >-
+          There are holidays linked to this holiday calendar. Please delete or
+          update the linked holidays first
+    BadRequestResponseHolidayNotInCalendar:
+      value:
+        code: EHLD0083
+        message: Holiday does not belong to the specified calendar
 paths:
   /holidays-core/v1/holiday:
     post:
@@ -1880,8 +2043,6 @@ paths:
       summary: Create holiday calendar
       description: |
         Creates a new holiday calendar with associated holidays. 
-
-        This endpoint does not generate an event.
       operationId: post-create-holiday-calendar
       tags:
         - Holiday calendar
@@ -1933,7 +2094,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/presenter.ListHolidayCalendarResponse'
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          $ref: '#/components/responses/400BadRequestListHolidayCalendars'
         '500':
           $ref: '#/components/responses/500InternalServerError'
   /v1/holiday-calendar/{holiday_calendar_id}:
@@ -1981,7 +2142,10 @@ paths:
           $ref: '#/components/responses/500InternalServerError'
     delete:
       summary: Delete holiday calendar
-      description: Delete a holiday calendar
+      description: >-
+        Deletes a holiday calendar. You cannot delete a calendar while other
+        calendars are linked to it (results in `EHLD0059`) or when it holds
+        holidays (results in `EHLD0060`).
       operationId: delete-holiday-calendar
       tags:
         - Holiday calendar
@@ -1991,7 +2155,9 @@ paths:
         '204':
           description: No Content
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          $ref: '#/components/responses/400BadRequestDeleteHolidayCalendar'
+        '404':
+          $ref: '#/components/responses/404NotFoundDeleteHolidayCalendar'
         '500':
           $ref: '#/components/responses/500InternalServerError'
   /v1/holiday-calendar/{holiday_calendar_id}/holiday:
@@ -2019,7 +2185,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/presenter.ListHolidayResponse'
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          $ref: '#/components/responses/400BadRequestListCalendarHolidays'
         '500':
           $ref: '#/components/responses/500InternalServerError'
   /v1/holiday-calendar/{holiday_calendar_id}/business-day:
@@ -2038,16 +2204,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: >-
-                #/components/schemas/presenter.HolidayCalendarSearchBusinessDayRequest
+              $ref: '#/components/schemas/presenter.HolidayCalendarSearchBusinessDayRequest'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.HolidayCalendarSearchBusinessDayResponse
+                $ref: '#/components/schemas/presenter.HolidayCalendarSearchBusinessDayResponse'
         '400':
           $ref: '#/components/responses/400BadRequestGetBusinessDay'
         '404':
@@ -2075,8 +2239,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.HolidayCalendarNonBusinessDaysResponse
+                $ref: '#/components/schemas/presenter.HolidayCalendarNonBusinessDaysResponse'
         '400':
           $ref: '#/components/responses/400BadRequest'
         '404':
@@ -2108,8 +2271,6 @@ paths:
       summary: Add holiday
       description: |
         Add a new holiday to an existing holiday calendar. 
-
-        This endpoint generates a _______ event.
       operationId: post-add-holiday-to-calendar
       tags:
         - Holiday calendar
@@ -2154,14 +2315,17 @@ paths:
         '204':
           description: No Content
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          $ref: '#/components/responses/400BadRequestUpdateHoliday'
         '404':
-          $ref: '#/components/responses/404NotFound'
+          $ref: '#/components/responses/404NotFoundCalendarHoliday'
         '500':
           $ref: '#/components/responses/500InternalServerError'
     delete:
       summary: Delete holiday
-      description: Delete a calendar holiday
+      description: >-
+        Deletes a holiday from a calendar. Only holidays dated after the current
+        date can be deleted: a holiday dated today or earlier results in a 400
+        error, `EHLD0029`.
       operationId: delete-holiday
       tags:
         - Holiday calendar
@@ -2172,6 +2336,8 @@ paths:
         '204':
           description: No Content
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          $ref: '#/components/responses/400BadRequestDeleteHoliday'
+        '404':
+          $ref: '#/components/responses/404NotFoundCalendarHoliday'
         '500':
           $ref: '#/components/responses/500InternalServerError'
