@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Bank link earmark created, updated or canceled [beta]",
-  "description": "This event occurs when an earmark is created, updated, executed, canceled or expires. This event includes an `external_account_id` field when the account has an external ID.",
+  "description": "This event occurs when an earmark is created, updated, canceled or expires. This event includes an `external_account_id` field when the account has an external ID.",
   "type": "object",
   "required": [
     "account_id",
@@ -26,7 +26,7 @@
     },
     "action": {
       "title": "Earmark action",
-      "description": "Action on the earmark: created (`CREATED`), created without the regular validations (`FORCE_CREATED`), updated (`UPDATED`), executed (`EXECUTED`), canceled (`CANCELED`) or expired (`EXPIRED`)",
+      "description": "Action on the earmark: created (`CREATED`), created without the regular validations (`FORCE_CREATED`), updated (`UPDATED`), canceled (`CANCELED`) or expired (`EXPIRED`)",
       "type": "string",
       "minLength": 1,
       "maxLength": 20,
@@ -34,7 +34,6 @@
         "CREATED",
         "FORCE_CREATED",
         "UPDATED",
-        "EXECUTED",
         "CANCELED",
         "EXPIRED"
       ],
@@ -160,11 +159,11 @@
         },
         "created_datetime": {
           "title": "Created datetime",
-          "description": "Date and time the operation was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`)",
+          "description": "Date and time the operation was created, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`, `Z` for UTC)",
           "type": "string",
           "format": "date-time",
           "examples": [
-            "2023-05-20T20:29:59.026+00:00"
+            "2023-05-20T20:29:59Z"
           ]
         },
         "processing_code": {
@@ -221,14 +220,14 @@
     },
     "release_datetime": {
       "title": "Release datetime",
-      "description": "Date and time the platform releases the earmarked funds, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`). Omitted when the funds stay held until the earmark is canceled.",
+      "description": "Date and time the platform releases the earmarked funds, in RFC 3339 format (`YYYY-MM-DDThh:mm:ss\u00b1hh:mm`, `Z` for UTC). Omitted when the funds stay held until the earmark is canceled.",
       "type": [
         "string",
         "null"
       ],
       "format": "date-time",
       "examples": [
-        "2023-05-20T20:29:59.026+00:00"
+        "2023-05-20T20:29:59Z"
       ]
     }
   }
