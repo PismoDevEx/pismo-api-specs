@@ -8,6 +8,7 @@
       "transaction_id": 556677,
       "account_id": 987654,
       "statement_id": 112233,
+      "overdue_statement_id": 112232,
       "accruals": [
         {
           "id": 1,
@@ -26,7 +27,6 @@
       ],
       "metadata": {
         "conciliated_transaction_ids": [],
-        "overdue_statement_id": 112232,
         "interest_rate_period": "365",
         "conciliated_transaction_amount": "350000",
         "original_transaction_amount": "350000",
@@ -45,6 +45,7 @@
     "transaction_id",
     "account_id",
     "statement_id",
+    "overdue_statement_id",
     "accruals",
     "metadata",
     "country",
@@ -79,6 +80,15 @@
       "minimum": 1,
       "examples": [
         112233
+      ]
+    },
+    "overdue_statement_id": {
+      "type": "integer",
+      "title": "Overdue statement ID",
+      "description": "ID of the overdue statement of the revolving account: the `overdue_statement_id` of the revolving account.",
+      "minimum": 1,
+      "examples": [
+        112232
       ]
     },
     "accruals": {
@@ -168,11 +178,10 @@
         "null"
       ],
       "title": "Metadata",
-      "description": "Calculation details sent by the interest calculation process. The fields depend on the country and can change. For Paraguay: the IDs of the cancellations applied to the transaction (`conciliated_transaction_ids`), the ID of the overdue statement (`overdue_statement_id`), the interest rate period of the program (`interest_rate_period`), the amount of the transaction after the cancellations (`conciliated_transaction_amount`) and before them (`original_transaction_amount`), the rate of the transaction category (`refinancing_rate_after_due_date`), the days of interest (`days_overdue`) and the interest of the transaction (`total_accrued_value`). The amounts, the rate and the interest rate period are strings with every significant digit, and the IDs and the days are integers. Can be `null`.",
+      "description": "Calculation details sent by the interest calculation process. The fields depend on the country and can change. For Paraguay: the IDs of the cancellations applied to the transaction (`conciliated_transaction_ids`), the interest rate period of the program (`interest_rate_period`), the amount of the transaction after the cancellations (`conciliated_transaction_amount`) and before them (`original_transaction_amount`), the rate of the transaction category (`refinancing_rate_after_due_date`), the days of interest (`days_overdue`) and the interest of the transaction (`total_accrued_value`). The amounts, the rate and the interest rate period are strings with every significant digit, and the IDs and the days are integers. Can be `null`.",
       "examples": [
         {
           "conciliated_transaction_ids": [],
-          "overdue_statement_id": 112232,
           "interest_rate_period": "365",
           "conciliated_transaction_amount": "350000",
           "original_transaction_amount": "350000",

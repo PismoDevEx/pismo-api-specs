@@ -2,11 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "title": "Interest rate cap history created",
-  "description": "This event occurs when the result of the interest rate cap of the statement of a revolving account is stored. Two days before the cycle closing date of the statement, the interest rate cap compares the interest of the statement with the cap of the interest rate cap configuration of the month, and stores one history for each statement. When it starts, the rate of the configuration is locked (`rate_is_editable` becomes `false`, see `interest_rate_cap_configuration_updated` in the `orion-lac-balance-config` domain). The fields are the same for every country; the details of the cap of each country are in `metadata`. The history is never updated.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "description": "This event occurs when the result of the interest rate cap of the statement of a revolving account is stored. Two days before the cycle closing date of the statement, the interest rate cap compares the interest of the statement with the cap of the interest rate cap configuration of the month, settles the accruals it forgives, and stores one history for each statement. When it starts, the rate of the configuration is locked (`rate_is_editable` becomes `false`, see `interest_rate_cap_configuration_updated` in the `orion-lac-balance-config` domain). The fields are the same for every country; the details of the cap of each country are in `metadata`. After the history, the interest rate cap stores its segments (see `interest_rate_cap_segment_created`) and the days it forgave (see `interest_rate_cap_iteration_created`), whose `rate_cap_id` is the `id` of the history. The history is never updated.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
   "examples": [
     {
-      "id": "TN-7f3b2c1d-4e5a-4b6c-9d8e-1f2a3b4c5d6e::987654::112233",
+      "id": 122,
       "account_id": 987654,
+      "overdue_statement_id": 112232,
       "statement_id": 112233,
       "result": "BELOW_CAP",
       "metadata": {
@@ -14,21 +15,9 @@
         "actual_tae": "0.15434008883420381768",
         "original_tan": "0.14468495343422584401",
         "actual_tan": "0.14468495343422584401",
-        "tramos": [
-          {
-            "id": "556677::350000::17.64::OVERDUE",
-            "transaction_id": 556677,
-            "accrual_type": "OVERDUE",
-            "transaction_balance": "350000",
-            "rate": "17.64",
-            "start_date": "2026-09-23",
-            "end_date": "2026-11-20",
-            "projected_days": 57,
-            "accrued_value_before": "9979.85",
-            "accrued_value_after": "9979.85"
-          }
-        ],
-        "iterations": []
+        "residual_excess": false,
+        "number_of_segments": 1,
+        "number_of_iterations": 0
       },
       "country": "PRY",
       "period": "2026-11",
@@ -39,8 +28,9 @@
       "created_at": "2026-11-18T15:42:07.318Z"
     },
     {
-      "id": "TN-7f3b2c1d-4e5a-4b6c-9d8e-1f2a3b4c5d6e::987654::112233",
+      "id": 123,
       "account_id": 987654,
+      "overdue_statement_id": 112232,
       "statement_id": 112233,
       "result": "ABOVE_CAP",
       "metadata": {
@@ -48,96 +38,9 @@
         "actual_tae": "0.18565631999531461457",
         "original_tan": "0.17968495343422584401",
         "actual_tan": "0.17249755529685681024",
-        "tramos": [
-          {
-            "id": "556677::350000::17.64::OVERDUE",
-            "transaction_id": 556677,
-            "accrual_type": "OVERDUE",
-            "transaction_balance": "350000",
-            "rate": "17.64",
-            "start_date": "2026-09-23",
-            "end_date": "2026-11-20",
-            "projected_days": 57,
-            "accrued_value_before": "9979.85",
-            "accrued_value_after": "9641.55"
-          },
-          {
-            "id": "556677::350000::17.64::REFINANCING",
-            "transaction_id": 556677,
-            "accrual_type": "REFINANCING",
-            "transaction_balance": "350000",
-            "rate": "17.64",
-            "start_date": "2026-09-20",
-            "end_date": "2026-11-20",
-            "projected_days": 57,
-            "accrued_value_before": "10487.3",
-            "accrued_value_after": "10149"
-          },
-          {
-            "id": "556678::150000::17.64::REFINANCING",
-            "transaction_id": 556678,
-            "accrual_type": "REFINANCING",
-            "transaction_balance": "150000",
-            "rate": "17.64",
-            "start_date": "2026-09-20",
-            "end_date": "2026-09-23",
-            "projected_days": 0,
-            "accrued_value_before": "676.6",
-            "accrued_value_after": "507.45"
-          }
-        ],
-        "iterations": [
-          {
-            "iteration": 1,
-            "accrual_date": "2026-09-24",
-            "tramos": [
-              {
-                "tramo": "556677::350000::17.64::OVERDUE",
-                "affected_accruals": [
-                  7
-                ]
-              },
-              {
-                "tramo": "556677::350000::17.64::REFINANCING",
-                "affected_accruals": [
-                  5
-                ]
-              }
-            ],
-            "tae_before": "0.19434008883420381768",
-            "tae_after": "0.19102028171372769675",
-            "tan_before": "0.17968495343422584401",
-            "tan_after": "0.1768099941792782305"
-          },
-          {
-            "iteration": 2,
-            "accrual_date": "2026-09-23",
-            "tramos": [
-              {
-                "tramo": "556677::350000::17.64::OVERDUE",
-                "affected_accruals": [
-                  6
-                ]
-              },
-              {
-                "tramo": "556677::350000::17.64::REFINANCING",
-                "affected_accruals": [
-                  4
-                ]
-              },
-              {
-                "tramo": "556678::150000::17.64::REFINANCING",
-                "affected_accruals": [
-                  12
-                ]
-              }
-            ],
-            "tae_before": "0.19102028171372769675",
-            "tae_after": "0.18565631999531461457",
-            "tan_before": "0.1768099941792782305",
-            "tan_after": "0.17249755529685681024"
-          }
-        ]
+        "residual_excess": false,
+        "number_of_segments": 3,
+        "number_of_iterations": 2
       },
       "country": "PRY",
       "period": "2026-11",
@@ -151,6 +54,7 @@
   "required": [
     "id",
     "account_id",
+    "overdue_statement_id",
     "statement_id",
     "result",
     "metadata",
@@ -161,11 +65,12 @@
   ],
   "properties": {
     "id": {
-      "type": "string",
+      "type": "integer",
       "title": "Interest rate cap history ID",
-      "description": "ID of the history, set by the interest rate cap process: the Org ID, the account ID and the statement ID, separated by `::`. Older histories also end with a transaction ID.",
+      "description": "Sequential ID of the history. It is the `rate_cap_id` of its segments and iterations.",
+      "minimum": 1,
       "examples": [
-        "TN-7f3b2c1d-4e5a-4b6c-9d8e-1f2a3b4c5d6e::987654::112233"
+        123
       ]
     },
     "account_id": {
@@ -177,10 +82,19 @@
         987654
       ]
     },
+    "overdue_statement_id": {
+      "type": "integer",
+      "title": "Overdue statement ID",
+      "description": "ID of the overdue statement of the revolving account of the history: the `overdue_statement_id` of `revolving_account_created`.",
+      "minimum": 1,
+      "examples": [
+        112232
+      ]
+    },
     "statement_id": {
       "type": "integer",
       "title": "Statement ID",
-      "description": "ID of the statement whose interest was capped: the `current_statement_id` of the revolving account.",
+      "description": "ID of the statement whose interest was capped: the `current_statement_id` of the revolving account. One history is stored for each statement.",
       "minimum": 1,
       "examples": [
         112233
@@ -189,7 +103,7 @@
     "result": {
       "type": "string",
       "title": "Result",
-      "description": "Result of the cap: `ABOVE_CAP` (the interest of the statement was above the cap, so accruals were forgiven and settled; the details are in `metadata`) or `BELOW_CAP` (the interest of the statement was within the cap, and no accrual was changed).",
+      "description": "Result of the cap: `ABOVE_CAP` (the interest of the statement was above the cap, so accruals were forgiven and settled; the days forgiven are in `interest_rate_cap_iteration_created`) or `BELOW_CAP` (the interest of the statement was within the cap, and no accrual was changed).",
       "examples": [
         "BELOW_CAP"
       ]
@@ -200,111 +114,25 @@
         "null"
       ],
       "title": "Metadata",
-      "description": "Details of the cap sent by the interest rate cap process. The fields depend on the country and can change. Can be `null`.\n\nFor Paraguay:\n\n`original_tae`, `actual_tae`: the annual effective rate (TAE) of the statement before and after the cap, as a fraction (`0.19` is 19%). The cap of the configuration is a percentage.\n\n`original_tan`, `actual_tan`: the nominal annual rate (TAN) of the statement before and after the cap, as a fraction.\n\n`tramos`: one item for each segment (*tramo*) of the statement, the days of a transaction with the same balance, rate and accrual type: `id` (`{transaction_id}::{transaction_balance}::{rate}::{accrual_type}`), `transaction_id`, `accrual_type`, `transaction_balance`, `rate` (the interest rate of its accruals), `start_date` and `end_date` (`YYYY-MM-DD`; the end includes the days projected up to the cycle closing date), `projected_days`, and the interest of the segment before and after the cap (`accrued_value_before`, `accrued_value_after`). Below the cap, both values are the same.\n\n`iterations`: one item for each day of accruals forgiven, in order: `iteration`, `accrual_date` (`YYYY-MM-DD`), `tramos` (one `{\"tramo\": <segment id>, \"affected_accruals\": [<interest accrual IDs>]}` for each segment with an accrual forgiven on the day), and the TAE and the TAN before and after the day (`tae_before`, `tae_after`, `tan_before`, `tan_after`). Empty below the cap, and above the cap when no day can be forgiven.\n\nThe rates, the balances, the interest values, the TAE and the TAN are strings with every significant digit; the IDs, the days and the iteration numbers are integers.",
+      "description": "Details of the cap sent by the interest rate cap process. The fields depend on the country and can change. Can be `null`.\n\nFor Paraguay:\n\n`original_tae`, `actual_tae`: the annual effective rate (TAE) of the statement before and after the cap, as a fraction (`0.19` is 19%). The cap of the configuration is a percentage.\n\n`original_tan`, `actual_tan`: the nominal annual rate (TAN) of the statement before and after the cap, as a fraction.\n\n`residual_excess`: `true` when the TAE is still above the cap after every day of accruals that can be forgiven was forgiven, with only the interest of the days projected up to the cycle closing date left; `false` below the cap and when the forgiveness brings the TAE within the cap.\n\n`number_of_segments`: how many segments the history has (see `interest_rate_cap_segment_created`).\n\n`number_of_iterations`: how many days were forgiven (see `interest_rate_cap_iteration_created`); `0` below the cap, and above the cap when no day can be forgiven.\n\nThe TAE and the TAN are strings with every significant digit, the numbers of segments and iterations are integers, and `residual_excess` is a boolean.",
       "examples": [
         {
           "original_tae": "0.15434008883420381768",
           "actual_tae": "0.15434008883420381768",
           "original_tan": "0.14468495343422584401",
           "actual_tan": "0.14468495343422584401",
-          "tramos": [],
-          "iterations": []
+          "residual_excess": false,
+          "number_of_segments": 1,
+          "number_of_iterations": 0
         },
         {
           "original_tae": "0.19434008883420381768",
           "actual_tae": "0.18565631999531461457",
           "original_tan": "0.17968495343422584401",
           "actual_tan": "0.17249755529685681024",
-          "tramos": [
-            {
-              "id": "556677::350000::17.64::OVERDUE",
-              "transaction_id": 556677,
-              "accrual_type": "OVERDUE",
-              "transaction_balance": "350000",
-              "rate": "17.64",
-              "start_date": "2026-09-23",
-              "end_date": "2026-11-20",
-              "projected_days": 57,
-              "accrued_value_before": "9979.85",
-              "accrued_value_after": "9641.55"
-            },
-            {
-              "id": "556677::350000::17.64::REFINANCING",
-              "transaction_id": 556677,
-              "accrual_type": "REFINANCING",
-              "transaction_balance": "350000",
-              "rate": "17.64",
-              "start_date": "2026-09-20",
-              "end_date": "2026-11-20",
-              "projected_days": 57,
-              "accrued_value_before": "10487.3",
-              "accrued_value_after": "10149"
-            },
-            {
-              "id": "556678::150000::17.64::REFINANCING",
-              "transaction_id": 556678,
-              "accrual_type": "REFINANCING",
-              "transaction_balance": "150000",
-              "rate": "17.64",
-              "start_date": "2026-09-20",
-              "end_date": "2026-09-23",
-              "projected_days": 0,
-              "accrued_value_before": "676.6",
-              "accrued_value_after": "507.45"
-            }
-          ],
-          "iterations": [
-            {
-              "iteration": 1,
-              "accrual_date": "2026-09-24",
-              "tramos": [
-                {
-                  "tramo": "556677::350000::17.64::OVERDUE",
-                  "affected_accruals": [
-                    7
-                  ]
-                },
-                {
-                  "tramo": "556677::350000::17.64::REFINANCING",
-                  "affected_accruals": [
-                    5
-                  ]
-                }
-              ],
-              "tae_before": "0.19434008883420381768",
-              "tae_after": "0.19102028171372769675",
-              "tan_before": "0.17968495343422584401",
-              "tan_after": "0.1768099941792782305"
-            },
-            {
-              "iteration": 2,
-              "accrual_date": "2026-09-23",
-              "tramos": [
-                {
-                  "tramo": "556677::350000::17.64::OVERDUE",
-                  "affected_accruals": [
-                    6
-                  ]
-                },
-                {
-                  "tramo": "556677::350000::17.64::REFINANCING",
-                  "affected_accruals": [
-                    4
-                  ]
-                },
-                {
-                  "tramo": "556678::150000::17.64::REFINANCING",
-                  "affected_accruals": [
-                    12
-                  ]
-                }
-              ],
-              "tae_before": "0.19102028171372769675",
-              "tae_after": "0.18565631999531461457",
-              "tan_before": "0.1768099941792782305",
-              "tan_after": "0.17249755529685681024"
-            }
-          ]
+          "residual_excess": false,
+          "number_of_segments": 3,
+          "number_of_iterations": 2
         }
       ]
     },

@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest rate cap segment created",
+  "description": "This event occurs when a segment (*tramo*) of an interest rate cap history is stored. A segment is the days of a transaction with the same balance, rate and accrual type. After the interest rate cap of a statement stores its history (see `interest_rate_cap_history_created`), it stores one segment for each segment of the statement, with its interest before and after the cap. `rate_cap_id` is the `id` of the history. A segment is never updated.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "id": 1,
+      "account_id": 987654,
+      "rate_cap_id": 123,
+      "classifier": "556677::350000::17.64::OVERDUE",
+      "transaction_id": 556677,
+      "transaction_balance": 350000,
+      "accrual_type": "OVERDUE",
+      "accrued_value_before": 9979.85,
+      "accrued_value_after": 9641.55,
+      "projected_days": 57,
+      "rate": 17.64,
+      "start_date": "2026-09-23",
+      "end_date": "2026-11-20",
+      "created_at": "2026-11-18T15:42:07.318Z"
+    }
+  ],
+  "required": [
+    "id",
+    "account_id",
+    "rate_cap_id",
+    "classifier",
+    "transaction_id",
+    "transaction_balance",
+    "accrual_type",
+    "accrued_value_before",
+    "accrued_value_after",
+    "projected_days",
+    "rate",
+    "start_date",
+    "end_date",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Interest rate cap segment ID",
+      "description": "Sequential ID of the segment.",
+      "minimum": 1,
+      "examples": [
+        1
+      ]
+    },
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "rate_cap_id": {
+      "type": "integer",
+      "title": "Interest rate cap history ID",
+      "description": "ID of the interest rate cap history of the segment: the `id` of `interest_rate_cap_history_created`.",
+      "minimum": 1,
+      "examples": [
+        123
+      ]
+    },
+    "classifier": {
+      "type": "string",
+      "title": "Classifier",
+      "description": "ID of the segment within the history, built by the interest rate cap process. For Paraguay: `{transaction_id}::{transaction_balance}::{rate}::{accrual_type}`. The history has one segment for each classifier.",
+      "examples": [
+        "556677::350000::17.64::OVERDUE"
+      ]
+    },
+    "transaction_id": {
+      "type": "integer",
+      "title": "Transaction ID",
+      "description": "ID of the transaction of the segment.",
+      "minimum": 1,
+      "examples": [
+        556677
+      ]
+    },
+    "transaction_balance": {
+      "type": "number",
+      "title": "Transaction balance",
+      "description": "Balance of the transaction on the days of the segment, with every significant digit (trailing zeros are not sent).",
+      "minimum": 0,
+      "examples": [
+        350000
+      ]
+    },
+    "accrual_type": {
+      "type": "string",
+      "title": "Accrual type",
+      "description": "Accrual type of the segment, for example `REFINANCING` or `OVERDUE`.",
+      "examples": [
+        "OVERDUE"
+      ]
+    },
+    "accrued_value_before": {
+      "type": "number",
+      "title": "Accrued value before the cap",
+      "description": "Interest of the segment before the cap, including the days projected up to the cycle closing date, with every significant digit (trailing zeros are not sent).",
+      "minimum": 0,
+      "examples": [
+        9979.85
+      ]
+    },
+    "accrued_value_after": {
+      "type": "number",
+      "title": "Accrued value after the cap",
+      "description": "Interest of the segment after the cap, on the same base as `accrued_value_before`, with every significant digit (trailing zeros are not sent). Below the cap it is the same as `accrued_value_before`. It can be `0`.",
+      "minimum": 0,
+      "examples": [
+        9641.55
+      ]
+    },
+    "projected_days": {
+      "type": "integer",
+      "title": "Projected days",
+      "description": "Days of the segment projected up to the cycle closing date of the statement, which are never forgiven. It can be `0`.",
+      "minimum": 0,
+      "examples": [
+        57
+      ]
+    },
+    "rate": {
+      "type": "number",
+      "title": "Rate",
+      "description": "Interest rate of the accruals of the segment, with every significant digit (trailing zeros are not sent).",
+      "minimum": 0,
+      "examples": [
+        17.64
+      ]
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start date",
+      "description": "First day of the segment. Format = `YYYY-MM-DD`.",
+      "examples": [
+        "2026-09-23"
+      ]
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "End date",
+      "description": "Last day of the segment, including the days projected up to the cycle closing date. Format = `YYYY-MM-DD`.",
+      "examples": [
+        "2026-11-20"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the segment was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-11-18T15:42:07.318Z"
+      ]
+    }
+  }
+}

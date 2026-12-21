@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Interest rate cap iteration created",
+  "description": "This event occurs when an iteration of an interest rate cap history is stored. Above the cap, the interest rate cap forgives the interest of a whole day at a time, from the most recent day, until the interest of the statement is within the cap. After it stores the history (see `interest_rate_cap_history_created`) and its segments (see `interest_rate_cap_segment_created`), it stores one iteration for each day forgiven, with the accruals forgiven in each segment. `rate_cap_id` is the `id` of the history. A history below the cap has no iteration. An iteration is never updated.\n\nThe event is delivered at least once. Use `event_id` to deduplicate events, and `timestamp` to order the events of a record.",
+  "examples": [
+    {
+      "id": 1,
+      "account_id": 987654,
+      "rate_cap_id": 123,
+      "iteration": 1,
+      "accrual_date": "2026-09-24",
+      "metadata": {
+        "tae_before": "0.19434008883420381768",
+        "tae_after": "0.19102028171372769675",
+        "tan_before": "0.17968495343422584401",
+        "tan_after": "0.1768099941792782305"
+      },
+      "segments": [
+        {
+          "classifier": "556677::350000::17.64::OVERDUE",
+          "affected_accruals": [
+            7
+          ]
+        },
+        {
+          "classifier": "556677::350000::17.64::REFINANCING",
+          "affected_accruals": [
+            5
+          ]
+        }
+      ],
+      "created_at": "2026-11-18T15:42:07.318Z"
+    }
+  ],
+  "required": [
+    "id",
+    "account_id",
+    "rate_cap_id",
+    "iteration",
+    "accrual_date",
+    "metadata",
+    "segments",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "title": "Interest rate cap iteration ID",
+      "description": "Sequential ID of the iteration.",
+      "minimum": 1,
+      "examples": [
+        1
+      ]
+    },
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Account ID.",
+      "minimum": 1,
+      "examples": [
+        987654
+      ]
+    },
+    "rate_cap_id": {
+      "type": "integer",
+      "title": "Interest rate cap history ID",
+      "description": "ID of the interest rate cap history of the iteration: the `id` of `interest_rate_cap_history_created`.",
+      "minimum": 1,
+      "examples": [
+        123
+      ]
+    },
+    "iteration": {
+      "type": "integer",
+      "title": "Iteration",
+      "description": "Number of the iteration within the history, from `1`, in the order the days were forgiven. The history has one iteration for each number.",
+      "minimum": 1,
+      "examples": [
+        1
+      ]
+    },
+    "accrual_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Accrual date",
+      "description": "Day whose accruals the iteration forgave. Format = `YYYY-MM-DD`.",
+      "examples": [
+        "2026-09-24"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Metadata",
+      "description": "Details of the iteration sent by the interest rate cap process. The fields depend on the country and can change.\n\nFor Paraguay: the annual effective rate (TAE) of the statement before and after the day was forgiven (`tae_before`, `tae_after`), and the nominal annual rate (TAN) in the same way (`tan_before`, `tan_after`), as fractions (`0.19` is 19%), in strings with every significant digit.",
+      "examples": [
+        {
+          "tae_before": "0.19434008883420381768",
+          "tae_after": "0.19102028171372769675",
+          "tan_before": "0.17968495343422584401",
+          "tan_after": "0.1768099941792782305"
+        }
+      ]
+    },
+    "segments": {
+      "type": "array",
+      "title": "Segments",
+      "description": "Segments with an accrual forgiven on the day, one for each classifier. Can be empty.",
+      "examples": [
+        [
+          {
+            "classifier": "556677::350000::17.64::OVERDUE",
+            "affected_accruals": [
+              7
+            ]
+          }
+        ]
+      ],
+      "items": {
+        "type": "object",
+        "title": "Segment",
+        "description": "Segment with an accrual forgiven on the day.",
+        "required": [
+          "classifier",
+          "affected_accruals"
+        ],
+        "properties": {
+          "classifier": {
+            "type": "string",
+            "title": "Classifier",
+            "description": "Classifier of the segment: the `classifier` of `interest_rate_cap_segment_created`.",
+            "examples": [
+              "556677::350000::17.64::OVERDUE"
+            ]
+          },
+          "affected_accruals": {
+            "type": "array",
+            "title": "Affected accruals",
+            "description": "IDs of the interest accruals of the segment forgiven on the day. The interest rate cap settles them before it stores the history.",
+            "examples": [
+              [
+                7
+              ]
+            ],
+            "items": {
+              "type": "integer",
+              "title": "Interest accrual ID",
+              "description": "Interest accrual ID.",
+              "minimum": 1,
+              "examples": [
+                7
+              ]
+            }
+          }
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created at",
+      "description": "Date and time when the iteration was created, in UTC. Format = RFC 3339 (`yyyy-mm-ddThh:mm:ssZ`, with up to 3 fractional digits of a second).",
+      "examples": [
+        "2026-11-18T15:42:07.318Z"
+      ]
+    }
+  }
+}
