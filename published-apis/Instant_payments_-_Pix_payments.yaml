@@ -56,10 +56,8 @@ components:
     BeginDateQuery:
       name: beginDate
       in: query
-      description: >
-        Begin date filter. RFC 3339 format. For example:
-        `2023-04-12T23:20:50.52Z`. 
-
+      description: |
+        Begin date filter. RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
 
         Maximum days allowed between `beginDate` and `endDate` is 30.
       required: true
@@ -88,10 +86,8 @@ components:
     EndDateQuery:
       name: endDate
       in: query
-      description: >
-        End date filter. RFC 3339 format. For example:
-        `2023-04-12T23:20:50.52Z`. 
-
+      description: |
+        End date filter. RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
 
         Maximum days allowed between `beginDate` and `endDate` is 30.
       required: true
@@ -188,14 +184,17 @@ components:
     lastEvaluatedCreationDatetimeQuery:
       name: lastEvaluatedCreationDatetime
       in: query
+      required: false
       description: >-
         This is the `last_evaluated_creation_datetime` field in the returned
         result and is used to get the next page of results in a subsequent
         request.
 
-        RFC 3339 format. For example -  "2023-04-12T23:20:50.52Z".
+        RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
       schema:
         type: string
+        format: date-time
+      example: '2023-04-12T23:20:50.52Z'
     limitQuery:
       in: query
       name: limit
@@ -316,8 +315,11 @@ components:
       required: true
       schema:
         type: string
+        format: uuid
         maxLength: 36
-      description: Transaction ID
+      description: >-
+        QR Code transaction ID (txid). The value must contain no more than 36
+        characters and can include only letters, digits, and hyphens.
     TransactionTypePath:
       name: type
       in: path
@@ -346,8 +348,9 @@ components:
     TransactionTypeQuery2:
       name: type
       in: query
-      description: |
-        Type of Pix transactions to return. Default is all types if not passed.
+      description: >
+        Type of Pix transactions to return. If not passed, both `PIX-IN` and
+        `PIX-OUT` are returned.
       schema:
         type: string
         enum:
@@ -410,6 +413,10 @@ components:
       type: number
       description: Amount to be transferred.
       example: 1050.44
+    CorrelationID:
+      type: string
+      description: Correlation tracking ID (CID).
+      example: '8675309'
     AuthorizationID:
       type: integer
       description: Generated authorization ID on P2P
@@ -575,7 +582,7 @@ components:
       type: string
       format: datetime
       description: |
-        Created at datetime. RFC 3339 format
+        Created at datetime. RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
       example: '2025-11-14T17:54:40Z'
     customer.DetailMessage:
       type: object
@@ -1106,7 +1113,7 @@ components:
       properties:
         date_time_data_generation:
           type: string
-          description: Date/time date generated. RFC 3339 format.
+          description: Date/time date generated. RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2023-04-12T23:20:50.52Z'
         ispb_transmitting:
           type: string
@@ -1355,7 +1362,7 @@ components:
         withdrawal:
           type: object
           description: >
-            Withdrawal details. For QR codes and `CHANGE` and `WITHDRAWAL`
+            Withdrawal details. For QR Codes and `CHANGE` and `WITHDRAWAL`
             transactions. For example:  a customer goes to a shop, makes a
             purchase, and also asks for cash back.
           properties:
@@ -1677,7 +1684,7 @@ components:
             Desired payment date, format = YYYY-MM-DD
 
 
-            This field is used to calculate fees and discounts on QR codes with
+            This field is used to calculate fees and discounts on QR Codes with
             the due date.
           example: '2021-11-18'
     pix.QRCodeResponse:
@@ -2151,27 +2158,29 @@ components:
       properties:
         created_datetime:
           type: string
-          description: Date/time created on Pismo platform. RFC 3339 format.
-          example: '2021-10-11T19:01:43.392Z'
-        psp_transaction_created_at:
-          type: string
           description: >-
-            PSP-generated transaction date/time. If not passed, Pismo generates
-            this field upon request. RFC 3339 format.
-          example: '2021-10-12T19:01:43.392Z'
-        received_datetime:
-          type: string
-          description: Date/time when Pismo received request.
-          example: '2021-10-12T19:01:43.392Z'
+            Datetime created on Pismo platform. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
+          example: '2021-10-11T19:01:43.392Z'
         updated_datetime:
           type: string
-          description: Last update date/time. RFC 3339 format.
+          format: datetime
+          description: Last update datetime. RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-12T19:01:43.392Z'
     pix.TransactionExternalAccount:
       type: object
       properties:
         bank_account:
           $ref: '#/components/schemas/pix.TransactionExternalBankAccount'
+        document:
+          $ref: '#/components/schemas/DocumentNumber'
+        name:
+          $ref: '#/components/schemas/Name'
+    pix.TransactionByIdentificationExternalAccount:
+      type: object
+      properties:
+        bank_account:
+          $ref: '#/components/schemas/pix.TransactionByIdentificationBankAccount'
         document:
           $ref: '#/components/schemas/DocumentNumber'
         name:
@@ -2190,6 +2199,19 @@ components:
           $ref: '#/components/schemas/AccountType'
         branch:
           $ref: '#/components/schemas/Branch'
+    pix.TransactionByIdentificationBankAccount:
+      type: object
+      description: Bank account details
+      required:
+        - account_number
+        - branch
+      properties:
+        account_number:
+          $ref: '#/components/schemas/AccountNumber'
+        branch:
+          $ref: '#/components/schemas/Branch'
+        ispb:
+          $ref: '#/components/schemas/ISPB'
     pix.TransactionSearchRequest:
       type: object
       required:
@@ -2271,6 +2293,116 @@ components:
           $ref: '#/components/schemas/pix.TransactionDates'
         taxes:
           $ref: '#/components/schemas/Taxes'
+    pix.TransactionByIdentificationItem:
+      type: object
+      properties:
+        end_to_end_id:
+          $ref: '#/components/schemas/EndToEndID'
+        org_id:
+          type: string
+          description: Organization/tenant ID
+          example: TN-1234...
+        account_id:
+          $ref: '#/components/schemas/AccountID'
+        ispb:
+          $ref: '#/components/schemas/ISPB'
+        type:
+          type: string
+          description: Type of Pix transaction
+          enum:
+            - PIX-IN
+            - PIX-OUT
+          example: PIX-IN
+        transaction_type:
+          $ref: '#/components/schemas/TransactionType'
+        initiation_type:
+          $ref: '#/components/schemas/InitiationType'
+        status:
+          $ref: '#/components/schemas/TransactionStatus'
+        correlation_id:
+          $ref: '#/components/schemas/CorrelationID'
+        authorization_id:
+          $ref: '#/components/schemas/AuthorizationID'
+        client_request_id:
+          $ref: '#/components/schemas/ClientRequestID'
+        payee:
+          description: Counterparty information returned for PIX-OUT transactions
+          $ref: '#/components/schemas/pix.TransactionByIdentificationExternalAccount'
+        payer:
+          description: Counterparty information returned for PIX-IN transactions
+          $ref: '#/components/schemas/pix.TransactionByIdentificationExternalAccount'
+        initiator_document_number:
+          type: string
+          description: >-
+            Payment initiator document number when `initiation_type` is
+            `PAYMENT_INITIATOR`
+          maxLength: 14
+          example: '12345678900'
+        contested_med_root_transaction_id:
+          description: >-
+            Root transaction ID associated with a contested MED transaction. Can
+            be returned for PIX-IN and PIX-OUT transactions.
+          allOf:
+            - $ref: '#/components/schemas/ContestedMedRootTransactionID'
+        initial_amount:
+          type: number
+          description: Initial transaction amount
+        amount:
+          $ref: '#/components/schemas/Amount'
+        internal:
+          $ref: '#/components/schemas/Internal'
+        additional_description:
+          type: string
+          description: Additional description
+          example: 'Charge #1'
+        qr_code_additional_information:
+          $ref: '#/components/schemas/QRcodeAddInfo'
+        transaction_identification:
+          $ref: '#/components/schemas/TransactionID'
+        reason:
+          type: string
+          description: Provider's error description when a Pix-in transaction is canceled
+        external_id:
+          type: string
+          description: Provider external ID
+          example: '1236723'
+        external_movement_id:
+          type: string
+          description: >-
+            Identifier assigned by the payment provider to the funds movement
+            associated with the Pix transaction
+          example: '12345678'
+        migration_id:
+          type: string
+          description: Transaction migration ID (if migrated)
+          example: c80118a7-7cef-4378-a3be-e0e28efbf150
+        charges:
+          $ref: '#/components/schemas/pix.TransactionCharge'
+        dates:
+          $ref: '#/components/schemas/pix.TransactionDates'
+        taxes:
+          $ref: '#/components/schemas/Taxes'
+    pix.TransactionsByIdentificationResponse:
+      type: object
+      required:
+        - per_page
+        - items
+      properties:
+        per_page:
+          $ref: '#/components/schemas/PerPage'
+        last_evaluated_creation_datetime:
+          type: string
+          format: date-time
+          description: >
+            Creation date and time of the last item returned. Pass this value in
+            the `lastEvaluatedCreationDatetime` query parameter to get the next
+            page. This field is omitted on the last page. The value uses RFC
+            3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
+        items:
+          type: array
+          description: Pix transactions found, from the most recent to the oldest.
+          items:
+            $ref: '#/components/schemas/pix.TransactionByIdentificationItem'
     pix.ValidateTransmitterWithdrawalResponse:
       type: object
       properties:
@@ -2396,7 +2528,7 @@ components:
       example: ATIVA
     ReadAt:
       type: string
-      description: Datetime QR Code was read, RFC 3339 format
+      description: Datetime QR Code was read, RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
       example: '2024-11-14T17:54:40Z'
     Records:
       type: object
@@ -2500,18 +2632,20 @@ components:
           $ref: '#/components/schemas/AccountNumber'
     scheduler.CreatedAt:
       type: string
-      description: Scheduled item creation time, RFC 3339 format
+      description: Scheduled item creation time, RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
       example: '2024-11-14T17:54:40Z'
     scheduler.ExecutedAt:
       type: string
-      description: Scheduled item execution time, RFC 3339 format
+      description: Scheduled item execution time, RFC 3339 format, YYYY-MM-DDTHH:mm:ss.ssZ.
       example: '2024-11-14T17:54:40Z'
     scheduler.Execution:
       type: object
       properties:
         check_date_time:
           type: string
-          description: Datetime check_interval processed. RFC 3339 format.
+          description: >-
+            Datetime check_interval processed. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         end_to_end_id:
           type: string
@@ -2527,13 +2661,15 @@ components:
           format: date-time
           description: >-
             Date and time when the scheduled transfer was executed, in RFC 3339
-            format.
+            format, YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-15T00:00:00.000Z'
         execution_id:
           $ref: '#/components/schemas/ExecutionID'
         retry_date_time:
           type: string
-          description: Datetime to retry transfer after error. RFC 3339 format.
+          description: >-
+            Datetime to retry transfer after error. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         status:
           $ref: '#/components/schemas/SchedulerStatus'
@@ -2548,13 +2684,17 @@ components:
           $ref: '#/components/schemas/ExecutionID'
         execution_datetime:
           type: string
-          description: When the scheduler task was scheduled to run. RFC 3339 format.
+          description: >-
+            When the scheduler task was scheduled to run. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         status:
           $ref: '#/components/schemas/ExecutionStatus'
         check_datetime:
           type: string
-          description: Datetime check_interval processed. RFC 3339 format.
+          description: >-
+            Datetime check_interval processed. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         created_at:
           $ref: '#/components/schemas/scheduler.CreatedAt'
@@ -2852,6 +2992,67 @@ components:
             codes](doc:processing-codes-and-transaction-types) guide.
           maxLength: 6
           example: '500001'
+        processing_codes:
+          type: object
+          description: >
+            Custom processing codes according to how the transfer is settled.
+            This object is optional.
+
+
+            * `internal` is applied when the transfer is settled within Pismo
+            without going through SPI. This happens when the payee account
+            belongs to the same PSP and the program is not configured to always
+            send transfers to the provider.
+
+            * `external` is applied when the transfer is sent through SPI.
+
+
+            Only the codes of the flow that applies to the transfer are used.
+            The codes of the other flow are ignored, although their format is
+            still validated.
+
+
+            When a debit code is not passed for the applicable flow,
+            `processing_code` is used. If `processing code` is also not passed,
+            Pismo assigns a value managed internally. When `internal.credit` is
+            not passed, Pismo assigns the credit value managed internally.
+
+
+            Debit codes must be authorization codes that debit the account, and
+            credit codes must be authorization codes that credit the account. If
+            you provide a custom value, you take full responsibility for its
+            correctness&mdash;an invalid or mismatched code may cause processing
+            or reconciliation failures.
+
+
+            For more information, refer to the [Processing
+            code](doc:processing-codes-and-transaction-types) guide.
+          properties:
+            internal:
+              type: object
+              description: >-
+                Processing codes used when the transfer is settled within Pismo
+                without going through SPI.
+              properties:
+                debit:
+                  type: string
+                  description: Processing code used to debit the payer account
+                  maxLength: 6
+                  example: '218819'
+                credit:
+                  type: string
+                  description: Processing code used to credit the payee account
+                  maxLength: 6
+                  example: '218822'
+            external:
+              type: object
+              description: Processing codes used when the transfer is sent through SPI
+              properties:
+                debit:
+                  type: string
+                  description: Processing code used to debit the payer account
+                  maxLength: 6
+                  example: '218819'
     scheduler.SchedulerRegisterResponse:
       type: object
       properties:
@@ -2918,11 +3119,15 @@ components:
           $ref: '#/components/schemas/SchedulerID'
         scheduler_creation_datetime:
           type: string
-          description: Datetime when scheduled transfer created. RFC 3339 format.
+          description: >-
+            Datetime when scheduled transfer created. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         scheduler_lastupdate_datetime:
           type: string
-          description: Datetime when scheduled transfer last updated. RFC 3339 format.
+          description: >-
+            Datetime when scheduled transfer last updated. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2021-10-11T00:00:00.000Z'
         scheduler_details:
           $ref: '#/components/schemas/scheduler.SchedulerDetails'
@@ -2976,7 +3181,9 @@ components:
           $ref: '#/components/schemas/ExecutionID'
         date:
           type: string
-          description: Scheduled date for the upcoming execution. RFC 3339 format.
+          description: >-
+            Scheduled date for the upcoming execution. RFC 3339 format,
+            YYYY-MM-DDTHH:mm:ss.ssZ.
           example: '2025-01-15T00:00:00.000Z'
     SchedulerCycle:
       type: object
@@ -3157,7 +3364,9 @@ components:
         - FAILED
     UpdatedAt:
       type: string
-      description: Scheduled item last updated time, RFC 3339 format
+      description: >-
+        Scheduled item last updated time, RFC 3339 format,
+        YYYY-MM-DDTHH:mm:ss.ssZ.
       example: '2024-11-14T17:54:40Z'
     Urgency:
       type: string
@@ -5849,22 +6058,29 @@ paths:
           $ref: '#/components/responses/404NotFound'
         '500':
           $ref: '#/components/responses/500InternalServer'
-  /pix/v1/pix/transaction-identification/{transaction_identification}:
+  /pix/v1/pix/transaction-identification/{transaction_identification}/transactions:
     get:
       summary: Get Pix transactions by transaction ID
       description: >
 
-        Get an account's Pix transactions that match a QR Code transaction ID.
-        Transactions are returned in most recent to oldest order.
+        Get an account's Pix transactions that match a QR Code transaction ID
+        (`txid`). Transactions are returned in most recent to oldest order.
 
 
         Pix-in and Pix-out transactions are returned regardless of status or
-        initiation type. Reversals are not returned. 
+        initiation type. Reversals are not returned.
 
 
-        **Note:** This endpoint takes an account token&mdash;an access token
+        Results are paginated. Use the `perPage` query parameter to specify the
+        maximum number of transactions per page. When additional results are
+        available, the response includes `last_evaluated_creation_datetime`.
+        Pass this value in the `lastEvaluatedCreationDatetime` query parameter
+        to get the next page.
+
+
+        **Note:** This endpoint takes an account token, which is an access token
         encoded with a Pismo account ID.
-      operationId: post-get-transaction-transactionid
+      operationId: get-transactions-transaction-identification
       tags:
         - Pix
       parameters:
@@ -5872,6 +6088,18 @@ paths:
         - $ref: '#/components/parameters/CIDheader'
         - $ref: '#/components/parameters/TransactionIdPath'
         - $ref: '#/components/parameters/TransactionTypeQuery2'
+        - name: perPage
+          in: query
+          description: Maximum number of transactions to return per page. Default is `20`.
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - $ref: '#/components/parameters/lastEvaluatedCreationDatetimeQuery'
       responses:
         '200':
           description: Response Body
@@ -5883,9 +6111,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/pix.TransactionWithDetailResponse'
+                $ref: '#/components/schemas/pix.TransactionsByIdentificationResponse'
         '400':
           description: Bad request
           headers:
@@ -5909,10 +6135,36 @@ paths:
                       payload:
                         - field: type
                           message: Field 'type' is invalid
+                EPIX0103:
+                  summary: Invalid `lastEvaluatedCreationDatetime` query parameter
+                  value:
+                    code: EPIX0103
+                    message: >-
+                      Invalid value for datetime query parameter. RFC3339 format
+                      must be used
+                EPIX0203Invalid:
+                  summary: Invalid `perPage` query parameter
+                  value:
+                    code: EPIX0203
+                    message: Invalid value for query param 'perPage'
+                EPIX0203Min:
+                  summary: perPage below minimum value
+                  value:
+                    code: EPIX0203
+                    message: Query param 'perPage' min value is 1
+                EPIX0203Max:
+                  summary: perPage above maximum value
+                  value:
+                    code: EPIX0203
+                    message: Query param 'perPage' max value 100
         '403':
           $ref: '#/components/responses/403Forbidden'
         '404':
-          description: Not found
+          description: >-
+            No Pix transactions were found for the specified transaction ID and
+            authenticated account. This includes transactions belonging to
+            another account. The endpoint returns a 404 response instead of an
+            empty list.
           headers:
             x-cid:
               description: Request tracking ID
@@ -5927,12 +6179,12 @@ paths:
                   summary: Pix transaction not found
                   value:
                     code: EPIX0086
-                    message: Pix transaction not found
+                    message: Pix Transaction not found
                 EPIX0087:
                   summary: Pix transaction detail not found.
                   value:
                     code: EPIX0087
-                    message: Pix transaction detail not found.
+                    message: Pix TransactionDetail is not found
         '500':
           description: Internal Server Error
           headers:
@@ -5949,9 +6201,9 @@ paths:
                   summary: Internal server error
                   value:
                     code: EPIX0004
-                    message: Internal server error
+                    message: Internal error
                 EPIX0014:
                   summary: Database internal error
                   value:
-                    code: EPIX0004
-                    message: Database internal error
+                    code: EPIX0014
+                    message: Database internal Error
