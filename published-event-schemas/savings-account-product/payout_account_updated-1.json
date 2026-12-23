@@ -1,0 +1,262 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Payout account updated",
+  "description": "Generated when a successful [Update payout account for savings account](https://developers.pismo.io/pismo-docs/reference/interest-bearing-v1-savings-account-update-payout-account) request updates the payout account associated with a savings account attachment. The payout account determines where interest payments are sent.\n\nThe event represents a single committed change and includes the following fields:\n\n- `previous_payout_account`: The payout account before the change.\n- `current_payout_account`: The payout account after the change.\n\nA request with a payout account that matches the stored payout account is also saved and generates the event, with `previous_payout_account` equal to `current_payout_account`.\n\nThe event reflects the payout account information at the time of the change, which might differ from its current state. Events may be delivered multiple times, arrive late, or be received out of order. To obtain the latest payout account information, get the current state through the API.\n\nNo event is generated in the following cases:\n\n- The request fails.\n- The request returns `409` because another operation modified the attachment concurrently.",
+  "required": [
+    "account_id",
+    "program_id",
+    "product_id",
+    "previous_payout_account",
+    "current_payout_account",
+    "updated_at"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "integer",
+      "title": "Account ID",
+      "description": "Pismo account ID",
+      "examples": [
+        123456
+      ]
+    },
+    "program_id": {
+      "type": "integer",
+      "title": "Program ID",
+      "description": "Program ID associated with the account",
+      "examples": [
+        789
+      ]
+    },
+    "product_id": {
+      "type": "string",
+      "title": "Product ID",
+      "description": "Savings account product ID attached to the account, in UUID v4 format.",
+      "examples": [
+        "2c336e9d-d04f-4fd0-8f6e-25808f48d70c"
+      ]
+    },
+    "previous_payout_account": {
+      "$ref": "#/definitions/previous_payout_account"
+    },
+    "current_payout_account": {
+      "$ref": "#/definitions/current_payout_account"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At",
+      "description": "Timestamp of the payout account update. It is the same value returned as `updated_at` in the response of the request. The value must be RFC3339-compliant.",
+      "examples": [
+        "2026-12-22T10:00:00Z"
+      ]
+    },
+    "external_account_id": {
+      "title": "External account ID",
+      "description": "A client-generated ID associated with the account within your organization. Included only when the account has one.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "examples": [
+        "5acb5**************************a945b"
+      ]
+    }
+  },
+  "definitions": {
+    "previous_payout_account": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "title": "Previous payout account",
+      "description": "Payout account stored on the attachment before the change. Always present. `null` means the attachment had no payout account, so this change sets the first payout account of the attachment. When `type` is `INTERNAL`, `internal_account_id` is included and `external_account` is not. When `type` is `EXTERNAL`, `external_account` is included unless it is empty, and `internal_account_id` is not.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "description": "Client-defined label of the payout account. Omitted when not set.",
+          "examples": [
+            "Mai******ount"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "INTERNAL",
+            "EXTERNAL"
+          ],
+          "title": "Type",
+          "description": "The type of payout account:\n\n- `INTERNAL`: A Pismo account identified by `internal_account_id`.\n- `EXTERNAL`: An account outside the Pismo platform, described by `external_account`.",
+          "examples": [
+            "INTERNAL"
+          ]
+        },
+        "internal_account_id": {
+          "type": "integer",
+          "title": "Internal account ID",
+          "description": "Pismo account ID that receives the payouts. Included only when `type` is `INTERNAL`.",
+          "examples": [
+            987654
+          ]
+        },
+        "external_account": {
+          "type": "object",
+          "title": "External account",
+          "description": "Client-defined key-value pairs that identify the external account that receives the payouts, such as bank, branch and account number. All values are strings. Included only when `type` is `EXTERNAL` and the object is not empty.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "examples": [
+            {
+              "bank": "0**",
+              "branch": "0***",
+              "account": "1*****6"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "INTERNAL"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "internal_account_id"
+            ],
+            "properties": {
+              "external_account": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "EXTERNAL"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "internal_account_id": {
+                "not": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "current_payout_account": {
+      "type": "object",
+      "title": "Current payout account",
+      "description": "Payout account stored on the attachment after the change. Always present. When `type` is `INTERNAL`, `internal_account_id` is included and `external_account` is not. When `type` is `EXTERNAL`, `external_account` is included unless it is empty, and `internal_account_id` is not.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "title": "Label",
+          "description": "Client-defined label of the payout account. Omitted when not set.",
+          "examples": [
+            "Mai******ount"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "INTERNAL",
+            "EXTERNAL"
+          ],
+          "title": "Type",
+          "description": "The type of payout account:\n\n- `INTERNAL`: A Pismo account identified by `internal_account_id`.\n- `EXTERNAL`: An account outside the Pismo platform, described by `external_account`.",
+          "examples": [
+            "EXTERNAL"
+          ]
+        },
+        "internal_account_id": {
+          "type": "integer",
+          "title": "Internal account ID",
+          "description": "Pismo account ID that receives the payouts. Included only when `type` is `INTERNAL`.",
+          "examples": [
+            987654
+          ]
+        },
+        "external_account": {
+          "type": "object",
+          "title": "External account",
+          "description": "Client-defined key-value pairs that identify the external account that receives the payouts, such as bank, branch and account number. All values are strings. Included only when `type` is `EXTERNAL` and the object is not empty.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "examples": [
+            {
+              "bank": "0**",
+              "branch": "0***",
+              "account": "1*****6"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "INTERNAL"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "internal_account_id"
+            ],
+            "properties": {
+              "external_account": {
+                "not": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "EXTERNAL"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "internal_account_id": {
+                "not": {}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
