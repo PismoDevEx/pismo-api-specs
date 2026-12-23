@@ -674,6 +674,13 @@ components:
         penalty_interest_days:
           type: integer
           minimum: 0
+          description: >-
+            Number of interest days used to calculate the grace period penalty,
+            overriding the product's `penalty_interest_days`. This override also
+            applies when the product defines only a grace period duration
+            (`grace_period_duration_days`), introducing a penalty for that
+            period. A value of `0` disables the grace period penalty without
+            removing the grace period.
         valid_until:
           type: string
           format: date-time
@@ -1279,14 +1286,16 @@ components:
         grace_period_duration_days:
           type: integer
           description: >-
-            The number of days in the grace period. Applies only when no
-            grace‑period penalty is defined. The grace‑period window opens at
-            the start of the next cycle, spanning `cycle_start_date`,
-            `cycle_start_date` + `grace_period_duration_days`, and the renewed
-            cycle’s maturity extends by these days (`cycle_start_date` +
-            `grace_period_duration_days` + term - 1, inclusive). The first cycle
-            does not include a grace period. During grace period, interest
-            accrues daily only when `accrue_during_grace_period` is `true`.
+            Number of days in the grace period, applicable only when no grace
+            period penalty is configured. The grace period begins on the
+            `cycle_start_date` of each renewed cycle and lasts through
+            `cycle_start_date` + `grace_period_duration_days` - `1`, inclusive.
+            Penalties resume on `cycle_start_date` +
+            `grace_period_duration_days`. The grace period also extends the
+            renewed cycle's maturity date, calculated as `cycle_start_date` +
+            `grace_period_duration_days` + `term` - `1`, inclusive. The initial
+            cycle has no grace period. During the grace period, interest accrues
+            daily only when `accrue_during_grace_period` is `true`.
           example: 30
         accrue_during_grace_period:
           type: boolean
@@ -2609,7 +2618,9 @@ components:
     WithdrawalFee:
       description: >-
         This penalty corresponds to fee ID `withdrawalFeePenaltyID` and
-        transaction flow `withdrawalFeePenalty`
+        transaction flow `withdrawalFeePenalty`. It is also charged during a
+        grace window, where the early withdrawal, tiered interest forfeiture and
+        subsequent withdrawal penalties do not apply.
       type: object
       required:
         - type
@@ -2723,8 +2734,9 @@ components:
           description: >-
             Grace‑period duration in days for the current cycle. For non‑first
             cycles, the grace window opens at the start of the cycle, spanning
-            `cycle_start_date`, `cycle_start_date` + `current_grace_period`. The
-            first cycle does not include a grace window.
+            `cycle_start_date` through `cycle_start_date` +
+            `current_grace_period` - `1` (inclusive). The first cycle does not
+            include a grace window.
           example: 10
         current_rollover_date:
           type: string
@@ -2932,10 +2944,11 @@ components:
           type: string
           format: date-time
           description: >-
-            Timestamp marking the end of the grace period. Calculated as
-            `grace_start_date` + `grace_period` days. Omitted when the cycle
-            does not have a grace period. Format = `yyyy-mm-ddThh:mm:ss.sssZ`.
-          example: '2026-01-31T00:00:00Z'
+            Timestamp marking the last day of the grace period, inclusive.
+            Calculated as `grace_start_date` + `grace_period` - `1` days.
+            Omitted when the cycle does not have a grace period. Format =
+            `yyyy-mm-ddThh:mm:ss.sssZ`.
+          example: '2026-01-30T00:00:00Z'
         cycle_start_date:
           type: string
           format: date-time
@@ -4773,7 +4786,10 @@ paths:
 
         **Notes**:
           - `withdrawal_date` must be the current date (UTC); past and future dates are rejected.
-          - A withdrawal date inside the cool‑off period, or an inactive penalty record, returns `penalty_amount: 0` and `net_amount` = `gross_amount`, with `penalty_rule_applied`, `penalty_breakdown` and `currency` omitted.
+          - If the withdrawal date falls within the cool-off period or the penalty record is inactive, the response returns `penalty_amount`: `0` and sets `net_amount` equal to `gross_amount`. The `penalty_rule_applied`, `penalty_breakdown`, and `currency` fields are omitted. The cool-off period applies only to the deposit's initial cycle, not to subsequent renewal cycles.
+          - Grace window: The period immediately following the maturity date, from `maturity_date` + `1` through `maturity_date` + grace days, inclusive. For a renewed cycle, the grace window begins on the cycle's start date and ends on that date + grace days - `1`, inclusive. Withdrawals during this period are subject only to the grace period penalty and withdrawal fee. Early withdrawal penalties, tiered interest forfeiture, and subsequent withdrawal penalties do not apply.
+          - The grace period penalty applies only when `penalty_interest_days` is configured at the product level or through an account-level penalty override, and `withdrawal_amount` exceeds the grace threshold, defined as the previous cycle's matured amount. No grace period penalty applies when only the grace period duration is configured.
+          - For renewed cycles, the deposit holding period begins on the day after the grace window ends. The early withdrawal window and tiered penalty periods are recalculated from that date.
           - The account balance comes from [Get transaction banking account balance](ref:get-account-balances): `book_balance` for `DEPOSIT_BASIS` products, or the `balance_type` balance for `BALANCE_BASIS` products. When `withdrawal_amount` is omitted, the account balance is used as the withdrawal amount. `withdrawal_amount` cannot exceed the account balance.
           - `gross_amount` reflects the account's resolved balance until a capitalization total record becomes available.
       operationId: interest-bearing-v1-simulate-penalty
@@ -5288,12 +5304,39 @@ paths:
       summary: Update payout account for deposit account
       description: >
         Update the payout account configuration for an attached deposit account.
-
         The payout account specifies where interest payments and maturity
         proceeds are sent.
 
 
-        This endpoint does not generate any events.
+        This endpoint generates two events after the payout account is saved:
+
+
+        - [Payout account
+        updated](https://developers.pismo.io/events/docs/deposit-product-payout-account-updated-1)—Contains
+        the previous and new payout account details
+
+        - [Account attachment
+        updated](https://developers.pismo.io/events/docs/deposit-product-account-attachment-updated-1)—Does
+        not include payout account information
+
+
+        The events are published independently. A failure to publish either
+        event does not affect the API response.
+
+
+        A payout account that matches the stored one is saved like any other
+        update. The endpoint returns the new `updated_at`, and both events are
+        generated with the previous payout account equal to the current one.
+
+
+        No events are generated in the following cases:
+
+
+        - Request failure—The request fails without updating the payout account.
+
+        - Concurrent modification—Another operation modifies the attachment
+        while the request is being processed. The endpoint returns `409` with
+        error code `EIBACC0314`.
       operationId: interest-bearing-v1-deposit-update-payout-account
       parameters:
         - $ref: '#/components/parameters/accountIdentifier'
@@ -5317,7 +5360,27 @@ paths:
         '404':
           $ref: '#/components/responses/404NotFound'
         '409':
-          $ref: '#/components/responses/409Conflict'
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                attachmentNotActive:
+                  summary: Attachment is not active
+                  value:
+                    code: EIBACC0301
+                    message: >-
+                      Attachment is not active. Only active attachments can be
+                      updated
+                optimisticLock:
+                  summary: Product attachment was modified concurrently
+                  value:
+                    code: EIBACC0314
+                    message: >-
+                      Product attachment was modified concurrently; retry with
+                      the latest state
         '422':
           description: Unprocessable Entity
           content:
@@ -5480,9 +5543,40 @@ paths:
       tags:
         - Account attachment
       summary: Update payout account for savings account
-      description: |
+      description: >
         Update the payout account configuration for an attached savings account.
         The payout account specifies where interest payments are sent.
+
+
+        This endpoint generates two events after the payout account is saved:
+
+
+        - [Payout account
+        updated](https://developers.pismo.io/events/docs/savings-account-product-payout-account-updated-1)—Contains
+        the previous and current payout accounts
+
+        - [Account attachment
+        updated](https://developers.pismo.io/events/docs/savings-account-product-account-attachment-updated-1)—Does
+        not include payout account information
+
+
+        The events are published independently, and a failure to publish either
+        event does not affect the API response.
+
+
+        A payout account that matches the stored one is saved like any other
+        update. The endpoint returns the new `updated_at`, and both events are
+        generated with the previous payout account equal to the current one.
+
+
+        No events are generated in the following cases:
+
+
+        - Request failure—The request fails without updating the payout account.
+
+        - Concurrent modification—Another operation modifies the attachment
+        while the request is being processed. The endpoint returns `409` with
+        error code `EIBACC0314`.
       operationId: interest-bearing-v1-savings-account-update-payout-account
       parameters:
         - $ref: '#/components/parameters/accountIdentifier'
@@ -5506,7 +5600,27 @@ paths:
         '404':
           $ref: '#/components/responses/404NotFound'
         '409':
-          $ref: '#/components/responses/409Conflict'
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                attachmentNotActive:
+                  summary: Attachment is not active
+                  value:
+                    code: EIBACC0301
+                    message: >-
+                      Attachment is not active. Only active attachments can be
+                      updated
+                optimisticLock:
+                  summary: Product attachment was modified concurrently
+                  value:
+                    code: EIBACC0314
+                    message: >-
+                      Product attachment was modified concurrently; retry with
+                      the latest state
         '422':
           description: Unprocessable Entity
           content:
@@ -6345,7 +6459,7 @@ paths:
                         interest_plan_id: ee2b8b77-f6a0-4ba4-890a-0dc23f13fcb4
                         grace_period: 5
                         grace_start_date: '2026-01-26T00:00:00Z'
-                        grace_end_date: '2026-01-31T00:00:00Z'
+                        grace_end_date: '2026-01-30T00:00:00Z'
                         cycle_start_date: '2026-01-26T00:00:00Z'
                         start_date: '2025-01-26T00:00:00Z'
                         calendar_maturity_date: '2027-01-30T00:00:00Z'
