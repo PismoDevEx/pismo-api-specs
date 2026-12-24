@@ -27,13 +27,11 @@ components:
         a card linked to RuPay on UPI
 
 
-        This number combines 10 BIN digits and the credit account number. If BIN
-        is 6 digits, the remaining 4 digits  are set to zero (`0`). If BIN is 8
-        digits, then the remaining 2 digits are set to zero. This is a
-        [NPCI](https://www.npci.org.in/what-we-do/rupay/product-overview)
-        standard. For example, if the account reference number =
-        `1234560000987654321`, the first six digits are the BIN, appended with 4
-        zeros and then the credit account number (`987654321``).
+        This number combines 10 BIN digits and the card ID. If BIN is 6 digits,
+        the remaining 4 digits are set to zero (`0`). If BIN is 8 digits, then
+        the remaining 2 digits are set to zero. For example, if the account
+        reference number = 1234560000987654321, the first six digits are the
+        BIN, appended with 4 zeros and then the card ID (`987654321`).
 
 
         You can call [List cards](ref:post-list-cards) to get a card's account
@@ -74,13 +72,11 @@ components:
         a card linked to RuPay on UPI.
 
 
-        This number combines 10 BIN digits and the credit account number. If BIN
-        is 6 digits, the remaining 4 digits  are set to zero (`0`). If BIN is 8
-        digits, then the remaining 2 digits are set to zero. This is a
-        [NPCI](https://www.npci.org.in/what-we-do/rupay/product-overview)
-        standard. For example, if the account reference number =
-        `1234560000987654321`, the first six digits are the BIN, appended with 4
-        zeros and then the credit account number (`987654321``).
+        This number combines 10 BIN digits and the card ID. If BIN is 6 digits,
+        the remaining 4 digits are set to zero (`0`). If BIN is 8 digits, then
+        the remaining 2 digits are set to zero. For example, if the account
+        reference number = 1234560000987654321, the first six digits are the
+        BIN, appended with 4 zeros and then the card ID (`987654321`).
 
 
         You can call [List cards](ref:post-list-cards) to get a card's account
@@ -502,6 +498,8 @@ components:
           type: string
           description: Payee account number if available
           example: '98765004371'
+        payer:
+          $ref: '#/components/schemas/payer'
     cards.TransferResponse:
       type: object
       required:
@@ -764,6 +762,13 @@ components:
             Service ID - payment network (like NPCI) assigned unique code to a
             merchant or service provider.
           example: '18994373'
+    payer:
+      type: object
+      properties:
+        address:
+          type: string
+          description: Payer UPI address
+          example: test@upi
     originalExternalTransactionId:
       type: string
       description: Request identification code
@@ -1113,6 +1118,18 @@ paths:
                   value:
                     code: EUPI0042
                     message: An unexpected error has occurred
+        '423':
+          description: Locked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/domain.Error'
+              examples:
+                EUPI0046:
+                  summary: Card validation is temporarily locked, try again later.
+                  value:
+                    code: EUPI0046
+                    message: Card validation is temporarily locked, try again later.
         '500':
           description: Internal Server Error
           content:
@@ -1149,7 +1166,7 @@ paths:
         This operation is **idempotent**, meaning, it can be applied multiple
         times, yet the outcome remains the same. To guarantee this, the request
         has an `external_transaction_id` field, which must be unique by
-        transaction type in the context of the same account reference number. 
+        transaction type in the context of the same account reference number.
       operationId: post-funds-transfer
       tags:
         - UPI
@@ -1386,7 +1403,7 @@ paths:
         This operation is **idempotent**, meaning, it can be applied multiple
         times, yet the outcome remains the same. To guarantee this, the request
         has an `external_transaction_id` field, which must be unique by
-        transaction type in the context of the same account reference number. 
+        transaction type in the context of the same account reference number.
       operationId: emi-select
       tags:
         - UPI
