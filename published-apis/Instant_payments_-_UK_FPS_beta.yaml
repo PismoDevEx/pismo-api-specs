@@ -34,7 +34,7 @@ components:
         type: string
         maxLength: 31
     idempotencyKeyHeader:
-      name: Idempotency-key
+      name: Idempotency-Key
       in: header
       schema:
         type: string
@@ -52,6 +52,13 @@ components:
         type: string
       description: Organization ID
       required: true
+    accountIdHeader:
+      name: x-account-id
+      in: header
+      schema:
+        type: string
+      description: Pismo account ID that owns the transaction.
+      required: true
     reqTrackingIdHeader:
       name: x-cid
       in: header
@@ -66,6 +73,10 @@ components:
       type: number
       description: Transaction amount
       example: 853.09
+    transactionID:
+      type: string
+      description: ID of the provider-created transaction.
+      example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
     customer.DetailMessage:
       type: object
       properties:
@@ -146,6 +157,8 @@ components:
     fps_cancel.FpsCancelResponse:
       type: object
       properties:
+        id:
+          $ref: '#/components/schemas/transactionID'
         end_to_end_id:
           $ref: '#/components/schemas/endToEndID'
         status:
@@ -161,6 +174,8 @@ components:
     fps_get.FpsGetResponse:
       type: object
       properties:
+        id:
+          $ref: '#/components/schemas/transactionID'
         end_to_end_id:
           $ref: '#/components/schemas/endToEndID'
         status:
@@ -208,6 +223,8 @@ components:
       properties:
         end_to_end_id:
           $ref: '#/components/schemas/endToEndID'
+        id:
+          $ref: '#/components/schemas/transactionID'
         status:
           $ref: '#/components/schemas/status'
     fps_out.Currency:
@@ -253,10 +270,10 @@ components:
       example: personal
     cop.AccountNumber:
       type: string
-      description: BBAN account number (exactly 8 numeric characters)
+      description: BBAN account number (exactly 8 alphanumeric characters)
       minLength: 8
       maxLength: 8
-      pattern: ^[0-9]{8}$
+      pattern: ^[a-zA-Z0-9]{8}$
       example: '12345678'
     cop.AccountNumberCode:
       type: string
@@ -389,7 +406,7 @@ components:
       example: 4942f12c-5430-4d1b-8b56-c7f1c8a9118d
     cop.Name:
       type: string
-      maxLength: 135
+      maxLength: 138
       description: |
         Account name to verify
       example: Doe Reetos
@@ -444,12 +461,12 @@ components:
     fps_release.FpsReleaseResponse:
       type: object
       properties:
+        id:
+          $ref: '#/components/schemas/transactionID'
         end_to_end_id:
           $ref: '#/components/schemas/endToEndID'
         status:
           $ref: '#/components/schemas/fps_release.status'
-        amount:
-          $ref: '#/components/schemas/Amount'
     fps_release.status:
       type: string
       enum:
@@ -603,7 +620,10 @@ paths:
         - Faster payments
       parameters:
         - $ref: '#/components/parameters/authHeader'
+        - $ref: '#/components/parameters/tenantHeader'
+        - $ref: '#/components/parameters/accountIdHeader'
         - $ref: '#/components/parameters/idempotencyKeyHeader'
+        - $ref: '#/components/parameters/reqTrackingIdHeader'
       requestBody:
         description: Send payment request body
         content:
@@ -612,7 +632,7 @@ paths:
               $ref: '#/components/schemas/fps_out.FpsOutRequest'
         required: true
       responses:
-        '201':
+        '200':
           description: Response Body
           content:
             application/json:
@@ -694,6 +714,16 @@ paths:
                   value:
                     code: EFPS0002
                     message: 'Missing required header: ''x-tenant'''
+                EFPS0085:
+                  summary: Missing Account ID Header
+                  value:
+                    code: EFPS0085
+                    message: Missing required account-id
+                EFPS0086:
+                  summary: Missing Idempotency Key
+                  value:
+                    code: EFPS0086
+                    message: 'Missing required header: ''Idempotency-Key'''
                 EFPS0021:
                   summary: Account Blocked Or Cancelled
                   value:
@@ -1074,6 +1104,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/authHeader'
         - $ref: '#/components/parameters/tenantHeader'
+        - $ref: '#/components/parameters/accountIdHeader'
         - $ref: '#/components/parameters/reqTrackingIdHeader'
         - $ref: '#/components/parameters/endToEndIDPath'
       responses:
@@ -1341,6 +1372,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/authHeader'
         - $ref: '#/components/parameters/tenantHeader'
+        - $ref: '#/components/parameters/accountIdHeader'
         - $ref: '#/components/parameters/endToEndIDPath'
         - $ref: '#/components/parameters/reqTrackingIdHeader'
       responses:
@@ -1504,6 +1536,34 @@ paths:
                   value:
                     code: EFPS0095
                     message: Transaction status is not HOLD, cancel is not allowed
+                EFPS0102:
+                  summary: Previous Request Still In Progress
+                  value:
+                    code: EFPS0102
+                    message: >-
+                      A previous request for this transaction is still being
+                      processed, retry later
+                EFPS0104:
+                  summary: Conflict With A Previous Operation
+                  value:
+                    code: EFPS0104
+                    message: >-
+                      The request conflicts with a previous operation on this
+                      transaction
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/customer.Error'
+              examples:
+                EFPS0103:
+                  summary: Operation Rejected
+                  value:
+                    code: EFPS0103
+                    message: >-
+                      The operation was rejected and the transaction was not
+                      changed
         '429':
           description: Too Many Requests
           content:
@@ -1595,6 +1655,18 @@ paths:
                   value:
                     code: EFPS0014
                     message: PSPGateway API Bad Gateway
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/customer.Error'
+              examples:
+                EFPS0105:
+                  summary: Operation Could Not Be Completed
+                  value:
+                    code: EFPS0105
+                    message: The operation could not be completed, retry later
   /v1/payments/fps/release/{endToEndId}:
     post:
       summary: Release FPS inbound transaction [beta]
@@ -1612,6 +1684,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/authHeader'
         - $ref: '#/components/parameters/tenantHeader'
+        - $ref: '#/components/parameters/accountIdHeader'
         - $ref: '#/components/parameters/endToEndIDPath'
         - $ref: '#/components/parameters/reqTrackingIdHeader'
       responses:
@@ -1897,6 +1970,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/authHeader'
         - $ref: '#/components/parameters/tenantHeader'
+        - $ref: '#/components/parameters/accountIdHeader'
         - $ref: '#/components/parameters/idempotencyKeyHeader'
         - $ref: '#/components/parameters/reqTrackingIdHeader'
         - $ref: '#/components/parameters/endToEndIDPath'
@@ -1908,8 +1982,8 @@ paths:
               $ref: '#/components/schemas/fps_return.FpsReturnRequest'
         required: true
       responses:
-        '202':
-          description: Accepted
+        '200':
+          description: Response Body
           content:
             application/json:
               schema:
@@ -1984,6 +2058,20 @@ paths:
                   value:
                     code: EFPS0058
                     message: Record already exists
+                EFPS0102:
+                  summary: Previous Request Still In Progress
+                  value:
+                    code: EFPS0102
+                    message: >-
+                      A previous request for this transaction is still being
+                      processed, retry later
+                EFPS0104:
+                  summary: Conflict With A Previous Operation
+                  value:
+                    code: EFPS0104
+                    message: >-
+                      The request conflicts with a previous operation on this
+                      transaction
         '422':
           description: Unprocessable Entity
           content:
@@ -1996,6 +2084,13 @@ paths:
                   value:
                     code: EFPS0093
                     message: Payment is not eligible for return
+                EFPS0103:
+                  summary: Operation Rejected
+                  value:
+                    code: EFPS0103
+                    message: >-
+                      The operation was rejected and the transaction was not
+                      changed
         '429':
           description: Too Many Requests
           content:
@@ -2042,3 +2137,15 @@ paths:
                   value:
                     code: EFPS0014
                     message: PSPGateway API Bad Gateway
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/customer.Error'
+              examples:
+                EFPS0105:
+                  summary: Operation Could Not Be Completed
+                  value:
+                    code: EFPS0105
+                    message: The operation could not be completed, retry later
