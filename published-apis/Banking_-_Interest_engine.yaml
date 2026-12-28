@@ -372,13 +372,16 @@ components:
           example: IOF
         fixed_percentage:
           type: number
-          description: Fixed percentage applied by the tax rule.
+          format: double
+          minimum: 0
+          description: Fixed percentage applied by the tax rule. Must be positive or zero.
           example: 0.0038
         threshold_amount:
           type:
             - number
             - 'null'
           format: double
+          minimum: 0
           description: >-
             Optional monetary threshold amount associated with the tax rule. Use
             null when the rule does not depend on a threshold.
@@ -1383,6 +1386,20 @@ components:
               value:
                 message:
                   - tax_withholding must be null when taxes_exemption is true.
+            taxRuleFixedPercentageNegative:
+              summary: Negative tax_rules.fixed_percentage
+              value:
+                message:
+                  - >-
+                    tax_withholding.tax_rules.fixed_percentage must be positive
+                    or zero
+            taxRuleThresholdAmountNegative:
+              summary: Negative tax_rules.threshold_amount
+              value:
+                message:
+                  - >-
+                    tax_withholding.tax_rules.threshold_amount must be positive
+                    or zero
     400BadRequestForGetAccountInterest:
       description: Bad request
       content:
