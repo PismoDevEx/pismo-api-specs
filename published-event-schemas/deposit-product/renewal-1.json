@@ -55,6 +55,40 @@
         "2030-10-16T13:26:25Z"
       ]
     },
+    "renewed_term": {
+      "type": "object",
+      "title": "Renewed term",
+      "description": "Term applied to the renewed deposit cycle. If the account attachment has a renewal term override, that value takes precedence. Otherwise, the term from the previous cycle is retained.\n\nA renewal term specified using a calendar maturity date is represented in `DAYS`.\n\nThis field describes the renewed cycle's term. The `maturity_date` field retains the resolved maturity date and is not recalculated based on this value.",
+      "required": [
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "title": "Term unit",
+          "description": "The unit used for the term period",
+          "enum": [
+            "DAYS",
+            "WEEKS",
+            "MONTHS",
+            "YEARS"
+          ],
+          "examples": [
+            "YEARS"
+          ]
+        },
+        "value": {
+          "type": "integer",
+          "title": "Term value",
+          "description": "The number of units in the term period",
+          "minimum": 1,
+          "examples": [
+            1
+          ]
+        }
+      }
+    },
     "external_account_id": {
       "title": "External account ID",
       "description": "A custom account ID string that uniquely identifies the account within your organization",
