@@ -1291,11 +1291,13 @@ components:
             `cycle_start_date` of each renewed cycle and lasts through
             `cycle_start_date` + `grace_period_duration_days` - `1`, inclusive.
             Penalties resume on `cycle_start_date` +
-            `grace_period_duration_days`. The grace period also extends the
-            renewed cycle's maturity date, calculated as `cycle_start_date` +
-            `grace_period_duration_days` + `term` - `1`, inclusive. The initial
-            cycle has no grace period. During the grace period, interest accrues
-            daily only when `accrue_during_grace_period` is `true`.
+            `grace_period_duration_days`. The grace period is part of the
+            renewed cycle's term and does not extend its maturity date,
+            calculated as `cycle_start_date` + `term` - `1`, inclusive. Cycles
+            renewed before this rule keep the maturity date recorded at their
+            rollover. The initial cycle has no grace period. During the grace
+            period, interest accrues daily only when
+            `accrue_during_grace_period` is `true`.
           example: 30
         accrue_during_grace_period:
           type: boolean
@@ -1550,8 +1552,9 @@ components:
           description: >
             Number of days (for example, `10`) following maturity during which
             you can withdraw funds or update renewal instructions without
-            incurring penalties. Automatic rollover takes effect when this
-            period ends.
+            incurring penalties. The grace period begins on the
+            `cycle_start_date` of the renewed cycle and is part of its term, so
+            it does not extend the renewed cycle's maturity date.
           example: 10
         accrue_during_grace_period:
           type: boolean
@@ -2755,8 +2758,9 @@ components:
             Maturity date of the current cycle. Uses inclusive day count (day 1
             is `cycle_start_date`). For the first cycle, the maturity date is
             `cycle_start_date` + term - 1. For a renewed cycle, the maturity
-            date is `cycle_start_date` + `current_grace_period` + term - 1
-            because grace extends the cycle. Format =
+            date is also `cycle_start_date` + term - 1 because the grace window
+            is part of the term. Cycles renewed before this rule keep the
+            maturity date recorded at their rollover. Format =
             `yyyy-mm-ddThh:mm:ss.sssZ`.
           example: '2026-01-26T12:00:00Z'
         current_first_funded_date:
@@ -2970,10 +2974,11 @@ components:
             Cycle maturity date. Calculated using an inclusive day count, with
             `cycle_start_date` counted as day 1. For the initial cycle, the
             maturity date is `cycle_start_date` + `term` - 1 day. For renewed
-            cycles, the maturity date is `cycle_start_date` + `grace_period` +
-            `term` - 1 day, as the grace period extends the cycle duration.
-            Returns null when the maturity date was not recorded for the cycle.
-            Format = `yyyy-mm-ddThh:mm:ss.sssZ`.
+            cycles, the maturity date is also `cycle_start_date` + `term` - 1
+            day, as the grace period is part of the term. Cycles renewed before
+            this rule keep the maturity date recorded at their rollover. Returns
+            null when the maturity date was not recorded for the cycle. Format =
+            `yyyy-mm-ddThh:mm:ss.sssZ`.
           example: '2026-12-01T00:00:00Z'
         rollover_date:
           type:
@@ -4789,7 +4794,7 @@ paths:
           - If the withdrawal date falls within the cool-off period or the penalty record is inactive, the response returns `penalty_amount`: `0` and sets `net_amount` equal to `gross_amount`. The `penalty_rule_applied`, `penalty_breakdown`, and `currency` fields are omitted. The cool-off period applies only to the deposit's initial cycle, not to subsequent renewal cycles.
           - Grace window: The period immediately following the maturity date, from `maturity_date` + `1` through `maturity_date` + grace days, inclusive. For a renewed cycle, the grace window begins on the cycle's start date and ends on that date + grace days - `1`, inclusive. Withdrawals during this period are subject only to the grace period penalty and withdrawal fee. Early withdrawal penalties, tiered interest forfeiture, and subsequent withdrawal penalties do not apply.
           - The grace period penalty applies only when `penalty_interest_days` is configured at the product level or through an account-level penalty override, and `withdrawal_amount` exceeds the grace threshold, defined as the previous cycle's matured amount. No grace period penalty applies when only the grace period duration is configured.
-          - For renewed cycles, the deposit holding period begins on the day after the grace window ends. The early withdrawal window and tiered penalty periods are recalculated from that date.
+          - For renewed cycles, the deposit holding period begins on the day after the grace window ends. The early withdrawal window and tiered penalty periods are recalculated from that date. The grace window counts toward the renewed term, with the cycle's maturity date calculated as `cycle_start_date` + `term` - `1` (inclusive).
           - The account balance comes from [Get transaction banking account balance](ref:get-account-balances): `book_balance` for `DEPOSIT_BASIS` products, or the `balance_type` balance for `BALANCE_BASIS` products. When `withdrawal_amount` is omitted, the account balance is used as the withdrawal amount. `withdrawal_amount` cannot exceed the account balance.
           - `gross_amount` reflects the account's resolved balance until a capitalization total record becomes available.
       operationId: interest-bearing-v1-simulate-penalty
@@ -6462,8 +6467,8 @@ paths:
                         grace_end_date: '2026-01-30T00:00:00Z'
                         cycle_start_date: '2026-01-26T00:00:00Z'
                         start_date: '2025-01-26T00:00:00Z'
-                        calendar_maturity_date: '2027-01-30T00:00:00Z'
-                        rollover_date: '2027-01-31T00:00:00Z'
+                        calendar_maturity_date: '2027-01-25T00:00:00Z'
+                        rollover_date: '2027-01-26T00:00:00Z'
                         end_date: null
                         first_funded_date: '2026-01-26T00:00:00Z'
                       - status: INACTIVE
