@@ -8,6 +8,8 @@ info:
     url: https://developers.pismo.io/support/
   license:
     name: Copyright Pismo
+x-readme:
+  apply-tag-changes: true
 servers:
   - url: https://sandbox.pismolabs.io/holidays-core
     description: API sandbox server for testing
@@ -18,7 +20,7 @@ tags:
   - name: Holiday calendar data
   - name: Holidays (deprecated)
     description: View and manage business and non-business days configurations.
-  - name: Holidays v2 - Transaction banking (deprecated)
+  - name: Holidays - Transaction banking (deprecated)
     description: >-
       View and manage business and non-business days configurations (for
       Transaction banking only)
@@ -49,11 +51,11 @@ components:
         Get results on or after this date. 
 
 
-        This field indicates what part of the year to start searching for
-        holidays, not when the holiday was created at Pismo.
+        The platform returns holidays based on the date you are searching for,
+        not when the holiday was created on the Pismo platform.
 
 
-        Format = yyyy-mm-dd. Must be less than or equal to `endDate`.
+        Format = YYYY-MM-DD. Must be less than or equal to `endDate`.
       schema:
         type: string
       example: '2025-01-15'
@@ -87,7 +89,7 @@ components:
         holidays, not when the holiday was created at Pismo.
 
 
-        Format: yyyy-mm-dd. Must be greater than or equal to `beginDate`."
+        Format = YYYY-MM-DD. Must be greater than or equal to `beginDate`.
       schema:
         type: string
       example: '2025-12-25'
@@ -126,7 +128,7 @@ components:
     HolidayDateQuery:
       name: holidayDate
       in: query
-      description: Holiday date filter. Format = yyyy-mm-dd.
+      description: Holiday date filter. Format = YYYY-MM-DD.
       schema:
         type: string
       example: '2023-12-25'
@@ -200,7 +202,7 @@ components:
       schema:
         type: string
         maxLength: 80
-      example: New Year's Day
+      example: Christmas Day
     includeParentHolidaysQuery:
       name: include_parent_holidays
       in: query
@@ -251,13 +253,14 @@ components:
     PerPageQuery:
       name: perPage
       in: query
-      description: Items per page. Default =  `10`. Maximum = `100`.
+      description: >-
+        Items per page. Default = `10`. Values above `100` are not rejected: the
+        page size is capped at `100`.
       schema:
         type: integer
         format: int32
         minimum: 1
-        maximum: 100
-      example: 30
+        example: 30
     relationQuery:
       name: relation
       in: query
@@ -303,12 +306,12 @@ components:
     CreatedAt:
       type: string
       format: datetime
-      description: Date and time the holiday was created. Format = yyyy-mm-ddTHH:mm:ss.
+      description: Date and time the holiday was created. Format = YYYY-MM-DDThh:mm:ss.
       example: '2024-04-30T17:24:03'
     CurrentDate:
       type: string
       format: date
-      description: Current date. Format = yyyy-mm-dd.
+      description: Current date. Format = YYYY-MM-DD.
       example: '2023-12-25'
     CurrentPage:
       type: integer
@@ -317,7 +320,7 @@ components:
     DeletedAt:
       type: string
       format: datetime
-      description: Date and time the holiday was deleted. Format = yyyy-mm-ddTHH:mm:ss.
+      description: Date and time the holiday was deleted. Format = YYYY-MM-DDThh:mm:ss.
       example: '2024-04-30T17:24:03'
     ExternalId:
       type: string
@@ -393,13 +396,13 @@ components:
       example: Brazil holiday calendar
     HolidayDate:
       type: string
-      description: Holiday date. Format = yyyy-mm-dd.
+      description: Holiday date. Format = YYYY-MM-DD.
       example: '2023-12-25'
     HolidayDescription:
       type: string
       description: Holiday description
       maxLength: 500
-      example: Day to party like it's 1999
+      example: National holiday
     HolidayID:
       type: integer
       description: Holiday ID
@@ -407,7 +410,7 @@ components:
     HolidayName:
       type: string
       description: Holiday name
-      example: New Year's Day
+      example: Christmas Day
       maxLength: 80
       minLength: 1
     HolidayType:
@@ -419,7 +422,7 @@ components:
     HolidayWorkingDays:
       type: array
       description: >
-        Working days array
+        Working days array with number values representing days of the week
 
 
         `0` = Sunday, `1` = Monday, ..., `6` = Saturday. Default = `[1, 2, 3, 4,
@@ -494,7 +497,7 @@ components:
     NextBusinessDate:
       type: string
       format: date
-      description: Next work day following the holiday. Format = yyyy-mm-dd.
+      description: Next work day following the holiday. Format = YYYY-MM-DD.
       example: '2023-12-26'
     Pages:
       type: integer
@@ -524,19 +527,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/presenter.HolidayV2Response'
-        pages:
-          $ref: '#/components/schemas/Pages'
-        per_page:
-          $ref: '#/components/schemas/PerPage'
-        total_items:
-          $ref: '#/components/schemas/TotalItems'
-    pagination.PaginationResponse:
-      type: object
-      properties:
-        current_page:
-          $ref: '#/components/schemas/CurrentPage'
-        items:
-          description: The paginated items
         pages:
           $ref: '#/components/schemas/Pages'
         per_page:
@@ -686,22 +676,6 @@ components:
           $ref: '#/components/schemas/Metadata'
         name:
           $ref: '#/components/schemas/HolidayName'
-        working_date:
-          $ref: '#/components/schemas/WorkingDate'
-    presenter.CreateNewHolidayRequest:
-      type: object
-      required:
-        - name
-        - holiday_date
-      properties:
-        name:
-          $ref: '#/components/schemas/HolidayName'
-        holiday_date:
-          $ref: '#/components/schemas/HolidayDate'
-        description:
-          $ref: '#/components/schemas/HolidayDescription'
-        metadata:
-          $ref: '#/components/schemas/Metadata'
         working_date:
           $ref: '#/components/schemas/WorkingDate'
     presenter.CreateNewHolidayRequest2:
@@ -993,7 +967,7 @@ components:
         date:
           type: string
           format: date
-          description: Non-business day date. Format = yyyy-mm-dd.
+          description: Non-business day date. Format = YYYY-MM-DD.
           example: '2023-01-20'
         is_holiday:
           $ref: '#/components/schemas/IsHoliday'
@@ -1138,7 +1112,7 @@ components:
     PriorBusinessDate:
       type: string
       format: date
-      description: Business day prior to holiday. Format = yyyy-mm-dd.
+      description: Business day prior to holiday. Format = YYYY-MM-DD.
       example: '2023-12-22'
     TotalItems:
       type: integer
@@ -1151,12 +1125,12 @@ components:
     UpdatedAt:
       type: string
       format: datetime
-      description: Date and time the holiday was updated. Format = yyyy-mm-ddTHH:mm:ss.
+      description: Date and time the holiday was updated. Format = YYYY-MM-DDThh:mm:ss.
       example: '2024-04-30T17:24:03'
     WorkingDate:
       type: string
       format: date
-      description: Next work day following the holiday. Format = yyyy-mm-dd.
+      description: Next work day following the holiday. Format = YYYY-MM-DD.
       example: '2023-12-26'
   responses:
     400BadRequest:
@@ -1268,6 +1242,8 @@ components:
               $ref: '#/components/examples/BadRequestResponseInvalidParams'
             holiday-not-found:
               $ref: '#/components/examples/BadRequestResponseNotFound'
+            holiday-not-in-calendar:
+              $ref: '#/components/examples/BadRequestResponseHolidayNotInCalendar'
     400BadRequestListHolidays:
       description: Bad request
       content:
@@ -1528,9 +1504,9 @@ components:
     CreateHolidayResponseV2:
       value:
         id: 1
-        name: New Year's Day
-        description: New Year's Day
-        holiday_date: '2023-01-01'
+        name: Christmas Day
+        description: National holiday
+        holiday_date: '2023-12-25'
         administrative_division_id: 1
         metadata:
           accrue_interest: true
@@ -1545,11 +1521,11 @@ components:
     SearchBusinessDayResponse:
       value:
         division_id: 1
-        name: New Year's Day
-        description: New Year's Day
-        current_date: '2023-01-01'
-        next_business_date: '2023-01-02'
-        prior_business_date: '2022-12-31'
+        name: Christmas Day
+        description: National holiday
+        current_date: '2023-12-25'
+        next_business_date: '2023-12-26'
+        prior_business_date: '2023-12-22'
         is_holiday: true
         is_weekend: false
         holiday_metadata:
@@ -1626,7 +1602,7 @@ components:
 paths:
   /holidays-core/v1/holiday:
     post:
-      summary: Create holiday (deprecated)
+      summary: Create a holiday (deprecated)
       description: >
         **DEPRECATED**. Call the [Add holiday](ref:post-add-holiday-to-calendar)
         endpoint instead.
@@ -1930,7 +1906,7 @@ paths:
       operationId: post-v2-holiday
       deprecated: true
       tags:
-        - Holidays v2 - Transaction banking (deprecated)
+        - Holidays - Transaction banking (deprecated)
       requestBody:
         content:
           application/json:
@@ -1955,7 +1931,7 @@ paths:
         '500':
           $ref: '#/components/responses/500InternalServerError'
     get:
-      summary: List holidays (deprecated)
+      summary: List transaction banking holidays (deprecated)
       description: >
         **DEPRECATED**. Call the new [List holidays](ref:get-holiday-new)
         endpoint instead.
@@ -1970,7 +1946,7 @@ paths:
       operationId: get-v2-holidays
       deprecated: true
       tags:
-        - Holidays v2 - Transaction banking (deprecated)
+        - Holidays - Transaction banking (deprecated)
       parameters:
         - $ref: '#/components/parameters/PageNumberQuery'
         - $ref: '#/components/parameters/PerPageQuery'
@@ -2015,7 +1991,7 @@ paths:
       operationId: put-v2-holiday
       deprecated: true
       tags:
-        - Holidays v2 - Transaction banking (deprecated)
+        - Holidays - Transaction banking (deprecated)
       parameters:
         - $ref: '#/components/parameters/HolidayIdPath'
       requestBody:
