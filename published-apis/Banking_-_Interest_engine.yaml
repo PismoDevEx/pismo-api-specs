@@ -218,6 +218,68 @@ components:
         Cap effective rate. If you pass a value for `cap_effective_rate`, you
         must also pass a value for `cap_threshold`.
       example: 1.2
+    CapitalizationDay:
+      type: string
+      description: >
+        Day within the capitalization period used for calendar-based
+        capitalization, together with
+
+        `capitalization_period_position`. Accepts either:
+
+        - An integer `1`-`28` (safe for every month, including February), or
+
+        - `LAST_DAY`, resolved to the actual last day of the applicable month
+        (28 or 29 in
+          February, 30 or 31 elsewhere).
+
+        When omitted or sent as `null`, capitalization follows the legacy
+        interval schedule derived
+
+        from `capitalization_frequency` alone, with no calendar anchor.
+
+
+        **Validation rules and their exact error responses:**
+
+        | Case | Response |
+
+        |---|---|
+
+        | `capitalization_day` is `0`, `29`-`31`, negative, a decimal, or any
+        other string that isn't `1`-`28` or `LAST_DAY` | `400`,
+        "`capitalization_day` must be between 1 and 28, `LAST_DAY`, or null." |
+
+        | `capitalization_day` passed together with `capitalization_frequency`
+        set to `DAILY` or `MATURITY` | `400`, "`capitalization_day` is not
+        allowed when `capitalization_frequency` is `DAILY` or `MATURITY`." |
+
+        | On the account endpoints (`PUT`/`PATCH
+        /v1/interest/account/{accountId}`) only: `capitalization_day` passed
+        without `capitalization_frequency` in the same request | `400`,
+        "`capitalization_frequency` is required when `capitalization_day` is
+        passed." (Not required on the plan endpoints, where the frequency is
+        either mandatory on `POST` or inherited from the current version on
+        `PATCH`.) |
+
+        | `capitalization_day` + `capitalization_frequency` set to `MONTHLY`,
+        with or without `capitalization_period_position` | Accepted. Every month
+        is a capitalization month regardless of position, so the position is
+        accepted either way with identical resulting behavior. |
+
+
+        A JSON number (for example `15`) is accepted. This field is a string,
+        and the API coerces a
+
+        bare number into a string automatically.
+
+
+        Business-day and holiday orchestration are explicitly out of scope for
+        these services: a
+
+        calendar candidate date that falls on a weekend or holiday is used
+        as-is, with no
+
+        adjustment.
+      example: '15'
     CapitalizationFrequency:
       type: string
       description: Interest payout frequency
@@ -229,6 +291,42 @@ components:
         - YEARLY
         - MATURITY
       example: DAILY
+    CapitalizationPeriodPosition:
+      type: string
+      description: >
+        Which month(s) `capitalization_day` anchors to within the capitalization
+        frequency.
+
+
+        - **Required** when `capitalization_day` is passed and
+        `capitalization_frequency` is
+          `QUARTERLY`, `HALF_YEARLY`, or `YEARLY`. Omitting it in that case returns `400`,
+          "`capitalization_period_position` is required when `capitalization_day` is passed and `capitalization_frequency` is `QUARTERLY`, `HALF_YEARLY` or `YEARLY`."
+        - **Not allowed** when `capitalization_day` is not passed. Sending it
+        without a day
+          returns `400`, "`capitalization_period_position` is not allowed when `capitalization_day` is not passed."
+        - **Ignored for `MONTHLY`**: every month is a target month under
+        `MONTHLY`, so this field has
+          no effect on the resulting schedule whether passed or not.
+        - An invalid value (anything other than `PERIOD_START`/`PERIOD_END`)
+        returns `400`,
+          "This `capitalization_period_position` is not valid, value accepted: [`PERIOD_START`, `PERIOD_END`]"
+
+        **Month mapping by frequency:**
+
+        | `capitalization_frequency` | `PERIOD_START` | `PERIOD_END` |
+
+        |---|---|---|
+
+        | `QUARTERLY` | Jan, Apr, Jul, Oct | Mar, Jun, Sep, Dec |
+
+        | `HALF_YEARLY` | Jan, Jul | Jun, Dec |
+
+        | `YEARLY` | Jan | Dec |
+      enum:
+        - PERIOD_START
+        - PERIOD_END
+      example: PERIOD_START
     ConfigurationChange:
       title: Configuration change
       type: object
@@ -540,6 +638,10 @@ components:
           $ref: '#/components/schemas/PlanStartDate'
         capitalization_frequency:
           $ref: '#/components/schemas/CapitalizationFrequency'
+        capitalization_day:
+          $ref: '#/components/schemas/CapitalizationDay'
+        capitalization_period_position:
+          $ref: '#/components/schemas/CapitalizationPeriodPosition'
         accrual_frequency:
           $ref: '#/components/schemas/AccrualFrequency'
         interest_by_tiers:
@@ -629,6 +731,16 @@ components:
             current account-level value remains unchanged. If there is no
             existing account-level value, then the associated interest plan
             value is used during processing.
+        capitalization_day:
+          $ref: '#/components/schemas/CapitalizationDay'
+          description: >-
+            Optional account-level capitalization day. On this endpoint,
+            `capitalization_frequency` must be sent in the same request whenever
+            `capitalization_day` is passed. Otherwise, it's rejected with
+            "`capitalization_frequency` is required when `capitalization_day` is
+            passed." Same override precedence as `capitalization_frequency`.
+        capitalization_period_position:
+          $ref: '#/components/schemas/CapitalizationPeriodPosition'
       example:
         benchmark: FED
         margin_rate: 1.3
@@ -731,6 +843,20 @@ components:
           description: >-
             Account-level capitalization frequency. When `null`, the
             capitalization frequency of the associated interest plan applies.
+        capitalization_day:
+          oneOf:
+            - $ref: '#/components/schemas/CapitalizationDay'
+            - type: 'null'
+          description: >-
+            Account-level capitalization day. `capitalization_frequency` must be
+            passed in the same change whenever `capitalization_day` is passed.
+            Otherwise, it's rejected with "`capitalization_frequency` is
+            required when `capitalization_day` is passed." When `null`, the
+            plan's calendar configuration (or lack of one) applies.
+        capitalization_period_position:
+          oneOf:
+            - $ref: '#/components/schemas/CapitalizationPeriodPosition'
+            - type: 'null'
         effective_date:
           $ref: '#/components/schemas/EffectiveDate'
         end_date:
@@ -767,6 +893,10 @@ components:
           $ref: '#/components/schemas/InterestByTiers'
         capitalization_frequency:
           $ref: '#/components/schemas/CapitalizationFrequency'
+        capitalization_day:
+          $ref: '#/components/schemas/CapitalizationDay'
+        capitalization_period_position:
+          $ref: '#/components/schemas/CapitalizationPeriodPosition'
         external_account_id:
           $ref: '#/components/schemas/ExternalAccountId'
           description: >-
@@ -922,6 +1052,14 @@ components:
           oneOf:
             - $ref: '#/components/schemas/CapitalizationFrequency'
             - type: 'null'
+        capitalization_day:
+          oneOf:
+            - $ref: '#/components/schemas/CapitalizationDay'
+            - type: 'null'
+        capitalization_period_position:
+          oneOf:
+            - $ref: '#/components/schemas/CapitalizationPeriodPosition'
+            - type: 'null'
       example:
         benchmark: FED
         margin_rate: 1.3
@@ -943,6 +1081,10 @@ components:
           $ref: '#/components/schemas/AccrualFrequency'
         capitalization_frequency:
           $ref: '#/components/schemas/CapitalizationFrequency'
+        capitalization_day:
+          $ref: '#/components/schemas/CapitalizationDay'
+        capitalization_period_position:
+          $ref: '#/components/schemas/CapitalizationPeriodPosition'
         currency_code:
           $ref: '#/components/schemas/CurrencyCode'
         description:
@@ -1039,6 +1181,10 @@ components:
                 $ref: '#/components/schemas/InterestType'
               capitalization_frequency:
                 $ref: '#/components/schemas/CapitalizationFrequency'
+              capitalization_day:
+                $ref: '#/components/schemas/CapitalizationDay'
+              capitalization_period_position:
+                $ref: '#/components/schemas/CapitalizationPeriodPosition'
               accrual_frequency:
                 $ref: '#/components/schemas/AccrualFrequency'
               status:
@@ -1058,6 +1204,39 @@ components:
     InterestPlanVersionRequest:
       title: Interest plan version request
       type: object
+      description: >
+        Request body for `PATCH /v1/interest/plan/{interestPlanId}`. At least
+        one mutable field
+
+        (anything other than `start_date`) must be provided.
+
+
+        `capitalization_frequency`, `capitalization_day`, and
+        `capitalization_period_position` are
+
+        mutable here: when any of the three is passed, it replaces the
+        corresponding value on the
+
+        new version. When omitted, the value is inherited from the version being
+        replaced. The three
+
+        are evaluated together against the **effective** (passed-or-inherited)
+        combination, using
+
+        the same validation rules documented on
+        `CapitalizationDay`/`CapitalizationPeriodPosition`.
+
+
+        **Known limitation:** Unlike the account `PATCH`, this endpoint cannot
+        clear a calendar
+
+        configuration back to `null`. Sending `capitalization_day: null` is
+        treated the same as
+
+        omitting it. (It inherits the current version's value.) Clearing a
+        calendar configuration is
+
+        only supported at the account level.
       properties:
         start_date:
           $ref: '#/components/schemas/StartDateForNewVersion'
@@ -1073,6 +1252,12 @@ components:
           $ref: '#/components/schemas/InterestByTiers'
         interest_thresholds:
           $ref: '#/components/schemas/InterestThresholds'
+        capitalization_frequency:
+          $ref: '#/components/schemas/CapitalizationFrequency'
+        capitalization_day:
+          $ref: '#/components/schemas/CapitalizationDay'
+        capitalization_period_position:
+          $ref: '#/components/schemas/CapitalizationPeriodPosition'
       required:
         - start_date
       example:
@@ -1743,6 +1928,66 @@ paths:
         '500':
           $ref: '#/components/responses/500InternalServerError'
   /v1/interest/account/{accountId}:
+    get:
+      summary: Get account interest
+      description: >
+        Get the configuration changes recorded for an account with [Partially
+        update account interest](ref:patch-v1-interest-account).
+
+
+        The response lists up to 50 changes, from the most recently created to
+        the oldest. Changes whose `end_date` has already passed are not
+        included, and changes with a future `effective_date` are. An account
+        whose interest was configured only with `PUT
+        /v1/interest/account/{accountId}` has no recorded changes, so the
+        request fails with `404`.
+
+
+        **Account identification.** The token identifies the account—the path
+        alone is not enough. Exactly one of `x-account-id` or
+        `x-external-account-id` must be passed and must match the `{accountId}`
+        path parameter. Otherwise the request is rejected (`403` on a mismatch
+        or when neither header is passed, `400` when both are).
+
+
+        **Identifier validation.** The ID encoded in the token is confirmed to
+        exist by calling an external API before the configuration changes are
+        read:
+
+
+        - `x-account-id`: An Accounts API call confirms the account ID exists.
+        If it does not, the request fails with `400` and `account_id not found`.
+
+        - `x-external-account-id`: A Corporate API call resolves the external
+        account ID to a Pismo `account_id`. If the external account ID does not
+        exist, the request fails with `400` and `external_account_id not found`.
+
+
+        A `404` means the identifier is valid but the account has no active or
+        future configuration changes. Any other failure of those APIs fails with
+        `500`.
+      tags:
+        - Account interest
+      operationId: get-v1-interest-account
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetInterestAccountConfigurationChangesResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequestForGetAccountInterest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404InterestAccountNotFound'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
     put:
       summary: Update account interest
       description: >
@@ -1947,66 +2192,6 @@ paths:
           $ref: '#/components/responses/401Unauthorized'
         '403':
           $ref: '#/components/responses/403Forbidden'
-        '500':
-          $ref: '#/components/responses/500InternalServerError'
-    get:
-      summary: Get account interest
-      description: >
-        Get the configuration changes recorded for an account with [Partially
-        update account interest](ref:patch-v1-interest-account).
-
-
-        The response lists up to 50 changes, from the most recently created to
-        the oldest. Changes whose `end_date` has already passed are not
-        included, and changes with a future `effective_date` are. An account
-        whose interest was configured only with `PUT
-        /v1/interest/account/{accountId}` has no recorded changes, so the
-        request fails with `404`.
-
-
-        **Account identification.** The token identifies the account—the path
-        alone is not enough. Exactly one of `x-account-id` or
-        `x-external-account-id` must be passed and must match the `{accountId}`
-        path parameter. Otherwise the request is rejected (`403` on a mismatch
-        or when neither header is passed, `400` when both are).
-
-
-        **Identifier validation.** The ID encoded in the token is confirmed to
-        exist by calling an external API before the configuration changes are
-        read:
-
-
-        - `x-account-id`: An Accounts API call confirms the account ID exists.
-        If it does not, the request fails with `400` and `account_id not found`.
-
-        - `x-external-account-id`: A Corporate API call resolves the external
-        account ID to a Pismo `account_id`. If the external account ID does not
-        exist, the request fails with `400` and `external_account_id not found`.
-
-
-        A `404` means the identifier is valid but the account has no active or
-        future configuration changes. Any other failure of those APIs fails with
-        `500`.
-      tags:
-        - Account interest
-      operationId: get-v1-interest-account
-      parameters:
-        - $ref: '#/components/parameters/AccountId'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetInterestAccountConfigurationChangesResponse'
-        '400':
-          $ref: '#/components/responses/400BadRequestForGetAccountInterest'
-        '401':
-          $ref: '#/components/responses/401Unauthorized'
-        '403':
-          $ref: '#/components/responses/403Forbidden'
-        '404':
-          $ref: '#/components/responses/404InterestAccountNotFound'
         '500':
           $ref: '#/components/responses/500InternalServerError'
   /v1/interest/accrual/setup:
