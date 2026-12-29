@@ -180,6 +180,27 @@ components:
           maxLength: 30
       example:
         description: Credit Voucher
+    ProgramTransactionTypeResult:
+      required:
+        - program_id
+        - transaction_type_id
+        - description
+      type: object
+      properties:
+        program_id:
+          type: integer
+          format: int64
+          description: Program ID
+        transaction_type_id:
+          $ref: '#/components/schemas/TransactionTypeId'
+        description:
+          type: string
+          description: Transaction type description
+          maxLength: 30
+      example:
+        program_id: 2222
+        transaction_type_id: 7001
+        description: Credit Voucher
     Transaction:
       type: object
       properties:
@@ -1047,6 +1068,10 @@ paths:
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgramTransactionTypeResult'
         '400':
           description: Bad request
           content:
@@ -1549,14 +1574,14 @@ paths:
                 isCreditBalanceImpactConflicts:
                   summary: >-
                     Transaction Type isCredit does not correspond to the
-                    Processing Code balance impact
+                    processing code balance impact
                   value:
                     message: >-
                       Transaction Type isCredit does not correspond to the
-                      Processing Code balance impact
+                      processing code balance impact
                     error: >-
                       Transaction Type isCredit does not correspond to the
-                      Processing Code balance impact
+                      processing code balance impact
                     code: ETRC04006
         '500':
           description: Internal error
