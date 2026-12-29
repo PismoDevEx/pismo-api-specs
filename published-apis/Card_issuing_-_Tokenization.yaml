@@ -12,7 +12,7 @@ servers:
   - url: https://gw-pci.pismolabs.io/cards-tokenization
     description: PCI API server for testing
   - url: https://pci.pismolabs.io/cards-tokenization
-    description: Sandbox API server for testing.
+    description: Sandbox API server for testing
 tags:
   - name: Network card profile
     description: Network card profile endpoints
@@ -26,6 +26,10 @@ tags:
     description: Visa Click to Pay service endpoints
   - name: MDES Token Connect [Beta]
     description: Mastercard's Token Connect service endpoints
+  - name: Google OPC
+    description: >-
+      Google OPC (Opaque Payment Card) PGP key management endpoints for Google
+      Pay Push Provisioning
 components:
   parameters:
     accessTokenHeader:
@@ -251,8 +255,7 @@ components:
               $ref: '#/components/schemas/HasPhoneInfo'
           example:
             push_data:
-              ephemeralPublicKey: >-
-                BLv5wb8HKPTlabxWW6z2at67jDqLZlFbGrOmq0bc2A0BbhRCmwWpzcf8ST2kEBctYX1nNZ9fE5MRSPf/4Tpz698=
+              ephemeralPublicKey: BLv5wb8HKPTlabxWW6z2at67jDqLZlFbGrOmq0bc2A0BbhRCmwWpzcf8ST2kEBctYX1nNZ9fE5MRSPf/4Tpz698=
               encryptedData: uOt1....T9TOebjAM6DI43juahDiaMvpUaQZU2KNaICA==
               activationData: ewogICJmdW5...PSIKfQ==
             additional_info:
@@ -340,6 +343,7 @@ components:
         customer_id:
           type: number
           description: Pismo customer ID
+          example: 123456
         owner_bid:
           type: string
           description: Visa's owner bid
@@ -580,7 +584,7 @@ components:
                 $ref: '#/components/schemas/CardID'
               status:
                 type: string
-                description: Manage Consumer Status
+                description: Manage consumer status
                 example: ACTIVE
                 enum:
                   - ACTIVE
@@ -614,6 +618,54 @@ components:
           description: Error details from Visa
           items:
             type: string
+    ClickToPayRequestTimeoutError:
+      type: object
+      description: >-
+        Click to Pay request timeout error - Visa service unavailable or
+        connection issues
+      properties:
+        code:
+          type: number
+          description: HTTP response code
+          example: 408
+        message:
+          type: string
+          description: Error description
+          example: request timeout
+    ClickToPayConflictError:
+      type: object
+      description: >
+        Click to Pay conflict error. Can occur in two scenarios:
+
+        - **Duplicate request**: A request with the same parameters was already
+        processed
+
+        - **Enrollment in progress**: Cannot perform operation while enrollment
+        is still processing
+      properties:
+        code:
+          type: number
+          description: HTTP response code
+          example: 409
+        message:
+          type: string
+          description: Error description
+          enum:
+            - Duplicate Request Detected
+            - enrollment in progress, please retry later
+          example: Duplicate Request Detected
+    ClickToPayRequestCanceledError:
+      type: object
+      description: Click to Pay request canceled - Client closed connection before response
+      properties:
+        code:
+          type: number
+          description: HTTP response code
+          example: 499
+        message:
+          type: string
+          description: Error description
+          example: request canceled
     ClickToPayUpdateCustomerRequest:
       type: object
       required:
@@ -687,6 +739,22 @@ components:
       properties:
         push_data:
           $ref: '#/components/schemas/PushData'
+        google_opc:
+          type: string
+          description: >
+            Google OPC (Opaque Payment Card)—the PGP signed-and-encrypted FPAN
+            payload for Google's Unified Android Push Provisioning API,
+            base64-encoded. 
+
+
+            Only present for Google Pay when a `server_session_id` was provided
+            and an issuer PGP key is configured. If OPC generation fails while a
+            `server_session_id` is present, the request fails instead of
+            returning this field: `ERR4067` (400) for genuine configuration
+            errors (missing issuer/Google key material), or `ERR9077` (500) for
+            internal/transient failures (generator not configured, active
+            signing key not loaded, or sign/encrypt error — safe to retry).
+          example: LS0tLS1CRUdJTiBQR1AgTUVTU0FHRS0tLS0t...
         additional_info:
           $ref: '#/components/schemas/AdditionalInfo'
         has_address_info:
@@ -711,70 +779,32 @@ components:
         client_app_id:
           type: string
           description: >-
-            Client application unique ID from Visa.  **REQUIRED** for Visa.  See
-            Visa documentation for more information.
+            Client application ID from Visa.  **REQUIRED** for Visa.  See Visa
+            documentation for more information.
           example: ABC-198
         client_wallet_provider:
           type: string
-          description: >-
+          description: >
             Client wallet provider - the token requestor's ID (TRID) given to
-            the wallet provider during onboarding.  **REQUIRED** for Visa.
+            the wallet provider during onboarding. **REQUIRED** for Visa.
           example: ABC-198
+        server_session_id:
+          type: string
+          description: >
+            Session ID provided by the Google TapAndPay SDK, required to
+            generate the Google OPC that links the FPAN to the user's Google
+            account.
+
+
+            **REQUIRED for Google Pay** when Google OPC is expected; when
+            present and OPC generation fails, the request is rejected with
+            `ERR4067` (400) for configuration errors or `ERR9077` (500) for
+            internal/transient failures.
+          example: abc123-from-tapandpay-sdk
         tav_version:
           $ref: '#/components/schemas/TAVversion'
         key_alias:
           $ref: '#/components/schemas/TokenKeyAlias'
-    HolderDetails:
-      type: object
-      description: Account holder details object
-      properties:
-        name:
-          type: string
-          description: >-
-            Account holder name in the format Last name/First name or first name
-            last name.
-          maxLength: 27
-          example: Cee Biskit
-        address:
-          $ref: '#/components/schemas/Address'
-        contact:
-          $ref: '#/components/schemas/Contact'
-    Locale:
-      type: string
-      description: >
-        Consumer preferred locale (language and country).
-
-
-        **Format**: two-letter ISO-639-1 language in lowercase + underscore
-        ("_") + two-letter ISO 3166-1 country code in uppercase.
-      example: en_US
-    PushProvisioningSamsungObjectRequest:
-      type: object
-      properties:
-        client_wallet_account_id:
-          type: string
-          description: >-
-            Client-provided wallet account holder ID. **REQUIRED** for Visa. See
-            Visa documentation for more information.
-          example: ABC-198
-        client_device_id:
-          type: string
-          description: >-
-            Stable device identifcation from wallet provider.  **REQUIRED** for
-            Visa. See Visa documentation for more information.
-          example: ABC-198
-        client_app_id:
-          type: string
-          description: >-
-            Client application unique ID from Visa.  **REQUIRED** for Visa.  See
-            Visa documentation for more information.
-          example: ABC-198
-        client_wallet_provider:
-          type: string
-          description: >-
-            Client wallet provider - the token requestor's ID (TRID) given to
-            the wallet provider during onboarding.  **REQUIRED** for Visa.
-          example: ABC-198
     ErrorObject:
       type: object
       description: Standard error object
@@ -785,6 +815,18 @@ components:
         message:
           type: string
           description: Error message
+    ErrorResponse:
+      type: object
+      description: Error response for Google OPC endpoints
+      properties:
+        code:
+          type: string
+          description: Error code
+          example: ERR4063
+        message:
+          type: string
+          description: Error message
+          example: issuer key not found
     GetAssetResponse:
       type: object
       properties:
@@ -813,16 +855,197 @@ components:
           type: integer
           description: Samsung wallet CVV try counter
           example: 1
+    GoogleOpcBIN:
+      type: string
+      description: >
+        Card BIN (Bank Identification Number). Optional - if not passed,
+        defaults to "default".
+
+
+        Use this to have different PGP keys for different card programs.
+
+
+        For import, rotation, or retrieval, **must** match the BIN used when
+        generating the issuer key.
+
+
+        **Notes:**
+
+          - If no BIN is passed, one key is generated and stored in the organization's default key group. 
+          - It is recommended you, the issuer, leave the BIN out unless you specifically need separate keys per BIN (and have BIN-specific key groups configured in BinMapping), since a single org-level key covers all your BINs and simplifies key exchange and rotation with Google
+      example: '411111'
+    GoogleOpcGeneratePgpKeyRequest:
+      type: object
+      properties:
+        bin:
+          $ref: '#/components/schemas/GoogleOpcBIN'
+    GoogleOpcGeneratePgpKeyResponse:
+      type: object
+      properties:
+        issuer_public_key_b64:
+          $ref: '#/components/schemas/GoogleOpcIssuerPublicKeyB64'
+        issuer_key_id:
+          $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+        expires_at:
+          $ref: '#/components/schemas/GoogleOpcKeyExpirationDate'
+        status:
+          $ref: '#/components/schemas/GoogleOpcKeyStatus'
+    GoogleOpcImportPgpKeyRequest:
+      type: object
+      required:
+        - google_key_id
+        - google_public_key_b64
+        - issuer_key_id
+      properties:
+        google_key_id:
+          $ref: '#/components/schemas/GoogleOpcGoogleKeyId'
+        google_public_key_b64:
+          $ref: '#/components/schemas/GoogleOpcIssuerPublicKeyB64'
+        issuer_key_id:
+          $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+        bin:
+          $ref: '#/components/schemas/GoogleOpcBIN'
+    GoogleOpcImportPgpKeyResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/GoogleOpcKeyStatus'
+        issuer_key_id:
+          $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+        google_key_id:
+          $ref: '#/components/schemas/GoogleOpcGoogleKeyId'
+        message:
+          type: string
+          description: Success message.
+          example: PGP keys configured successfully. Ready to use Google OPC.
+        activated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the key pair was activated.
+          example: '2026-08-26T10:30:00Z'
+    GoogleOpcIssuerKeyId:
+      type: string
+      description: |
+        Issuer key pair ID.
+            Format: `pismo-{env}-{timestamp}` where env is `dev` (non-production) or `prod` (production).
+      example: pismo-prod-202609031530
+    GoogleOpcKeyExpirationDate:
+      type: string
+      format: date-time
+      description: Key expiration date (730 days from rotation or generation)
+      example: '2028-09-02T16:00:00Z'
+    GoogleOpcGoogleKeyId:
+      type: string
+      description: Google's key ID.
+      example: google-prod-2026-q3
+    GoogleOpcKeyStatus:
+      type: string
+      description: |
+        Key status: 
+
+          - `PENDING_GOOGLE_KEY`: Issuer key generated, waiting for Google's public key. Always this status after rotation. 
+          - `ACTIVE`: Both keys configured, ready for use. Should be `ACTIVE` after import
+          - `ROTATING`: Was `ACTIVE`; a rotation started. Still used for signing until the successor key is activated on import
+          - `EXPIRED`: Key validity period ended
+          - `ROTATED`: Superseded — set only once the successor key became `ACTIVE` on import
+      enum:
+        - PENDING_GOOGLE_KEY
+        - ACTIVE
+        - ROTATING
+        - EXPIRED
+        - ROTATED
+      example: ACTIVE
+    GoogleOpcIssuerPublicKeyB64:
+      type: string
+      description: >
+        Base64-encoded PGP public key. Share this with Google during onboarding.
+        **Must** be a valid base64-encoded PGP public key (max 32KB).
+      example: LS0tLS1CRUdJTiBQR1AgUFVCTElDIEtFWSBCTE9DSy0tLS0t...
+    GoogleOpcRotatePgpKeyRequest:
+      type: object
+      properties:
+        bin:
+          $ref: '#/components/schemas/GoogleOpcBIN'
+    GoogleOpcRotatePgpKeyResponse:
+      type: object
+      properties:
+        issuer_public_key_b64:
+          $ref: '#/components/schemas/GoogleOpcIssuerPublicKeyB64'
+        issuer_key_id:
+          $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+        expires_at:
+          $ref: '#/components/schemas/GoogleOpcKeyExpirationDate'
+        status:
+          $ref: '#/components/schemas/GoogleOpcKeyStatus'
+        previous_key:
+          type: object
+          description: >
+            Information about the key that was rotated. On a successful rotation
+            the previously `ACTIVE` key is moved to `ROTATING` (it keeps signing
+            Google OPC payloads) and is only marked `ROTATED` once the new key
+            is activated on import.
+          properties:
+            issuer_key_id:
+              $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+            status:
+              type: string
+              description: Previous key status immediately after rotation
+              example: ROTATING
+    GoogleOpcRotationNotNeededResponse:
+      type: object
+      description: Response when key rotation is not allowed yet.
+      properties:
+        error:
+          type: string
+          description: Error type identifier.
+          example: rotation_not_needed
+        issuer_key_id:
+          $ref: '#/components/schemas/GoogleOpcIssuerKeyId'
+        expires_at:
+          $ref: '#/components/schemas/GoogleOpcKeyExpirationDate'
+        status:
+          $ref: '#/components/schemas/GoogleOpcKeyStatus'
+        message:
+          type: string
+          description: Explanation of why rotation is not allowed.
+          example: Key is not within 3 months of expiration. Rotation not needed yet.
     HasAddressInfo:
       type: boolean
-      description: >
-        If `true`,  cardholder address information exists on Pismo platform.  If
-        `false`, some fields inside `additional_info` are not returned.
+      description: |
+        Does cardholder address information exist on the Pismo platform?
+
+        If `false` some fields inside `additional_info` are not returned.
     HasPhoneInfo:
       type: boolean
+      description: |
+
+        Does cardholder phone information exist on the Pismo platform?
+         
+        If `false`, some fields inside `additional_info` are not returned.
+    HolderDetails:
+      type: object
+      description: Account holder details object
+      properties:
+        name:
+          type: string
+          description: >-
+            Account holder name in the format Last name/First name or first name
+            last name.
+          maxLength: 27
+          example: Cee Biskit
+        address:
+          $ref: '#/components/schemas/Address'
+        contact:
+          $ref: '#/components/schemas/Contact'
+    Locale:
+      type: string
       description: >
-        If `true`, cardholder phone information exists on Pismo platform. If
-        `false`, some fields inside `additional_info` are not returned.
+        Consumer preferred locale (language and country).
+
+
+        **Format**: two-letter ISO-639-1 language in lowercase + underscore
+        ("_") + two-letter ISO 3166-1 country code in uppercase.
+      example: en_US
     MediaContent:
       type: object
       required:
@@ -1146,6 +1369,33 @@ components:
           maxLength: 128
           format: uri
           example: https://tokenize.example.com
+    PushProvisioningSamsungObjectRequest:
+      type: object
+      properties:
+        client_wallet_account_id:
+          type: string
+          description: >-
+            Client-provided wallet account holder ID. **REQUIRED** for Visa. See
+            Visa documentation for more information.
+          example: ABC-198
+        client_device_id:
+          type: string
+          description: >-
+            Stable device identifcation from wallet provider.  **REQUIRED** for
+            Visa. See Visa documentation for more information.
+          example: ABC-198
+        client_app_id:
+          type: string
+          description: >-
+            Client application unique ID from Visa.  **REQUIRED** for Visa.  See
+            Visa documentation for more information.
+          example: ABC-198
+        client_wallet_provider:
+          type: string
+          description: >-
+            Client wallet provider - the token requestor's ID (TRID) given to
+            the wallet provider during onboarding.  **REQUIRED** for Visa.
+          example: ABC-198
     Requestor:
       type: string
       description: >
@@ -1597,8 +1847,7 @@ components:
             $ref: '#/components/schemas/ApplePayEncryptedDataResponse'
           example:
             push_data:
-              ephemeralPublicKey: >-
-                BLv5wb8HKPTlabxWW6z2at67jDqLZlFbGrOmq0bc2A0BbhRCmwWpzcf8ST2kEBctYX1nNZ9fE5MRSPf/4Tpz698=
+              ephemeralPublicKey: BLv5wb8HKPTlabxWW6z2at67jDqLZlFbGrOmq0bc2A0BbhRCmwWpzcf8ST2kEBctYX1nNZ9fE5MRSPf/4Tpz698=
               encryptedData: uOt1....T9TOebjAM6DI43juahDiaMvpUaQZU2KNaICA==
               activationData: ewogICJmdW5...PSIKfQ==
             additional_info:
@@ -1641,7 +1890,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorObject'
           examples:
-            example-1:
+            Access token missing or invalid:
               value:
                 error_code: ERR9786
                 message: Access token is missing or invalid
@@ -1652,7 +1901,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorObject'
           examples:
-            example-1:
+            Token not found:
               value:
                 error_code: ERR4133
                 message: Token not found
@@ -1663,7 +1912,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorObject'
           examples:
-            example-1:
+            Internal server error:
               value:
                 error_code: ERR5446
                 message: Internal server error
@@ -1674,7 +1923,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorObject'
           examples:
-            example-1:
+            Internal server error:
               value:
                 message: Internal server error
 security:
@@ -1847,11 +2096,49 @@ paths:
                       has_address_info: false
                       has_phone_info: true
         '400':
-          $ref: '#/components/responses/400BadRequest'
+          description: >
+            Bad request. 
+
+
+            For Google Pay, when a `server_session_id` is provided but the
+            Google OPC cannot be generated due to **configuration error** (the
+            key record is present but missing issuer private key or Google
+            public key material), the request fails with `ERR4067`. This is
+            permanent — retrying will not help until the configuration is fixed.
+            Internal/transient failures return `500 ERR9077` instead (see
+            below).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_google_opc_config:
+                  summary: Google OPC configuration error
+                  value:
+                    code: ERR4067
+                    message: invalid google opc configuration
         '401':
           $ref: '#/components/responses/401Unauthorized'
         '500':
-          $ref: '#/components/responses/500InternalServerError'
+          description: >
+            Internal server error. 
+
+
+            For Google Pay, when a `server_session_id` is provided but Google
+            OPC generation fails for an **internal/transient** reason (OPC
+            generator not configured, active signing key not loaded yet — e.g.
+            keystore miss before a pod reload — or a sign/encrypt error) the
+            request fails with `ERR9077`. Clients should retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                google_opc_generation_error:
+                  summary: Google OPC generation internal/transient failure
+                  value:
+                    code: ERR9077
+                    message: error to generate google opc
   /v1/cards/{cardId}/network-tokens/push-provisioning/wallets/samsungpay:
     parameters:
       - $ref: '#/components/parameters/CardIDpath'
@@ -2068,8 +2355,7 @@ paths:
                           tokenReferenceID: DNITHE30241416900000000
                           panReferenceID: V-3024135706614800000000
                           entityOfLastAction: TOKEN_REQUESTOR
-                          walletAccountEmailAddressHash: >-
-                            CE62283F46849994E08CADB975A95565C14F86FEE9792907B13A700000000
+                          walletAccountEmailAddressHash: CE62283F46849994E08CADB975A95565C14F86FEE9792907B13A700000000
                           clientWalletAccountID: '40000000045'
                           panSource: KEY_ENTERED
                           tokenType: CARD_ON_FILE
@@ -2079,8 +2365,7 @@ paths:
                           tokenReferenceID: DNITHE30241416900000000
                           panReferenceID: V-3024135706614800000000
                           entityOfLastAction: TOKEN_REQUESTOR
-                          walletAccountEmailAddressHash: >-
-                            CE62283F46849994E08CADB975A95565C14F86FEE9792907B1300000000
+                          walletAccountEmailAddressHash: CE62283F46849994E08CADB975A95565C14F86FEE9792907B1300000000
                           clientWalletAccountID: PM123
                           panSource: KEY_ENTERED
                           tokenType: ECOMMERCE
@@ -2090,8 +2375,7 @@ paths:
                           tokenReferenceID: DNITHE30241416900000000
                           panReferenceID: V-3024135706614800000000
                           entityOfLastAction: TOKEN_REQUESTOR
-                          walletAccountEmailAddressHash: >-
-                            CE62283F46849994E08CADB975A95565C14F86FEE9792907B13A000000008
+                          walletAccountEmailAddressHash: CE62283F46849994E08CADB975A95565C14F86FEE9792907B13A000000008
                           clientWalletAccountID: Muj00000000
                           panSource: KEY_ENTERED
                           tokenType: ECOMMERCE
@@ -2133,8 +2417,7 @@ paths:
                                   ExpirationDate: '0827'
                                   FinalTokenizationDecision: A
                                   LastCommentId: '676521782'
-                                  PaymentAppInstanceId": >-
-                                    jHfrTg8qRRS8ZK3XvRHPjIDWFZErHEDytVg2MP00000000
+                                  PaymentAppInstanceId": jHfrTg8qRRS8ZK3XvRHPjIDWFZErHEDytVg2MP00000000
                                   PrimaryAccountNumberUniqueReference: FSHRMC1BR0000000c790c13470100000000
                                   ProvisioningStatusCode: S
                                   ProvisioningStatusDescription: Provisioning successful
@@ -2314,8 +2597,7 @@ paths:
                     network_data:
                       panReferenceID: V-3024135706614812345678
                       entityOfLastAction: TOKEN_REQUESTOR
-                      walletAccountEmailAddressHash: >-
-                        PISMOMOCK6849994E08CADB975A95565C14F86FEE9792907B13A7D7332402988
+                      walletAccountEmailAddressHash: PISMOMOCK6849994E08CADB975A95565C14F86FEE9792907B13A7D7332402988
                       clientWalletAccountID: '40000000045'
                       panSource: KEY_ENTERED
                       lastFourOfPAN: '6893'
@@ -2474,6 +2756,45 @@ paths:
                   value:
                     code: 400
                     message: click to pay is not enabled to tenant
+        '408':
+          description: Request Timeout - Visa service unavailable or connection issues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestTimeoutError'
+              examples:
+                visa_timeout:
+                  value:
+                    code: 408
+                    message: request timeout
+                visa_service_unavailable:
+                  value:
+                    code: 408
+                    message: request timeout
+                visa_io_connection_issue:
+                  value:
+                    code: 408
+                    message: request timeout
+        '409':
+          description: Conflict - Duplicate request or enrollment in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayConflictError'
+              examples:
+                duplicate_request:
+                  summary: Duplicate request detected
+                  value:
+                    code: 409
+                    message: Duplicate Request Detected
+                enrollment_in_progress:
+                  summary: Enrollment still processing
+                  description: >-
+                    Cannot retrieve data while enrollment is in progress. Retry
+                    after enrollment completes.
+                  value:
+                    code: 409
+                    message: enrollment in progress, please retry later
         '429':
           description: Too Many Requests - Visa rate limit exceeded
           content:
@@ -2487,6 +2808,17 @@ paths:
                     message: Rate limit exceeded
                     details:
                       - rate limit exceeded
+        '499':
+          description: Client Closed Request - Client canceled the request before response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestCanceledError'
+              examples:
+                request_canceled:
+                  value:
+                    code: 499
+                    message: request canceled
         '500':
           description: Internal Server Error
           content:
@@ -2572,6 +2904,37 @@ paths:
                   value:
                     code: 400
                     message: click to pay is not enabled to tenant
+        '408':
+          description: Request Timeout - Visa service unavailable or connection issues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestTimeoutError'
+              examples:
+                visa_timeout:
+                  value:
+                    code: 408
+                    message: request timeout
+        '409':
+          description: Conflict - Duplicate request or enrollment in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayConflictError'
+              examples:
+                duplicate_request:
+                  summary: Duplicate request detected
+                  value:
+                    code: 409
+                    message: Duplicate Request Detected
+                enrollment_in_progress:
+                  summary: Enrollment still processing
+                  description: >-
+                    Cannot retrieve data while enrollment is in progress. Retry
+                    after enrollment completes.
+                  value:
+                    code: 409
+                    message: enrollment in progress, please retry later
         '429':
           description: Too Many Requests - Visa rate limit exceeded
           content:
@@ -2585,6 +2948,17 @@ paths:
                     message: Rate limit exceeded
                     details:
                       - rate limit exceeded
+        '499':
+          description: Client Closed Request - Client canceled the request before response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestCanceledError'
+              examples:
+                request_canceled:
+                  value:
+                    code: 499
+                    message: request canceled
         '500':
           description: Internal Server Error
           content:
@@ -2666,6 +3040,37 @@ paths:
                   value:
                     code: 400
                     message: click to pay is not enabled to tenant
+        '408':
+          description: Request Timeout - Visa service unavailable or connection issues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestTimeoutError'
+              examples:
+                visa_timeout:
+                  value:
+                    code: 408
+                    message: request timeout
+        '409':
+          description: Conflict - Duplicate request or enrollment in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayConflictError'
+              examples:
+                duplicate_request:
+                  summary: Duplicate request detected
+                  value:
+                    code: 409
+                    message: Duplicate Request Detected
+                enrollment_in_progress:
+                  summary: Enrollment still processing
+                  description: >-
+                    Cannot retrieve data while enrollment is in progress. Retry
+                    after enrollment completes.
+                  value:
+                    code: 409
+                    message: enrollment in progress, please retry later
         '429':
           description: Too Many Requests - Visa rate limit exceeded
           content:
@@ -2679,6 +3084,17 @@ paths:
                     message: Rate limit exceeded
                     details:
                       - rate limit exceeded
+        '499':
+          description: Client Closed Request - Client canceled the request before response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestCanceledError'
+              examples:
+                request_canceled:
+                  value:
+                    code: 499
+                    message: request canceled
         '500':
           description: Internal Server Error
           content:
@@ -2764,6 +3180,37 @@ paths:
                   value:
                     code: 400
                     message: click to pay is not enabled to tenant
+        '408':
+          description: Request Timeout - Visa service unavailable or connection issues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestTimeoutError'
+              examples:
+                visa_timeout:
+                  value:
+                    code: 408
+                    message: request timeout
+        '409':
+          description: Conflict - Duplicate request or enrollment in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayConflictError'
+              examples:
+                duplicate_request:
+                  summary: Duplicate request detected
+                  value:
+                    code: 409
+                    message: Duplicate Request Detected
+                enrollment_in_progress:
+                  summary: Enrollment still processing
+                  description: >-
+                    Cannot retrieve data while enrollment is in progress. Retry
+                    after enrollment completes.
+                  value:
+                    code: 409
+                    message: enrollment in progress, please retry later
         '429':
           description: Too Many Requests - Visa rate limit exceeded
           content:
@@ -2777,6 +3224,17 @@ paths:
                     message: Rate limit exceeded
                     details:
                       - rate limit exceeded
+        '499':
+          description: Client Closed Request - Client canceled the request before response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestCanceledError'
+              examples:
+                request_canceled:
+                  value:
+                    code: 499
+                    message: request canceled
         '500':
           description: Internal Server Error
           content:
@@ -2964,6 +3422,37 @@ paths:
                   value:
                     code: 400
                     message: click to pay is not enabled to tenant
+        '408':
+          description: Request Timeout - Visa service unavailable or connection issues
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestTimeoutError'
+              examples:
+                visa_timeout:
+                  value:
+                    code: 408
+                    message: request timeout
+        '409':
+          description: Conflict - Duplicate request or enrollment in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayConflictError'
+              examples:
+                duplicate_request:
+                  summary: Duplicate request detected
+                  value:
+                    code: 409
+                    message: Duplicate Request Detected
+                enrollment_in_progress:
+                  summary: Enrollment still processing
+                  description: >-
+                    Cannot retrieve data while enrollment is in progress. Retry
+                    after enrollment completes.
+                  value:
+                    code: 409
+                    message: enrollment in progress, please retry later
         '429':
           description: Too Many Requests - Visa rate limit exceeded
           content:
@@ -2977,6 +3466,17 @@ paths:
                     message: Rate limit exceeded
                     details:
                       - rate limit exceeded
+        '499':
+          description: Client Closed Request - Client canceled the request before response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClickToPayRequestCanceledError'
+              examples:
+                request_canceled:
+                  value:
+                    code: 499
+                    message: request canceled
         '500':
           description: Internal Server Error
           content:
@@ -3264,3 +3764,433 @@ paths:
           $ref: '#/components/responses/401Unauthorized'
         '500':
           $ref: '#/components/responses/500InternalServerError'
+  /v1/network-tokens/push-provisioning/google/pgp-keys:
+    post:
+      summary: Create/Get Google OPC issuer PGP key
+      description: >
+        Generate a new Pretty Good Privacy (PGP) key pair for Google Opaque
+        Payment Card (OPC) or retrieve an existing one. The issuer's public key
+        **must** be shared with Google to enable Google OPC functionality.
+
+
+        If an active key exists, it is returned instead of generating a new one.
+
+
+        **Flow:**
+
+        1. Call this endpoint to generate/retrieve the issuer PGP public key
+
+        2. Share the public key with Google via their onboarding process
+
+        3. Call [Import Google public PGP key](ref:import-google-opc-pgp-key) to
+        import Google's public key
+
+
+        **Notes:**
+
+        - The private key is **NEVER** returned—it is stored securely with Key
+        Management Service (KMS) encryption
+
+        - Keys are valid for 730 days from generation
+      operationId: generate-google-opc-pgp-key
+      tags:
+        - Google OPC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleOpcGeneratePgpKeyRequest'
+      responses:
+        '200':
+          description: PGP key generated or retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleOpcGeneratePgpKeyResponse'
+              examples:
+                pending:
+                  summary: New key generated, waiting for Google's key
+                  value:
+                    issuer_public_key_b64: LS0tLS1CRUdJTiBQR1AgUFVCTElDIEtFWSBCTE9DSy0tLS0t...
+                    issuer_key_id: pismo-prod-202609031530
+                    expires_at: '2028-09-03T15:30:00Z'
+                    status: PENDING_GOOGLE_KEY
+                active:
+                  summary: Existing active key returned
+                  value:
+                    issuer_public_key_b64: LS0tLS1CRUdJTiBQR1AgUFVCTElDIEtFWSBCTE9DSy0tLS0t...
+                    issuer_key_id: pismo-prod-202609031530
+                    expires_at: '2028-09-03T15:30:00Z'
+                    status: ACTIVE
+        '400':
+          description: Bad request - missing org_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                org_id_required:
+                  summary: Org ID is required
+                  value:
+                    code: ERR4062
+                    message: org_id is required
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          description: Key group not found for organization
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                key_group_not_found:
+                  summary: Key group not found for org and bin
+                  value:
+                    code: ERR4057
+                    message: key group not found for org and bin
+        '409':
+          description: Concurrent modification detected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                Concurrent_modification_detected:
+                  summary: Concurrent modification detected
+                  value:
+                    code: ERR4071
+                    message: concurrent modification detected, please retry
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                kms_encrypt:
+                  summary: KMS encryption error
+                  value:
+                    code: ERR9052
+                    message: internal server error
+                kms_decrypt:
+                  summary: KMS decryption error
+                  value:
+                    code: ERR9053
+                    message: internal server error
+                save_error:
+                  summary: Repository save error
+                  value:
+                    code: ERR9056
+                    message: internal server error
+                generate_key_error:
+                  summary: PGP key generation error
+                  value:
+                    code: ERR9058
+                    message: internal server error
+                unknown:
+                  summary: Unknown error
+                  value:
+                    code: ERR9099
+                    message: internal server error
+  /v1/network-tokens/push-provisioning/google/pgp-keys/rotate:
+    post:
+      summary: Rotate Google OPC issuer PGP key
+      description: >
+        Rotate the issuer PGP key pair when it's approaching expiration (within
+        3 months).
+
+        This endpoint generates a new key pair and moves the current `ACTIVE`
+        key to `ROTATING`.
+
+
+        **Key rotation rules:**
+
+        - If passed, the `bin` value must match the BIN of the key to rotate
+
+        - Rotation is only allowed when there is an `ACTIVE` key that expires
+        within 3 months
+
+        - A `PENDING_GOOGLE_KEY` key (never imported) or a key already
+        `ROTATING` (rotation in progress) cannot be rotated—the request is
+        rejected with `ERR4069`
+
+        - If the key has more than 3 months until expiration, the request is
+        rejected with the current key details
+
+        - After rotation, the new key has `PENDING_GOOGLE_KEY` status until
+        Google's key is imported. The old key becomes `ROTATING` and keeps
+        signing OPC payloads (no signing gap) until the new key is activated.
+
+
+        **Flow:**
+
+        1. Call this endpoint to rotate the key (old `ACTIVE` key → `ROTATING`,
+        new `PENDING_GOOGLE_KEY` key created)
+
+        2. Share the new public key with Google
+
+        3. Call [Import Google public PGP key](ref:import-google-opc-pgp-key) to
+        import Google's new key.
+
+        4. New key becomes `ACTIVE`; the `ROTATING` key is then marked `ROTATED`
+      operationId: rotate-google-opc-pgp-key
+      tags:
+        - Google OPC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleOpcRotatePgpKeyRequest'
+      responses:
+        '200':
+          description: PGP key rotated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleOpcRotatePgpKeyResponse'
+              examples:
+                success:
+                  summary: Success
+                  value:
+                    issuer_public_key_b64: LS0tLS1CRUdJTiBQR1AgUFVCTElDIEtFWSBCTE9DSy0tLS0t...
+                    issuer_key_id: pismo-prod-202609031600
+                    expires_at: '2028-09-03T16:00:00Z'
+                    status: PENDING_GOOGLE_KEY
+                    previous_key:
+                      issuer_key_id: pismo-prod-202609031530
+                      status: ROTATING
+        '400':
+          description: Rotation not needed or missing org_id
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GoogleOpcRotationNotNeededResponse'
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                rotation_not_needed:
+                  summary: Key not within 3 months of expiration
+                  value:
+                    error: rotation_not_needed
+                    issuer_key_id: pismo-prod-202609031530
+                    expires_at: '2028-09-03T15:30:00Z'
+                    status: ACTIVE
+                    message: >-
+                      Key is not within 3 months of expiration. Rotation not
+                      needed yet.
+                missing_org_id:
+                  summary: Missing org_id
+                  value:
+                    code: ERR4062
+                    message: org_id is required
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          description: No key found to rotate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                no_active_key_found:
+                  summary: No active key found
+                  value:
+                    code: ERR4069
+                    message: >-
+                      No active key found to rotate; only an active key near
+                      expiry can be rotated
+        '409':
+          description: Concurrent modification detected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                concurrent_mod_detected:
+                  summary: Concurrent modification detected
+                  value:
+                    code: ERR4071
+                    message: concurrent modification detected, please retry
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                kms_encrypt:
+                  summary: KMS encryption error
+                  value:
+                    code: ERR9052
+                    message: internal server error
+                kms_decrypt:
+                  summary: KMS decryption error
+                  value:
+                    code: ERR9053
+                    message: internal server error
+                save_error:
+                  summary: Repository save error
+                  value:
+                    code: ERR9056
+                    message: internal server error
+                generate_key_error:
+                  summary: PGP key generation error
+                  value:
+                    code: ERR9058
+                    message: internal server error
+                unknown:
+                  summary: Unknown error
+                  value:
+                    code: ERR9099
+                    message: internal server error
+  /v1/network-tokens/push-provisioning/google/pgp-keys/import:
+    post:
+      summary: Import Google public PGP key
+      description: >
+        Import Google's public PGP key to complete the key exchange process.
+        Once imported, the key pair status becomes `ACTIVE` and Google OPC can
+        be used in push provisioning.
+
+
+        **Prerequisites:**
+
+        1. Call [Create Google OPC issuer PGP
+        key](ref:generate-google-opc-pgp-key) to generate issuer PGP key
+
+        2. Share issuer public key with Google
+
+        3. Receive Google's public key from Google's onboarding process
+
+
+        **Notes:**
+
+        - The `issuer_key_id` must match an existing pending key
+
+        - The keyring must contain exactly **one entity** and expose a **usable,
+        unexpired encryption key** (encryption subkey or encryption-capable
+        primary key); multi-entity keyrings or keys without a usable encryption
+        key are rejected with `ERR4061`
+
+        - When a third key is activated, the oldest key is automatically pruned
+        (maximum 2 keys retained)
+      operationId: import-google-opc-pgp-key
+      tags:
+        - Google OPC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleOpcImportPgpKeyRequest'
+      responses:
+        '200':
+          description: Google's PGP key imported successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleOpcImportPgpKeyResponse'
+              examples:
+                success:
+                  summary: Successful import
+                  value:
+                    status: ACTIVE
+                    issuer_key_id: pismo-prod-202609031530
+                    google_key_id: google-prod-2026-q3
+                    message: PGP keys configured successfully. Ready to use Google OPC.
+                    activated_at: '2026-09-03T15:45:00Z'
+        '400':
+          description: >-
+            Bad request - invalid PGP key format, missing required fields, or
+            key in rotated status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_pgp_key:
+                  summary: Invalid PGP key format
+                  value:
+                    code: ERR4061
+                    message: google_public_key_b64 is not a valid PGP public key
+                invalid_keyring:
+                  summary: Multi-entity keyring or no usable encryption key
+                  value:
+                    code: ERR4061
+                    message: google_public_key_b64 is not a valid PGP public key
+                missing_google_key:
+                  summary: Missing google_public_key_b64
+                  value:
+                    code: ERR4068
+                    message: google_public_key_b64 is required
+                missing_issuer_key_id:
+                  summary: Missing issuer_key_id
+                  value:
+                    code: ERR4064
+                    message: issuer_key_id is required
+                key_rotated:
+                  summary: Key is in rotated status
+                  value:
+                    code: ERR4070
+                    message: >-
+                      cannot update key in rotation process or near expiration,
+                      please start the rotation process
+                key_too_large:
+                  summary: Google public key exceeds maximum size
+                  value:
+                    code: ERR4072
+                    message: google_public_key_b64 exceeds maximum allowed size
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          description: Issuer key not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                issuer_key_not_found:
+                  summary: Issuer key not found
+                  value:
+                    code: ERR4063
+                    message: issuer_key_id pismo-prod-202609031530 not found
+        '409':
+          description: Concurrent modification detected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                concurrent_mod_detected:
+                  summary: Concurrent modification detected
+                  value:
+                    code: ERR4071
+                    message: concurrent modification detected, please retry
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                kms_encrypt:
+                  summary: KMS encryption error
+                  value:
+                    code: ERR9052
+                    message: internal server error
+                kms_decrypt:
+                  summary: KMS decryption error
+                  value:
+                    code: ERR9053
+                    message: internal server error
+                save_error:
+                  summary: Repository save error
+                  value:
+                    code: ERR9056
+                    message: internal server error
+                unknown:
+                  summary: Unknown error
+                  value:
+                    code: ERR9099
+                    message: internal server error
