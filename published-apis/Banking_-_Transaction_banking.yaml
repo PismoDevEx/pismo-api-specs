@@ -7897,6 +7897,7 @@ paths:
 
         **NOTES**:
           - This endpoint requires an account token - an access token encoded with an external account ID. Tokens can expire quickly, which can result in a `401 Unauthorized` message.
+          - By default, the funds check verifies that the earmark amount does not exceed the account's available balance, including its overdraft limit (`credit_balance` - `debit_balance` + `overdraft_limit`). This allows an earmark to reduce the account balance below zero, provided it remains within the overdraft limit. For example, an account with a balance of `1,000.00` and an overdraft limit of `200.00` can accept an earmark of `1,100.00`, leaving `100.00` available. If the earmark amount exceeds the available balance, the request fails with `WEAM0006` `Insufficient funds`. Setting `force_post` to `true` bypasses this check.
       parameters: []
       operationId: post-corporate-v2-earmarks
       tags:
@@ -8153,7 +8154,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                     data:
                       earmark_id: da85b309-a7f7-4316-b2ad-f069f0838058
                       account_id: 102701621
@@ -8180,7 +8181,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking ID is already in use
+                    message: tracking_id is already in use
         '423':
           description: Locked
           content:
@@ -8249,6 +8250,20 @@ paths:
         want to reduce the balance to zero, you must use [Cancel
         earmark](https://developers.pismo.io/pismo-docs/reference/post-corporate-v2-earmarks-earmarkid-cancel),
         instead.
+
+        - By default, an `INCREASE` operation or a `SET_AMOUNT` operation that
+        increases the earmark balance triggers a funds check to verify that the
+        additional amount does not exceed the account's available balance,
+        including its overdraft limit (`credit_balance` - `debit_balance` +
+        `overdraft_limit`). This allows an earmark to reduce the account balance
+        below zero, provided it remains within the overdraft limit. If the
+        increase exceeds the available balance, the request fails with
+        `WEAM0006` `Insufficient funds`. Setting `force_post` to `true` bypasses
+        this check.
+
+        - A `DECREASE` larger than the earmark balance also fails with
+        `WEAM0006`. In this case, the error message includes the current earmark
+        balance.
       operationId: patch-corporate-v2-earmarks-earmarkid
       tags:
         - Earmarking (external accounts)
@@ -8335,6 +8350,25 @@ paths:
                     message: >-
                       The number of decimal places is not compatible with the
                       specified currency
+                Earmark insufficient balance:
+                  description: >-
+                    This error occurs when a `DECREASE` amount is larger than
+                    the earmark balance. The account balances and the earmark
+                    remain unchanged.
+                  value:
+                    code: WEAM0006
+                    message: >-
+                      Earmark does not have sufficient balance to complete this
+                      operation. Balance: `earmark_balance`
+                Insufficient funds:
+                  description: >-
+                    This error occurs when an `INCREASE`, or a `SET_AMOUNT` that
+                    raises the earmark balance, is larger than the account's
+                    available balance, including its overdraft limit, and
+                    `force_post` is not `true`.
+                  value:
+                    code: WEAM0006
+                    message: Insufficient funds
                 Invalid header account:
                   value:
                     code: WEAM0016
@@ -8466,7 +8500,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                     data:
                       earmark_id: da85b309-a7f7-4316-b2ad-f069f0838058
                       account_id: 102701621
@@ -8493,7 +8527,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking id is already in use
+                    message: tracking_id is already in use
                 Earmark was concurrently modified:
                   description: >-
                     This error occurs when the earmark is modified by a
@@ -8727,7 +8761,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                     data:
                       earmark_id: da85b309-a7f7-4316-b2ad-f069f0838058
                       account_id: 102701621
@@ -8754,7 +8788,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking id is already in use
+                    message: tracking_id is already in use
                 Earmark was concurrently modified:
                   description: >-
                     This error occurs when the earmark is modified by a
@@ -9968,6 +10002,7 @@ paths:
 
         <b>NOTES</b>:
           - This endpoint requires an account token - an access token encoded with an external account ID. Tokens can expire quickly, which can result in a `401 Unauthorized` message.
+          - A transfer can use the same account as both the debit and credit account. The standard transfer validations still apply. Your account must have sufficient available balance for the debit (`WPMT0010`), and its status must permit both debit and credit operations (`WPMT0009`, or `WPMT0023 and `WPMT0022` for earmark transfers).
           - To get the correct reason IDs, refer to the [List account status reasons](https://developers.pismo.io/pismo-docs/reference/get-accounts-v1-accounts-status-reasons) endpoint.<br>
 
         Each payment operation created generates the following events:
@@ -10480,13 +10515,6 @@ paths:
                   value:
                     code: WPMT0014
                     message: Account is closed
-                Same account credit debit:
-                  description: >-
-                    This error occurs when you attempt to use the same account
-                    for both credit and debit in a transfer
-                  value:
-                    code: WPMT0019
-                    message: Cannot use same account for credit and debit
                 Invalid header account:
                   description: >-
                     This error occurs when the x-account-id header is invalid or
@@ -11098,7 +11126,7 @@ paths:
                 Multileg ID required:
                   value:
                     code: WMLP0002
-                    message: '`multileg_id` is a required field'
+                    message: multileg_id is a required field
                 Metadata exceeded the maximum size:
                   value:
                     code: WMLP0002
@@ -11117,10 +11145,6 @@ paths:
                     message: >-
                       Cannot use primary and payment legs metadata fields
                       together
-                Program not found:
-                  value:
-                    code: WMLP1044
-                    message: Program not found
                 Processing code exceed size:
                   value:
                     code: WMLP0005
@@ -11630,6 +11654,8 @@ paths:
                           errors:
                             - code: WMLP1009
                               message: Account not found
+                            - code: WMLP1044
+                              message: Program not found
                       credits:
                         - tracking_id: eb93fac3-548e-4a09-a577-1b678b4a9986
                           external_account_id: '289'
@@ -12058,9 +12084,7 @@ paths:
                 Channel exceed size:
                   value:
                     code: WMLP0005
-                    message: >-
-                      Validation error: One or more legs did not pass
-                      validation.
+                    message: 'Validation error: one or more legs did not pass validation'
                     data:
                       multileg_id: b37a045b-8f84-4085-ac97-1d8684a4227b
                       debits:
@@ -12088,9 +12112,7 @@ paths:
                 Channel contains character not permitted:
                   value:
                     code: WMLP0005
-                    message: >-
-                      Validation error: One or more legs did not pass
-                      validation.
+                    message: 'Validation error: one or more legs did not pass validation'
                     data:
                       multileg_id: b37a045b-8f84-4085-ac97-1d8684a4227b
                       debits:
@@ -12307,9 +12329,7 @@ paths:
                 Channel not found:
                   value:
                     code: WMLP0005
-                    message: >-
-                      Validation error: One or more legs did not pass
-                      validation.
+                    message: 'Validation error: one or more legs did not pass validation'
                     data:
                       multileg_id: b37a045b-8f84-4085-ac97-1d8684a4227b
                       debits:
@@ -15392,7 +15412,7 @@ paths:
                     message: >-
                       settlements.settlement_date must be in the future when
                       settlements.type is HOLD or PENDING
-                    code: WCPT0002
+                    code: WCMN0002
                 settlements.settlement_date must be today:
                   summary: >-
                     settlement_date must be today when settlements.type is
@@ -15401,15 +15421,23 @@ paths:
                     message: >-
                       settlement_date must be today when settlements.type is
                       DEPOSIT
-                    code: WCPT0002
+                    code: WCMN0002
                 settlements.settlement_date exceeded:
-                  summary: Settlement date exceeds allowed range
+                  summary: PENDING settlement date exceeds allowed range
                   value:
                     message: >-
                       settlements.settlement_date cannot surpass
                       current_business_date by more than 30 calendar days when
                       settlements.type is PENDING
-                    code: WCPT0002
+                    code: WCMN0002
+                settlements.settlement_date exceeded for HOLD:
+                  summary: HOLD settlement date exceeds allowed range
+                  value:
+                    message: >-
+                      settlements.settlement_date cannot surpass
+                      current_business_date by more than 30 calendar days when
+                      settlements.type is HOLD
+                    code: WCMN0002
                 settlements.settlement_date must be unique:
                   summary: settlements.settlement_date must be unique
                   value:
@@ -16699,6 +16727,7 @@ paths:
 
         <b>NOTES</b>:
           - This endpoint requires an account token - an access token encoded with a Pismo account ID. Tokens can expire quickly, which can result in a `401 Unauthorized` message.
+          - A transfer can use the same account as both the debit and credit account. The standard transfer validations still apply. Your account must have sufficient available balance for the debit (`WPMT0010`), and its status must permit both debit and credit operations (`WPMT0009`, or `WPMT0023 and `WPMT0022` for earmark transfers).
           - To get the correct reason IDs, refer to the [List account status reasons](https://developers.pismo.io/pismo-docs/reference/get-accounts-v1-accounts-status-reasons) endpoint.<br>
 
         Each payment operation created generates the following events:
@@ -17195,13 +17224,6 @@ paths:
                   value:
                     code: WPMT0014
                     message: Account is closed
-                Same account credit debit:
-                  description: >-
-                    This error occurs when you attempt to use the same account
-                    for both credit and debit in a transfer
-                  value:
-                    code: WPMT0019
-                    message: Cannot use same account for credit and debit
                 Invalid header account:
                   description: >-
                     This error occurs when the x-account-id header is invalid or
@@ -18010,6 +18032,7 @@ paths:
 
         **NOTES**:
           - This endpoint requires an account token - an access token encoded with a Pismo account ID. Tokens can expire quickly, which can result in a `401 Unauthorized` message.
+          - By default, the funds check verifies that the earmark amount does not exceed the account's available balance, including its overdraft limit (`credit_balance` - `debit_balance` + `overdraft_limit`). This allows an earmark to reduce the account balance below zero, provided it remains within the overdraft limit. For example, an account with a balance of `1,000.00` and an overdraft limit of `200.00` can accept an earmark of `1,100.00`, leaving `100.00` available. If the earmark amount exceeds the available balance, the request fails with `WEAM0006` `Insufficient funds`. Setting `force_post` to `true` bypasses this check.
       parameters: []
       operationId: post-cash-management-v2-earmarks
       tags:
@@ -18241,7 +18264,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                 Tracking ID already in use by another earmark or account:
                   description: >-
                     This error occurs when the client sends a duplicate tracking
@@ -18250,7 +18273,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking ID is already in use
+                    message: tracking_id is already in use
         '423':
           description: Locked
           content:
@@ -18319,6 +18342,20 @@ paths:
         want to reduce the balance to zero, you must use [Cancel
         earmark](https://developers.pismo.io/pismo-docs/reference/post-cash-management-v2-earmarks-earmarkid-cancel),
         instead.
+
+        - By default, an `INCREASE` operation or a `SET_AMOUNT` operation that
+        raises the earmark balance triggers a funds check to ensure that the
+        additional amount does not exceed the account's available balance,
+        including its overdraft limit (`credit_balance` - `debit_balance` +
+        `overdraft_limit`). This allows an earmark to reduce the account balance
+        below zero, provided it remains within the overdraft limit. If the
+        increase exceeds the available balance, the request fails with
+        `WEAM0006` `Insufficient funds`. Setting `force_post` to `true` bypasses
+        this check.
+
+        - A `DECREASE` larger than the earmark balance also fails with
+        `WEAM0006`. In this case, the error message includes the current earmark
+        balance.
       operationId: patch-cash-management-v2-earmarks-earmarkid
       tags:
         - Earmarking (Pismo account ID)
@@ -18405,6 +18442,25 @@ paths:
                     message: >-
                       The number of decimal places is not compatible with the
                       specified currency
+                Earmark insufficient balance:
+                  description: >-
+                    This error occurs when a `DECREASE` amount is larger than
+                    the earmark balance. The account balances and the earmark
+                    remain unchanged.
+                  value:
+                    code: WEAM0006
+                    message: >-
+                      Earmark does not have sufficient balance to complete this
+                      operation. Balance: `earmark_balance`
+                Insufficient funds:
+                  description: >-
+                    This error occurs when an `INCREASE`, or a `SET_AMOUNT` that
+                    raises the earmark balance, is larger than the account's
+                    available balance, including its overdraft limit, and
+                    `force_post` is not `true`.
+                  value:
+                    code: WEAM0006
+                    message: Insufficient funds
                 Invalid header account:
                   value:
                     code: WEAM0016
@@ -18536,7 +18592,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                 Tracking ID already in use by another earmark or account:
                   description: >-
                     This error occurs when the client sends a duplicate tracking
@@ -18545,7 +18601,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking id is already in use
+                    message: tracking_id is already in use
                 Earmark was concurrently modified:
                   description: >-
                     This error occurs when the earmark is modified by a
@@ -18779,7 +18835,7 @@ paths:
                     ID.
                   value:
                     code: WEAM0025
-                    message: Tracking ID is already in use
+                    message: Tracking id is already in use
                 Tracking ID already in use by another earmark or account:
                   description: >-
                     This error occurs when the client sends a duplicate tracking
@@ -18788,7 +18844,7 @@ paths:
                     used in the original payment.
                   value:
                     code: WEAM0034
-                    message: Tracking id is already in use
+                    message: tracking_id is already in use
                 Earmark was concurrently modified:
                   description: >-
                     This error occurs when the earmark is modified by a
