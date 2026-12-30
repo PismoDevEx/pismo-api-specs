@@ -18,7 +18,7 @@ tags:
   - name: Orgs
     description: View and manage some general origanization configurations
   - name: Holidays (deprecated)
-    description: View and manage some general holidays configurations
+    description: View and manage some general holidays configurations.
 components:
   parameters:
     HolidayNameQuery:
@@ -433,7 +433,7 @@ components:
     BadRequestResponse:
       value:
         code: EOA0030
-        message: Missing x-tenant header
+        message: Tenant identification is missing
     GetV1HolidaysResponse:
       value:
         pages: 1
@@ -487,7 +487,7 @@ components:
     XTenantDiffResponse:
       value:
         code: EOA0035
-        message: X-Tenant header and request are different
+        message: Tenant identification does not match the requested org
   securitySchemes:
     S2SAuthentication:
       type: http
@@ -580,12 +580,17 @@ paths:
                   $ref: '#/components/examples/BadRequestResponse'
                 different-x-tenant-header:
                   $ref: '#/components/examples/XTenantDiffResponse'
-                tenant-not-found:
-                  $ref: '#/components/examples/TenantNotFoundResponse'
         '401':
           $ref: '#/components/responses/401UnauthorizedError'
         '404':
-          $ref: '#/components/responses/404NotFound'
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+              examples:
+                tenant-not-found:
+                  $ref: '#/components/examples/TenantNotFoundResponse'
         '500':
           description: Internal Server Error
           content:

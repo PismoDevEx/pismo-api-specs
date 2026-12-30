@@ -56,7 +56,7 @@ components:
       description: >
         Division code filter. A division code is a client-generated ID for
         client monitoring and tracking.
-      required: true
+      required: false
       schema:
         type: string
     DivisionIdQuery:
@@ -151,9 +151,10 @@ components:
       example: DIV-BR-SP-001
     DivisionCreatedAt:
       type: string
-      format: date-time
-      description: Division creation timestamp.
-      example: '2025-05-22T17:45:13.717773Z'
+      description: >-
+        Division creation timestamp. Format = YYYY-MM-DD hh:mm:ss.nnnnnn +0000
+        UTC (a Go time format that includes offset from UTC time)
+      example: 2025-05-22 17:45:13.717773 +0000 UTC
     DivisionDescription:
       type: string
       maxLength: 80
@@ -183,9 +184,10 @@ components:
       example: America/Sao_Paulo
     DivisionUpdatedAt:
       type: string
-      format: date-time
-      description: Division last update timestamp.
-      example: '2025-06-01T10:15:00.000000Z'
+      description: >-
+        Division last update timestamp. Format = YYYY-MM-DD hh:mm:ss.nnnnnn
+        +0000 UTC (a Go time format that includes offset from UTC time)
+      example: 2025-06-01 10:15:00 +0000 UTC
     CycleClosing:
       type: string
       pattern: ^([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
@@ -270,7 +272,6 @@ components:
         - timezone
         - country_code
         - currency_numeric_code
-        - program_type
       properties:
         code:
           $ref: '#/components/schemas/DivisionCode'
@@ -282,8 +283,6 @@ components:
           $ref: '#/components/schemas/CountryCode'
         currency_numeric_code:
           $ref: '#/components/schemas/CurrencyCode'
-        program_type:
-          $ref: '#/components/schemas/ProgramTypeString'
         description:
           $ref: '#/components/schemas/DivisionDescription'
         cycle_closing:
@@ -313,8 +312,6 @@ components:
           $ref: '#/components/schemas/CurrencyCode'
         cycle_closing:
           $ref: '#/components/schemas/CycleClosing'
-        program_type:
-          $ref: '#/components/schemas/ProgramTypeObject'
         holiday_calendar_id:
           $ref: '#/components/schemas/HolidayCalendarID'
         created_at:
@@ -471,48 +468,6 @@ components:
           $ref: '#/components/schemas/WorkingDays'
         metadata:
           $ref: '#/components/schemas/Metadata'
-    ProgramTypeObject:
-      type: object
-      properties:
-        id:
-          type: integer
-          description: Program type ID
-          example: 1
-        description:
-          type: string
-          description: Program type description.
-          example: Full balance credit progra,m
-    ProgramTypeString:
-      type: string
-      description: >
-        Program type:
-          `CREDITO` — Full balance credit accounts<br>
-          `PRE-PAGO` — Full balance prepaid accounts<br>
-          `DEBITO` — Full balance debit accounts<br>
-          `MERCHANT` — Merchant accounts<br>
-          `CREDITO ZERO-BALANCE` — Zero balance credit accounts<br>
-          `PRE-PAGO ZERO-BALANCE` — Zero balance prepaid accounts<br>
-          `DEBITO ZERO-BALANCE` — Zero balance debit accounts<br>
-          `CURRENT ACCOUNTS` — Current accounts<br>
-          `INTERNAL ACCOUNTS` — Internal accounts<br>
-          `CORRESPONDENT ACCOUNTS` — Correspondent accounts<br>
-          `VOUCHER` - Prepaid voucher meal/food card<br>
-
-        For more information, refer to [Program
-        types](https://developers.pismo.io/pismo-docs/docs/program-types)
-      enum:
-        - CREDITO
-        - PRE-PAGO
-        - DEBITO
-        - MERCHANT
-        - CREDITO ZERO-BALANCE
-        - PRE-PAGO ZERO-BALANCE
-        - DEBITO ZERO-BALANCE
-        - CURRENT ACCOUNTS
-        - INTERNAL ACCOUNTS
-        - CORRESPONDENT ACCOUNTS
-        - VOUCHER
-      example: CREDITO
     WorkingDays:
       type: array
       description: >
@@ -830,50 +785,41 @@ components:
         country_code: BRA
         currency_numeric_code: '986'
         cycle_closing: '18:00:00'
-        program_type:
-          id: 1
-          description: CREDITO
         holiday_calendar_id: 1
-        created_at: '2025-05-22T17:45:13.717773Z'
+        created_at: 2025-05-22 17:45:13.717773 +0000 UTC
     DivisionDetailsPage:
       value:
-        has_next: true
-        next_cursor: eyJpZCI6IjEyMyJ9
-        count: 2
-        items:
-          - id: b9a5cc7e-2052-402f-bf81-bbe3964f9f3f
-            code: DIV-BR-SP-001
-            name: São Paulo Regional Division
-            description: >-
-              Division responsible for operations in the São Paulo metropolitan
-              area
-            timezone: America/Sao_Paulo
-            language: pt-BR
-            country_code: BRA
-            currency_numeric_code: '986'
-            cycle_closing: '18:00:00'
-            program_type:
-              id: 1
-              description: CREDITO
-            holiday_calendar_id: 1
-            created_at: '2025-05-22T17:45:13.717773Z'
-            updated_at: '2025-06-01T10:15:00.000000Z'
-          - id: c1b2cc7e-2052-402f-bf81-bbe3964f9f3f
-            code: DIV-BR-RJ-002
-            name: Rio de Janeiro Regional Division
-            description: >-
-              Division responsible for operations in the Rio de Janeiro
-              metropolitan area
-            timezone: America/Sao_Paulo
-            language: en-US
-            country_code: BRA
-            currency_numeric_code: '986'
-            cycle_closing: '19:00:00'
-            program_type:
-              id: 1
-              description: CREDITO
-            holiday_calendar_id: 2
-            created_at: '2025-05-23T10:00:00.000000Z'
+        - has_next: true
+          next_cursor: eyJpZCI6IjEyMyJ9
+          count: 2
+          items:
+            - id: b9a5cc7e-2052-402f-bf81-bbe3964f9f3f
+              code: DIV-BR-SP-001
+              name: São Paulo Regional Division
+              description: >-
+                Division responsible for operations in the São Paulo
+                metropolitan area
+              timezone: America/Sao_Paulo
+              language: pt-BR
+              country_code: BRA
+              currency_numeric_code: '986'
+              cycle_closing: '18:00:00'
+              holiday_calendar_id: 1
+              created_at: 2025-05-22 17:45:13.717773 +0000 UTC
+              updated_at: 2025-06-01 10:15:00 +0000 UTC
+            - id: c1b2cc7e-2052-402f-bf81-bbe3964f9f3f
+              code: DIV-BR-RJ-002
+              name: Rio de Janeiro Regional Division
+              description: >-
+                Division responsible for operations in the Rio de Janeiro
+                metropolitan area
+              timezone: America/Sao_Paulo
+              language: en-US
+              country_code: BRA
+              currency_numeric_code: '986'
+              cycle_closing: '19:00:00'
+              holiday_calendar_id: 2
+              created_at: 2025-05-23 10:00:00 +0000 UTC
 paths:
   /divisions-core/v1/administrative-division:
     post:
@@ -906,16 +852,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: >-
-                #/components/schemas/presenter.v1CreateAdministrativeDivisionRequest
+              $ref: '#/components/schemas/presenter.v1CreateAdministrativeDivisionRequest'
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v1CreateAdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v1CreateAdministrativeDivisionResponse'
         '400':
           description: Bad request error.
           content:
@@ -966,8 +910,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v1AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v1AdministrativeDivisionResponse'
               examples:
                 response-v1-administrative-division:
                   $ref: '#/components/examples/GetV1AdministrativeDivisionResponse'
@@ -1016,8 +959,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v1AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v1AdministrativeDivisionResponse'
               examples:
                 response-v1-administrative-division:
                   $ref: '#/components/examples/GetV1AdministrativeDivisionResponse'
@@ -1061,8 +1003,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: >-
-                #/components/schemas/presenter.v1UpdateAdministrativeDivisionRequest
+              $ref: '#/components/schemas/presenter.v1UpdateAdministrativeDivisionRequest'
       parameters:
         - $ref: '#/components/parameters/AdminDivisionIdPath'
       responses:
@@ -1071,8 +1012,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v1AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v1AdministrativeDivisionResponse'
               examples:
                 response-v1-administrative-division:
                   $ref: '#/components/examples/GetV1AdministrativeDivisionResponse'
@@ -1175,11 +1115,9 @@ paths:
                 $ref: '#/components/schemas/pagination.Pagination'
               examples:
                 PaginatedListOfAdministrativeDivisionsTree:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsTree
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsTree'
                 PaginatedListOfAdministrativeDivisionsTreeWithMetadata:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsTreeWithMetadata
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsTreeWithMetadata'
         '400':
           description: Bad request error.
           content:
@@ -1221,11 +1159,9 @@ paths:
                 $ref: '#/components/schemas/pagination.Pagination'
               examples:
                 PaginatedListOfAdministrativeDivisionsTree:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsTree
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsTree'
                 PaginatedListOfAdministrativeDivisionsTreeWithMetadata:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsTreeWithMetadata
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsTreeWithMetadata'
         '400':
           description: Bad request error.
           content:
@@ -1268,11 +1204,9 @@ paths:
                 $ref: '#/components/schemas/pagination.Pagination'
               examples:
                 PaginatedListOfAdministrativeDivisionsTree:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestors
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestors'
                 PaginatedListOfAdministrativeDivisionsTreeWithMetadata:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestorsWithMetadata
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestorsWithMetadata'
         '400':
           description: Bad request error.
           content:
@@ -1314,11 +1248,9 @@ paths:
                 $ref: '#/components/schemas/pagination.Pagination'
               examples:
                 PaginatedListOfAdministrativeDivisionsTree:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestors
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestors'
                 PaginatedListOfAdministrativeDivisionsTreeWithMetadata:
-                  $ref: >-
-                    #/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestorsWithMetadata
+                  $ref: '#/components/examples/GetPaginatedListOfAdministrativeDivisionsAncestorsWithMetadata'
         '400':
           description: Bad request error.
           content:
@@ -1358,16 +1290,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: >-
-                #/components/schemas/presenter.v2CreateAdministrativeDivisionRequest
+              $ref: '#/components/schemas/presenter.v2CreateAdministrativeDivisionRequest'
       responses:
         '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v2AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v2AdministrativeDivisionResponse'
         '400':
           description: Bad request error.
           content:
@@ -1413,8 +1343,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v2AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v2AdministrativeDivisionResponse'
               examples:
                 response-v1-administrative-division:
                   $ref: '#/components/examples/GetV2AdministrativeDivisionResponse'
@@ -1458,8 +1387,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: >-
-                #/components/schemas/presenter.v2UpdateAdministrativeDivisionRequest
+              $ref: '#/components/schemas/presenter.v2UpdateAdministrativeDivisionRequest'
       parameters:
         - description: Administrative division ID.
           in: path
@@ -1473,8 +1401,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: >-
-                  #/components/schemas/presenter.v2AdministrativeDivisionResponse
+                $ref: '#/components/schemas/presenter.v2AdministrativeDivisionResponse'
         '400':
           description: Bad request error.
           content:
